@@ -208,7 +208,7 @@ if (require.main === module) console.log(JSON.stringify(lifecycleAudit(), null, 
 // "Efficiency" is useful nonduplicate measured test executions / all executions;
 // duration and resource cost must also be measured against the predecessor before
 // claiming a performance improvement. Negative controls are not a mutation score.
-function evaluateTestQuality({coverage, outcomes, faultTrials, independentRecord, authenticateEvidence}={}) {
+function evaluateTestQuality({coverage, outcomes, faultTrials, resourceReceipt, independentRecord, authenticateEvidence}={}) {
   const threshold=99;
   function ratio(n,d) {
     return Number.isSafeInteger(n)&&Number.isSafeInteger(d)&&d>0&&n>=0&&n<=d?100*n/d:null;
@@ -227,22 +227,31 @@ function evaluateTestQuality({coverage, outcomes, faultTrials, independentRecord
     if(new Set(boundaries).size!==boundaries.length||boundaries.some(k=>seen.has(k))){duplicate++;continue}
     for(const key of boundaries)seen.add(key);useful++;
   }
-  const efficiency=Array.isArray(outcomes)?ratio(useful,outcomes.length):null;
+  const measuredRelevance=Array.isArray(outcomes)?ratio(useful,outcomes.length):null;
+  // Executed-case relevance is not resource efficiency. Require an independently
+  // measured total and attributed useful CPU budget from an isolated evaluation
+  // of this exact run, including runner/duplicate/unmeasured cost. No inference
+  // from test counts, wall time, or a self-asserted percentage.
+  const runBound=resourceReceipt?.method==='isolated-cpu-attribution-v1'&&
+    typeof resourceReceipt.runId==='string'&&resourceReceipt.runId.trim().length>0&&
+    /^[a-f0-9]{40}$/.test(resourceReceipt.sourceCommit||'')&&/^[a-f0-9]{64}$/.test(resourceReceipt.receiptSha256||'')&&
+    Array.isArray(outcomes)&&outcomes.length>0&&outcomes.every(r=>r.runId===resourceReceipt.runId&&r.sourceCommit===resourceReceipt.sourceCommit);
+  const resourceEfficiency=runBound?ratio(resourceReceipt.usefulCpuMicros,resourceReceipt.totalCpuMicros):null;
   // Only distinct, explicitly executed, source-bound fault trials count. A
   // passing original baseline and a detected deliberately faulty variant are
   // required; a skipped, timed-out, or invalid trial is not a detected fault.
   const trials=Array.isArray(faultTrials)?faultTrials:[];const ids=new Set();let detected=0;
   for(const f of trials){
-    if(typeof f?.id!=='string'||!f.id||ids.has(f.id)){return {threshold,coveragePercent,efficiency,faultDetection:null,useful,duplicate,accepted:false,reason:'duplicate or invalid fault trial'};}
+    if(typeof f?.id!=='string'||!f.id||ids.has(f.id)){return {threshold,coveragePercent,measuredRelevance,resourceEfficiency,efficiency:resourceEfficiency,faultDetection:null,useful,duplicate,accepted:false,reason:'duplicate or invalid fault trial'};}
     ids.add(f.id);
     if(f.baselinePassed===true&&f.faultExecuted===true&&f.faultDetected===true&&
        /^[a-f0-9]{64}$/.test(f.baselineSha256||'')&&/^[a-f0-9]{64}$/.test(f.faultSha256||'')&&f.baselineSha256!==f.faultSha256)detected++;
   }
   const faultDetection=ratio(detected,trials.length);
-  const metrics=[...Object.values(coveragePercent),efficiency,faultDetection];
-  return {threshold,coveragePercent,efficiency,faultDetection,useful,duplicate,
+  const metrics=[...Object.values(coveragePercent),measuredRelevance,resourceEfficiency,faultDetection];
+  return {threshold,coveragePercent,measuredRelevance,resourceEfficiency,efficiency:resourceEfficiency,faultDetection,useful,duplicate,
     coverageComplete:coverage?.complete===true,
     measuredTargetsMet:coverage?.complete===true&&metrics.every(v=>v!==null&&v>=threshold),
-    accepted:coverage?.complete===true&&metrics.every(v=>v!==null&&v>=threshold)&&!!independentRecord&&typeof authenticateEvidence==='function'&&authenticateEvidence(independentRecord,{coverage,outcomes,faultTrials})===true};
+    accepted:coverage?.complete===true&&metrics.every(v=>v!==null&&v>=threshold)&&!!independentRecord&&typeof authenticateEvidence==='function'&&authenticateEvidence(independentRecord,{coverage,outcomes,faultTrials,resourceReceipt})===true};
 }
 module.exports.evaluateTestQuality=evaluateTestQuality;

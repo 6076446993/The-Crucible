@@ -5,6 +5,11 @@ const os = require('node:os');
 const path = require('node:path');
 const { validateEntry, executableTests, marginalUtilityAssessment, proposeTestDisposition, reactivateFromEvidence, testEvolutionCandidate, transitionFromVerifiedEvolution, measureTestCase, measuredEvolutionCandidate, validateMeasurement } = require('../src/testLifecycle');
 
+function bound(t,caseId,observe,negativeControl,metric='observed acceptance',expected=1){
+ return measureTestCase({t,testFile:'test/testLifecycle.test.js',hypothesisId:'LIFECYCLE-CONTROLLED-BOUNDARIES',caseId,metric,unit:'count',operator:'eq',expected,observe,negativeControl});
+}
+function accepted(fn,pattern){try{fn();return 1}catch(e){assert.match(e.message,pattern);return 0}}
+
 test('only authenticated lifecycle receipts permit routine omission; historical executions remain available', (t) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'crucible-test-lifecycle-'));
   t.after(() => fs.rmSync(root, { recursive:true, force:true }));
@@ -22,16 +27,20 @@ test('only authenticated lifecycle receipts permit routine omission; historical 
   assert.equal(authenticated.skipped[0].test,'test/old.test.js');
   const historical = executableTests(['test/old.test.js'], { registryFile, includeHistorical:true });
   assert.deepEqual(historical.selected, ['test/old.test.js']);
+  const selection=['test/active.test.js','test/old.test.js','test/challenged.test.js'];
+  bound(t,'authenticated-omission',()=>executableTests(selection,{registryFile,verifyDisposition:(ref,entry)=>ref==='synthetic-receipt-H2'&&entry.test==='test/old.test.js'}).skipped.length,()=>executableTests(selection,{registryFile,verifyDisposition:()=>false}).skipped.length,'authenticated omissions');
+  bound(t,'historical-retention',()=>Number(executableTests(['test/old.test.js'],{registryFile,includeHistorical:true}).selected.includes('test/old.test.js')),()=>Number(executableTests(['test/old.test.js'],{registryFile,verifyDisposition:()=>true}).selected.includes('test/old.test.js')),'historical execution selected');
 });
 
-test('age alone cannot obsolete a test and obsolescence requires evidence or a successor', () => {
+test('age alone cannot obsolete a test and obsolescence requires evidence or a successor', t => {
   assert.throws(() => validateEntry({ test:'test/old.test.js', state:'obsolete', hypothesisId:'H1', reason:'two years old', reviewedAt:'2026-09-29T17:20:00.000Z' }), /successor hypothesis or explicit evidence/);
   const active = validateEntry({ test:'test/ancient.test.js', state:'active', hypothesisId:'H-live', evidence:[], reason:'still protects active behavior', reviewedAt:'2026-09-29T17:20:00.000Z' });
   assert.equal(active.state, 'active');
+  bound(t,'age-alone',()=>accepted(()=>validateEntry(active),/unexpected/),()=>accepted(()=>validateEntry({...active,state:'obsolete'}),/successor hypothesis or explicit evidence/));
 });
 
 
-test('test evolution proposes measurable improvement without retiring the current test', () => {
+test('test evolution proposes measurable improvement without retiring the current test', t => {
   const candidate = testEvolutionCandidate({
     projectId:'the-crucible', test:'test/workflow.test.js', hypothesisId:'H1', successorHypothesisId:'H2',
     currentCoverage:0.92, proposedCoverage:0.92, currentCost:120, proposedCost:45,
@@ -40,11 +49,8 @@ test('test evolution proposes measurable improvement without retiring the curren
   });
   assert.equal(candidate.kind, 'test-evolution-candidate');
   assert.equal(require('../src/scientificLearning').validateCandidate(candidate).classification,'Insufficient Evidence');
-  assert.throws(() => testEvolutionCandidate({
-    projectId:'the-crucible', test:'test/workflow.test.js', hypothesisId:'H1', successorHypothesisId:'H2',
-    currentCoverage:0.92, proposedCoverage:0.80, currentCost:120, proposedCost:20,
-    evidenceOutcomeIds:['run-1','run-2'], claimBoundary:'workflow validation behavior',
-  }), /cannot reduce measured coverage/);
+  const original={projectId:'the-crucible',test:'test/workflow.test.js',hypothesisId:'H1',successorHypothesisId:'H2',currentCoverage:0.92,proposedCoverage:0.92,currentCost:120,proposedCost:45,evidenceOutcomeIds:['run-1','run-2'],claimBoundary:'workflow validation behavior',observedAt:'2026-09-29T17:30:00.000Z'};
+  bound(t,'no-coverage-loss',()=>accepted(()=>testEvolutionCandidate(original),/unexpected/),()=>accepted(()=>testEvolutionCandidate({...original,proposedCoverage:0.80,proposedCost:20}),/cannot reduce measured coverage/));
 });
 
 test('measured evolution proves the exact lineage, cases and independent gate; fabricated or unrelated records cannot retire a test', t => {
@@ -60,12 +66,13 @@ test('measured evolution proves the exact lineage, cases and independent gate; f
   const refusalCases=[
     ()=>transitionFromVerifiedEvolution({current,verifiedRecord:fake}),
     ()=>transitionFromVerifiedEvolution({current:{...current,test:'test/unrelated.test.js'},verifiedRecord:fake,comparison,authenticateRecord:()=>true}),
-    ()=>transitionFromVerifiedEvolution({current,verifiedRecord:fake,comparison,authenticateRecord:()=>true}),
-    ()=>measuredEvolutionCandidate({...comparison,successor:{...successor,measurements:[successor.measurements[0]]}}),
-    ()=>measuredEvolutionCandidate({...comparison,successor:{...successor,runId:baseline.runId}}),
-    ()=>measuredEvolutionCandidate({...comparison,successor:{...successor,measurements:[{...successor.measurements[0],controlObserved:1,controlFailed:false},successor.measurements[1]]}})];
-  const countRefusals=()=>refusalCases.filter(fn=>{try{fn();return false}catch{return true}}).length;
-  measureTestCase({t,testFile:'test/testLifecycle.test.js',hypothesisId:'LIFECYCLE-LINEAGE',caseId:'refuse-unbound-proof-and-lost-boundaries',metric:'unsafe input refusals',unit:'count',operator:'eq',expected:refusalCases.length,observe:countRefusals,negativeControl:()=>refusalCases.slice(1).filter(fn=>{try{fn();return false}catch{return true}}).length});
+    ()=>transitionFromVerifiedEvolution({current,verifiedRecord:fake,comparison,authenticateRecord:()=>true})];
+  for(const refuse of refusalCases)assert.throws(refuse);
+  for(const [caseId,next] of [
+    ['lost-boundary',{...successor,measurements:[successor.measurements[0]]}],
+    ['reused-run-identity',{...successor,runId:baseline.runId}],
+    ['passing-negative-control',{...successor,measurements:[{...successor.measurements[0],controlObserved:1,controlFailed:false},successor.measurements[1]]}]
+  ])bound(t,caseId,()=>Number(measuredEvolutionCandidate(comparison).id===candidate.id),()=>{try{measuredEvolutionCandidate({...comparison,successor:next});return 1}catch{return 0}});
   // Synthetic complete science record through the actual state machine; no live Oversight acceptance.
   const at='2026-12-28T00:01:00Z';
   const experimental={schemaVersion:1,candidateId:candidate.id,projectId:candidate.projectId,hypothesis:'synthetic measured case preservation',testedProperty:candidate.claim,experimentBoundary:candidate.claimBoundary,controls:['fixture-only control'],causalIsolation:{method:'fixture-only controlled comparison',result:'two scenarios retained',correlationOnly:false},negativeTests:['synthetic loss refused'],regressionTests:['two case boundaries retained'],scopeProof:'synthetic fixture scope only',generalizationResult:'no wider scope',contradictionResult:'none',completedAt:at};
@@ -79,6 +86,7 @@ test('measured evolution proves the exact lineage, cases and independent gate; f
   assert.throws(()=>transitionFromVerifiedEvolution({current,verifiedRecord:record,comparison}),/authenticated/);
   const evolved=transitionFromVerifiedEvolution({current,verifiedRecord:record,comparison,authenticateRecord:r=>r===record,reviewedAt:at});
   assert.equal(evolved.state,'superseded');assert.equal(evolved.verificationRef,candidate.id);assert.equal(evolved.successorHypothesisId,'H2');
+  bound(t,'independent-authentication',()=>Number(transitionFromVerifiedEvolution({current,verifiedRecord:record,comparison,authenticateRecord:r=>r===record,reviewedAt:at}).state==='superseded'),()=>{try{return Number(transitionFromVerifiedEvolution({current,verifiedRecord:record,comparison,authenticateRecord:()=>false,reviewedAt:at}).state==='superseded')}catch(e){assert.match(e.message,/authenticated/);return 0}});
 });
 
 test('one measured lifecycle experiment preserves unique and overlapping tests until independently verified, and revives challenged history',t=>{
@@ -108,6 +116,7 @@ test('full proof includes reduced-cadence tests and rejects ambiguous lifecycle 
   assert.deepEqual(executableTests([entry.test], {registryFile,includeHistorical:true}).selected, [entry.test]);
   fs.writeFileSync(registryFile, JSON.stringify({schemaVersion:1,tests:[entry,entry]}));
   assert.throws(() => executableTests([entry.test], {registryFile}), /Duplicate/);
+  bound(t,'duplicate-registry-identity',()=>{fs.writeFileSync(registryFile,JSON.stringify({schemaVersion:1,tests:[entry]}));return Number(executableTests([entry.test],{registryFile}).selected.includes(entry.test))},()=>{fs.writeFileSync(registryFile,JSON.stringify({schemaVersion:1,tests:[entry,entry]}));return accepted(()=>executableTests([entry.test],{registryFile}),/Duplicate/)});
 });
 
 test('relevance audit exposes missing reviews, stale decisions and duplicates without retiring tests', t => {
@@ -124,14 +133,18 @@ test('relevance audit exposes missing reviews, stale decisions and duplicates wi
   assert.deepEqual(report.missingTests,['test/deleted.test.js']);
   assert.deepEqual(report.staleReviews,['test/deleted.test.js']);
   assert.equal(report.retirementAuthorized,false);
+  const current=()=>lifecycleAudit({root,now:Date.parse('2026-10-11T16:00:00Z')});
+  bound(t,'duplicate-source-detection',()=>current().exactDuplicateCandidates.length,()=>{fs.writeFileSync(path.join(root,'test/b.test.js'),'different');return current().exactDuplicateCandidates.length},'duplicate content candidate count');
+  const before=()=>{fs.writeFileSync(path.join(root,'governingDocuments/test-lifecycle.json'),JSON.stringify({schemaVersion:1,tests:[entry]}));return current().staleReviews.length};
+  bound(t,'stale-review',before,()=>{fs.writeFileSync(path.join(root,'governingDocuments/test-lifecycle.json'),JSON.stringify({schemaVersion:1,tests:[{...entry,reviewedAt:'2026-10-11T16:00:00Z'}]}));return current().staleReviews.length},'stale review count');
 });
 
 
-test('evolution rejects duplicate, blank, non-text and whitespace-aliased evidence before a candidate is issued', () => {
+test('evolution rejects duplicate, blank, non-text and whitespace-aliased evidence before a candidate is issued', t => {
   const base={ projectId:'the-crucible', test:'test/workflow.test.js', hypothesisId:'H1', successorHypothesisId:'H2',
     currentCoverage:0.92, proposedCoverage:0.96, currentCost:120, proposedCost:80, claimBoundary:'workflow validation behavior' };
-  for(const ids of [['run-1','run-1'],['run-1',''],['run-1',17],['run-1',' run-1 '],['run-1','run-2','run-1'],['run-1','   ']]){
-    assert.throws(()=>testEvolutionCandidate({...base,evidenceOutcomeIds:ids}),/distinct, non-empty canonical/);
+  for(const [i,ids] of [['run-1','run-1'],['run-1',''],['run-1',17],['run-1',' run-1 '],['run-1','run-2','run-1'],['run-1','   ']].entries()){
+    bound(t,'evidence-id-'+i,()=>accepted(()=>testEvolutionCandidate({...base,evidenceOutcomeIds:['run-1','run-2']}),/unexpected/),()=>accepted(()=>testEvolutionCandidate({...base,evidenceOutcomeIds:ids}),/distinct, non-empty canonical/));
   }
   const a=testEvolutionCandidate({...base,evidenceOutcomeIds:['run-1','run-2']});
   const b=testEvolutionCandidate({...base,evidenceOutcomeIds:['run-2','run-1']});
@@ -161,23 +174,41 @@ test('measurement reporter distinguishes valid claim data, invalid controls and 
   const incomplete=await legacy(rootCounts.slice(0,-1));assert.equal(incomplete.summary,null);
   const duplicated=await legacy([...rootCounts,rootCounts[0]]);assert.equal(duplicated.summary,null);
   const spoofed=await legacy(rootCounts.map(x=>({...x,data:{...x.data,file:path.resolve(testFile)}})));assert.equal(spoofed.summary,null);
+  for(const [caseId,result] of [['missing-root-counter',incomplete],['duplicate-root-counter',duplicated],['spoofed-root-counter',spoofed]])bound(t,caseId,()=>Number(native20.summary?.counts.tests===3),()=>Number(result.summary?.counts.tests===3),'actual summary authenticated by stream');
+  bound(t,'unattributed-diagnostics',()=>Number(records[0].measurementStatus==='measured-claim'),()=>Number(records[2].measurementStatus==='measured-claim'),'source-attributed measurement');
 
 });
 
 test('99 percent quality acceptance rejects missing, duplicate, subthreshold and unverified evidence',t=>{
   const {evaluateTestQuality}=require('../src/testLifecycle');
   const measurement=i=>({schemaVersion:1,testFile:'test/testLifecycle.test.js',testName:'synthetic',hypothesisId:'synthetic quality gate',caseId:'case-'+i,metric:'count',unit:'count',operator:'eq',expected:1,observed:1,controlObserved:0,passed:true,controlFailed:true,durationMs:1});
-  const outcomes=Array.from({length:100},(_,i)=>({status:'passed',measurementStatus:i===99?'execution-only':'measured-claim',measurements:[measurement(i)]}));
+  const outcomes=Array.from({length:100},(_,i)=>({runId:'synthetic-quality-run',sourceCommit:'c'.repeat(40),status:'passed',measurementStatus:i===99?'execution-only':'measured-claim',measurements:[measurement(i)]}));
   const coverage={complete:true,totalLineCount:100,coveredLineCount:99,totalBranchCount:100,coveredBranchCount:99,totalFunctionCount:100,coveredFunctionCount:99};
   const faultTrials=Array.from({length:100},(_,i)=>({id:'fault-'+i,baselinePassed:true,faultExecuted:true,faultDetected:i!==99,baselineSha256:'a'.repeat(64),faultSha256:'b'.repeat(64)}));
   const record={id:"synthetic independently checked fixture"};
-  const proof={coverage,outcomes,faultTrials,independentRecord:record,authenticateEvidence:r=>r===record};
+  const resourceReceipt={method:'isolated-cpu-attribution-v1',runId:'synthetic-quality-run',sourceCommit:'c'.repeat(40),receiptSha256:'d'.repeat(64),totalCpuMicros:100000,usefulCpuMicros:99000};
+  const proof={coverage,outcomes,faultTrials,resourceReceipt,independentRecord:record,authenticateEvidence:(r,e)=>r===record&&e.resourceReceipt===resourceReceipt};
   const badControl={t,testFile:'test/testLifecycle.test.js',hypothesisId:'QUALITY-99-FAIL-CLOSED',caseId:'bad-control-fixture',metric:'refusals',unit:'count',operator:'eq',expected:1,observe:()=>1,negativeControl:()=>1};
   // A passing negative control must make the measurement fail. Use a fixture
   // diagnostic sink: an intentionally refused fixture is not positive evidence.
   assert.throws(()=>measureTestCase({...badControl,t:{name:t.name,diagnostic:()=>{}}}),/negative control failed/);
   const real=evaluateTestQuality(proof);
-  assert.equal(real.efficiency,99);assert.equal(real.faultDetection,99);assert.equal(real.accepted,true);
-  const cases=[{...proof,authenticateEvidence:undefined},{...proof,coverage:{...coverage,coveredBranchCount:98}},{...proof,faultTrials:undefined},{...proof,coverage:{...coverage,complete:false}},{...proof,outcomes:[...outcomes.slice(0,98),outcomes[0],outcomes[99]]},{...proof,faultTrials:[...faultTrials.slice(0,99),faultTrials[0]]}];
-  measureTestCase({t,testFile:'test/testLifecycle.test.js',hypothesisId:'QUALITY-99-FAIL-CLOSED',caseId:'unsafe-quality-receipts-refused',metric:'refusals',unit:'count',operator:'eq',expected:6,observe:()=>cases.filter(x=>!evaluateTestQuality(x).accepted).length,negativeControl:()=>cases.slice(1).filter(x=>!evaluateTestQuality(x).accepted).length});
+  assert.equal(real.measuredRelevance,99);assert.equal(real.resourceEfficiency,99);assert.equal(real.faultDetection,99);assert.equal(real.accepted,true);
+  const countOnly=evaluateTestQuality({...proof,resourceReceipt:undefined});assert.equal(countOnly.measuredRelevance,99);assert.equal(countOnly.resourceEfficiency,null);assert.equal(countOnly.efficiency,null);assert.equal(countOnly.accepted,false);
+  const cases=[
+    ['no-independent-authentication',{...proof,authenticateEvidence:undefined}],
+    ['subthreshold-branch',{...proof,coverage:{...coverage,coveredBranchCount:98}}],
+    ['missing-fault-trials',{...proof,faultTrials:undefined}],
+    ['incomplete-inventory',{...proof,coverage:{...coverage,complete:false}}],
+    ['duplicate-boundary',{...proof,outcomes:[...outcomes.slice(0,98),outcomes[0],outcomes[99]]}],
+    ['duplicate-fault',{...proof,faultTrials:[...faultTrials.slice(0,99),faultTrials[0]]}],
+    ['no-resource-measurement',{...proof,resourceReceipt:undefined}],
+    ['subthreshold-resource',{...proof,resourceReceipt:{...resourceReceipt,usefulCpuMicros:98000},authenticateEvidence:()=>true}],
+    ['wrong-run',{...proof,resourceReceipt:{...resourceReceipt,runId:'different'},authenticateEvidence:()=>true}],
+    ['wrong-source',{...proof,resourceReceipt:{...resourceReceipt,sourceCommit:'e'.repeat(40)},authenticateEvidence:()=>true}],
+    ['invalid-cost-denominator',{...proof,resourceReceipt:{...resourceReceipt,totalCpuMicros:0},authenticateEvidence:()=>true}],
+    ['useful-cost-exceeds-total',{...proof,resourceReceipt:{...resourceReceipt,usefulCpuMicros:100001},authenticateEvidence:()=>true}],
+    ['invalid-method',{...proof,resourceReceipt:{...resourceReceipt,method:'test-count'},authenticateEvidence:()=>true}],
+  ];
+  for(const [caseId,bad] of cases)measureTestCase({t,testFile:'test/testLifecycle.test.js',hypothesisId:'QUALITY-99-FAIL-CLOSED',caseId,metric:'quality acceptance',unit:'count',operator:'eq',expected:1,observe:()=>Number(evaluateTestQuality(proof).accepted),negativeControl:()=>Number(evaluateTestQuality(bad).accepted)});
 });
