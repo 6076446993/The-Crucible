@@ -151,6 +151,9 @@ Plain-language summary: The Crucible PR monitor is now the aggregate PR gate wit
 
 ## Shared AI handoff
 
+- 2026-12-28T09:25:56.088Z, char-8ba442d2aafb54ada5f52f8b: Owner authorized the scoped native handoff. See dev plan AI-HANDOFF.json.activePlan.scopedNativeHandoff20261228. Existing original owner retained all out-of-scope paths; historical work and P0/independent holds unchanged. Native integration pending.
+
+
 - 2026-10-22T00:18:07.409Z, 01a15f5f-9f1a-71eb-bf6d-31d0462920e7: Owner-directed transfer of24existing claims recorded through native handOffClaim. See dev plan AI-HANDOFF.json.activePlan.ownerDirectedRunnerTakeover20261022. Exact session differs from original. Old process/private state and canonical chat attachment remain unverified; all recovery/escrow-first holds retained. Detector isolated,30tests passed,not activated. Transferred predecessor task IDs: owner-transfer-20261019-c64271426470, owner-transfer-20261019-b7fd20483cff, owner-transfer-20261019-733af0096c98, owner-transfer-20261019-ffe0dd25bb54, owner-transfer-20261019-bb7b10d8ac7b, owner-transfer-20261019-434458a72af3, owner-transfer-20261019-1c041d2a362a, owner-transfer-20261019-af3d6114a6cd, owner-transfer-20261019-1a2c3126f2d7, owner-transfer-20261019-3b85ad4946d8, owner-transfer-20261019-a99e38efbc29, owner-transfer-20261019-22f3289b8ce5, owner-transfer-20261019-95ba712a76a7, owner-transfer-20261019-741d3f77ef3f, owner-transfer-20261019-caf4755999da, owner-transfer-20261019-9f23636205f4, owner-transfer-20261019-85ac88a7a5c4, owner-transfer-20261019-8d01ee050da9, owner-transfer-20261019-79a788c96d1a, owner-transfer-20261019-5228e04adb85, owner-transfer-20261019-093f798c7242, owner-transfer-20261019-3a323cb84076, p0-raw-history-authentication-20261019, execution-research-escrow-first-20261019.
 
 - 2026-10-19T06:00:40.983Z, codex-work-7c11b0701d1a: Owner instruction now places protected versioned escrow FIRST before normal resumption. Existing handoff check requires dated research traceability, original resource references or a no-new-research reason, decision/limitations and escrow-first hold continuity. See dev plan AI-HANDOFF.json.activePlan.ownerTakeover20261019.researchAndEscrowFirst.38focused pass after5red regressions; hosted pending. Real escrow not provisioned;78pointers remain0submissions/0ACKs.
@@ -330,6 +333,14 @@ Released mutation claims remain durable facts even after their detailed session 
 - ci-snapshot-reference-repair-20260929 — full original record retained in pre-prune DEVLOG history/Archive; indexed here for shallow hosted checkouts.
 
 ## Command log archive
+
+### Session: char-scoped-native-recovery-20261228 — 2026-12-28T09:25:56.088Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
+
+Plain-language summary: Owner approved a bounded handoff to the existing Char executor. Original claim history and all unaffected ownership remain preserved.
+
+- Exact development source ZIP and 15 preimages, Archive source blob, existing owner scope, and route prewrite checked; started 2026-12-28T09:25:56.088Z, finished 2026-12-28T09:25:56.088Z, exit 0.
+- Atomic scoped claim split validated with native claim audit, unchanged 75-work ledger, and no open conflict; predecessor task IDs: owner-transfer-20261022-05b1731fd439, owner-transfer-20261022-04a030155133. Scoped claim char-scoped-native-repair-20261228.
+- Native change-impact suite rerun with exact locked toolchains: 1289/1289 passed, workflow lint/docs/validate/clutter/privacy/security and coordination audits passed; completed 2026-12-28T09:28:48.033Z, exit 0.
 
 ### Session: Exact runner identity and owner-directed takeover — 2026-10-22T00:18:07.409Z — 01a15f5f-9f1a-71eb-bf6d-31d0462920e7 — mode:work
 
@@ -577,49 +588,6 @@ Plain-language summary: Added the owner's downstream Nexus review as attributed 
 - `Canonical project route verified against exact owner repository/branch/id; record updated` — started 2026-10-14T19:38:02.1734202Z, finished 2026-10-14T19:38:02.5957630Z, exit 0.
 - `node --test test/handoffPolicy.test.js test/mutationClaims.test.js test/mutationClaimStore.test.js test/taskRouting.test.js` — started 2026-10-14T19:38:02.6312222Z, finished 2026-10-14T19:38:02.8372536Z, exit 0.
 - Local negative attempts retained in remediation checkpoint: unexported DEVLOG helper corrected without product-source edits; the explicit-route reason fixture failed initially, then canonical project routing selected the same owner-required repository/branch/id and all48focused tests passed.
-
-### Session: owner-file-transport-20261008-nvidia-handoff — 2026-10-12T01:50:12.334Z — Codex — mode:work
-
-Plain-language summary: The actual custody owner explicitly paused overlapping work and handed shared governance files over for one NVIDIA-only integration. Existing pending R8 changes remain preserved and excluded from publication.
-
-- `route:prewrite` — started 2026-10-12T01:48:51.804Z, finished 2026-10-12T01:48:51.804Z, exit 0; category crucible-core; repositoryId 1344890806; 6076446993/The-Crucible:development; explicit owner route.
-- `preimage backup and handoff` — started 2026-10-12T01:50:12.334Z, finished 2026-10-12T01:50:12.334Z, exit 0; preserved all six dirty files; original claim owner-file-transport-20261008 handed off with actual holder consent.
-- `artifact preparation` — 29 native selector tests and 9 generator tests pass locally; original Windows mock loader failure preserved and repaired only in test portability; no live or hosted acceptance claimed.
-
-- `native focused component tests` — output file observed from 2026-10-12T01:55:13.188Z to 2026-10-12T01:55:13.367Z, exit 0; final result 43/43, zero skipped; actual registry used, outbound NVIDIA mocked. Original preparation 9/9 generator tests also passed.
-- `native full-system proof` — output file observed from 2026-10-12T01:51:37.445Z to 2026-10-12T01:52:25.997Z, exit 1; 1087/1101 passed, 14 failed, zero skipped; failures retained in checkpoint, no hosted success claimed.
-- `audits and remote refresh` — finished 2026-10-12T01:56:21.808Z; workflow lint, configuration and security pass; coordination passes after fetching existing origin/Archive. Circulation refuses the unregistered NVIDIA module. Corrected dispatcher record uses affected paths without altering dispatcher rules.
-- `routing retest` — output file observed 2026-10-12T01:56:45.209Z, exit 0; 14/14 passed, zero skipped.
-- `authority boundary` — two native registry lines remain unapplied following automatic approval-review rejection of actual holder's authorization message; uncommitted changes retained and no workflow dispatched.
-
-- `owner approval and native repair` — observed 2026-10-12T02:05:00.735Z; owner approved both NVIDIA entries; matching fixed-list test assertion updated without weakening checks.
-- `full native retest` — artifact observed 2026-10-12T02:03:33.823Z to 2026-10-12T02:04:16.271Z, exit 0; 1101/1101 passed, zero skipped.
-- `local required audits` — completed before 2026-10-12T02:05:00.735Z, exit 0; workflow lint, docs check, configuration, clutter, privacy, security, circulation and coordination.
-- `publication boundary` — preserve initial failures; no new hosted or live acceptance yet, automatic policy manual.
-
-- `pre-push refusal and corrective repair` — observed 2026-10-12T02:07:56.729Z, exit 1; CRU-0013 rejected a synthetic user-info URL as an email; publication did not occur. Rebuilt the same negative fixture without a literal address and hard-pinned hosted model policy manual. Retry not before 2026-10-12T02:12:56.729Z; previous failure preserved.
-
-- `privacy-repaired native retest` — completed before 2026-10-12T02:11:28.846Z, exit 0; 1101/1101 full suite, 69/69 selector/workflow focused, privacy audit passes; automatic hosted selection held manual.
-
-- `exact hosted failure diagnosis and repair` — observed 2026-10-12T02:21:36.414Z; Self-Test run 38195025564 failed retirement assertion on macOS22 job 114635675815 and Ubuntu24 job 114635675873 because valid latency ranking selected C instead of B. Repaired assertion preserves approved/non-retired checks; full native retest 1102/1102, zero skipped. Added governed security-category coverage to existing discovery workflow and a no-op reporting regression.
-- `independent evidence boundaries` — discovery 38195025656 searched zero topics; not live acceptance. Handoff 38195025643 archived one exact DEVLOG snapshot in d43a2718825b545f6b3794056d5c1ee0f6e4c082. Durable proof 38195025624 still failed R8 executable-content evidence; no gate bypass. Hosted retry not before 2026-10-12T02:21:59Z.
-
-- `route refusal and exact-delta repair` — observed 2026-10-12T02:22:26.997Z, exit 1; OPS-0045 refused the twelve-path route on a five-path follow-up push. Regenerated native prewrite for the exact five changed paths; no gate bypass. Retry not before 2026-10-12T02:27:26.997Z.
-
-- `hosted NVIDIA component verification` — exact cc420f8 run 38195959444 job 114638538016 passed 275 security-category tests, including retirement and zero-due-topic assertions; zero live searches/admissions, not live acceptance.
-- `isolated bounded live acceptance implementation` — observed 2026-10-12T02:38:03.985Z; existing manual workflow gains acceptance_only input, no new task/workflow/schedule. Maximum five inference calls, three probes, 256 output tokens and 30-second requests; no intake/custody writes, activation or paid fallback. Actual workflow heredoc passed three offline success/quota/missing-model scenarios; focused workflow/selector tests 70/70. Existing secret remains in hosted runner only; actual dispatch/result pending.
-
-- `real NVIDIA acceptance negative receipt` — run 38196752958 job 114641009152 on a5eaa59 made exactly five inference calls: all four approved models listed, 76 unapproved ignored, Super/Ultra probes passed, Ultra initial inference passed, controlled retirement selected Super, then CRU-0036 empty alternate completion at 256 tokens. No activation or fallback provider. Artifact 11724210982 digest sha256:9e66fbade18dc67923095045b1851dd3786c1b22969048943da8fe4fdccbf773 retains negative evidence.
-- `bounded corrective retest` — prepared 2026-10-12T02:46:08.361Z; change only acceptance output ceiling to the implementation default 1024, at most five inference calls/three probes; three offline driver scenarios pass. One retry not before 2026-10-12T02:46:40Z. Actual retest still pending.
-
-- `second real NVIDIA negative receipt` — run 38197286368 job 114642677650 on 99ee25a made four inference calls; Super selected and initial inference passed. GLM failed, Ultra timed out at 30 seconds, and controlled retirement left no qualified survivor within the three-probe cap. Artifact 11724330245 digest sha256:e5670f730ad81b165f7771bbc74bca794d18f5647c326c7e28ce4b901b50b769 preserved.
-- `actual default limits and structured diagnosis` — observed 2026-10-12T02:57:37.350Z; acceptance now uses actual defaults 1024 tokens/90 seconds, retaining five-call/three-probe caps. Selector control failures carry existing OPS-0042; provider probe failures retain assigned code and error hash without raw text. Two regression tests added; full native suite 1104/1104, zero skipped; three offline driver scenarios pass. Final bounded attempt not before 2026-10-12T02:55:22Z; activation and independent acceptance held.
-
-- `actual-default live NVIDIA acceptance` — run 38198020896 job 114644963869 on eca6fe4010e5fbb1f1e3ed780cccf32897cf94fb passed five actual inference calls and three probes at 1024 tokens/90 seconds. Super selected; controlled HTTP410 fault recovered with real Ultra inference. Artifact 11723773075 digest sha256:aae9e95e5edfaefcfe120c8189098c7c236db7b408cbadf469b5bf53bee97b72. Fault was injected, not a natural provider retirement. Earlier negatives remain retained; no paid fallback, custody writes, promotion or activation.
-- `hosted component evidence` — eca6fe4 run 38197952887 job 114644757987 passed 277 security tests, including NVIDIA diagnosis. Native full suite 1104/1104, zero skipped; full exact-tip hosted matrix receipt is tracked separately.
-- `bounded ownership return` — observed 2026-10-12T03:11:48.728Z; owner-file-transport-20261008-nvidia-handoff handed off through native claim rules to owner-file-transport-20261008-resumed-after-nvidia-20261011, original Codex holder thread 01a12c93-41fd-7511-93f7-58c69a3ed622, restoring only its original 40-path custody scope and original task age. Root ceases repository mutations after atomic return publication. Independent Oversight/entitlement hold remains; Issue #40 open and separate, R3/R8 pending, R9 held.
-
-- `final handoff governance tests` — started 2026-10-12T03:11:48.9856721Z, finished 2026-10-12T03:11:49.2916307Z, exit 0; 58/58 passed, zero skipped.
 
 
 ## Historical mutation accountability
