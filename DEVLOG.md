@@ -151,6 +151,8 @@ Plain-language summary: The Crucible PR monitor is now the aggregate PR gate wit
 
 ## Shared AI handoff
 
+- 2026-12-28T15:25:04.956Z, char-8ba442d2aafb54ada5f52f8b: See dev plan AI-HANDOFF.json.activePlan.testRefinement9920261228. Owner approved two-path handoff; 1359/1359 local, measurement and mutation controls confirmed; 99% target not achieved, all original work and holds preserved. Native matrix pending.
+
 - 2026-12-28T14:11:49.469Z, char-8ba442d2aafb54ada5f52f8b: Owner-approved scoped #49-03/07 transfer and containment. See dev plan AI-HANDOFF.json.activePlan.scopedRepairContinuation49030720261228. Prior exact 9/9 native Self-Test and scheduled diagnostics passed; active unsafe Auto-Repair disabled. Other ownership, 75 historical work IDs and all P0/Oversight holds unchanged. Source integration pending.
 
 
@@ -336,6 +338,16 @@ Released mutation claims remain durable facts even after their detailed session 
 - ci-snapshot-reference-repair-20260929 — full original record retained in pre-prune DEVLOG history/Archive; indexed here for shallow hosted checkouts.
 
 ## Command log archive
+
+### Session: char-test-refinement-99-20261228 — 2026-12-28T15:25:04.956Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
+
+Plain-language summary: Implemented measurable per-test evidence, fail-closed evolution, and 99 percent quality target evaluation. Five isolated faults exposed one escaped failure before a strengthened test caught it. This is not independent system-wide acceptance.
+
+- Verified owner approval, exact native 104c baseline and 28 changed Git blobs, local toolchain/Archive readback, route prewrite, scoped native claim and full governance; started 2026-12-28T15:08:02Z, finished 2026-12-28T15:25:04.956Z, exit 0.
+- Local exact native source baseline 104c769; 1359/1359 pass, 4 measured claims, 1355 execution-only, receipt SHA256 f4ab3d3904690f47d9c022d37af4de2f1398ba043d0f514ce099df164aec8ba2; six unmeasured source files; measured-file coverage 91.329/78.140/90.134%; useful execution ratio 0.2943%; no global fault score. Isolated five mutation trials, four killed initially and escaped negative-control mutant killed after strengthened test; independent acceptance pending.
+- Retained predecessor task IDs: owner-transfer-20261022-05b1731fd439-retained-20261228-retain-20261228b, owner-transfer-20261022-04a030155133-retained-20261228, char-scoped-native-repair-49-03-07-20261228. Active char-test-refinement-99-20261228.
+- Explicit repository and branch instruction selected 6076446993/The-Crucible:development. category=crucible-core; repositoryId=1344890806; repository=6076446993/The-Crucible; branch=development.
+
 
 ### Session: recovery-repair-49-03-07-20261228 — 2026-12-28T14:11:49.469Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
 
@@ -581,19 +593,6 @@ Plain-language summary: Fixed a real CI accountability defect: the retained Arch
 - `node ../record_reader_repair.cjs` — started 2026-10-14T20:04:35.491Z, finished 2026-10-14T20:04:35.497Z, exit0; retained exact buffer diagnosis and negative receipts, released coordination-archive-reader-20261014, and restored the original40-path holder scope/age. Publication and new exact-head hosted verification remain pending.
 
 - `Final51reader/claim/handoff/archive tests after removing synthetic email-shaped fixture` — started 2026-10-14T20:07:56.9408344Z, finished 2026-10-14T20:07:57.7196314Z, exit0;51passed. Released coordination-reader-fixture-20261014 and returned the original custody scope. The privacy pre-push detector refused the initial synthetic fixture identifier; its negative log is retained, the unnecessary identifier removed, and the detector unchanged.
-
-### Session: pr34-reconciliation-20261014 — 2026-10-14T19:49:50.147Z — Codex — mode:work
-
-Plain-language summary: Reconciled every PR34 conflict against the pinned main input while preserving stronger development custody, monitoring, security and tests. Restored four missing governance references and retained the one main-only bug record; main, custody, credentials and release state were not changed.
-
-- `route:prewrite` — started 2026-10-14T19:48:28.5491643Z, finished 2026-10-14T19:48:28.7616853Z, exit0; category=crucible-core; repositoryId=1344890806; repository=6076446993/The-Crucible; branch=development; reason=Affected paths select crucible-core.
-- `node ../reconcile_pr34.cjs` — started 2026-10-14T19:49:50.147Z, finished 2026-10-14T19:49:52.209Z, exit0; explicit separate holder handoff recorded before writes, all11conflicts and three auto-merge differences reviewed; per-path blob bindings and decisions in AI-HANDOFF.json.mainReconciliation.
-
-- `PR34 affected governance/workflow/security/repair/monitor tests` — started 2026-10-14T19:49:52.4202508Z, finished 2026-10-14T19:50:47.1262480Z, exit1.
-- `node --test affected PR34 governance/workflow/security/repair/monitor files (temporary Git fixtures permitted)` — started 2026-10-14T19:51:07.5016967Z, finished 2026-10-14T19:51:53.1838317Z, exit0.
-- Released `pr34-reconciliation-20261014` and `downstream-nexus-review-20261014` after the bounded content edits, restoring the original40-path custody scope without changing its ID or acquisition age. Publication and hosted verification remain pending.
-- Retained the sandbox fixture-permission failure;126affected native tests then passed without changing product code or tests. Prior f433e79 macOS accountability failures remain historical negative evidence; the new exact-head run is required.
-
 
 ## Historical mutation accountability
 

@@ -1,6 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { extractStepNames, generatedBlock, generatedWorkloadBlock, auditDocSync, syncReadme, MARKER_START, MARKER_END } = require('../src/docSync');
+const { extractStepNames, generatedBlock, generatedWorkloadBlock, auditDocSync, syncReadme, MARKER_START, MARKER_END, WORKLOAD_MARKER_START } = require('../src/docSync');
+const { measureTestCase } = require('../src/testLifecycle');
 
 test('extractStepNames skips mechanical checkout steps and keeps everything else in order', () => {
   const workflow = [
@@ -18,9 +19,25 @@ test('extractStepNames skips mechanical checkout steps and keeps everything else
   assert.deepEqual(extractStepNames(workflow), ['Validate .thecrucible.json']);
 });
 
-test('the real workflow file matches the currently committed README block', () => {
-  const result = auditDocSync('.');
-  assert.deepEqual(result, { inSync: true, findings: [] });
+test('README workflow and workload declarations agree with both actual sources, and each independent drift is detected', t => {
+  const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+  const result=auditDocSync('.');
+  assert.deepEqual(result,{inSync:true,findings:[]});
+  const fixture=fs.mkdtempSync(path.join(os.tmpdir(),'crucible-docsync-measured-'));
+  t.after(()=>fs.rmSync(fixture,{recursive:true,force:true}));
+  fs.mkdirSync(path.join(fixture,'.github','workflows'),{recursive:true});
+  fs.copyFileSync(path.join('.github','workflows','the-crucible.yml'),path.join(fixture,'.github','workflows','the-crucible.yml'));
+  const readme=fs.readFileSync('README.md','utf8');
+  for(const [caseId,marker,label] of [['workflow-block',MARKER_START,'step'],['workload-block',WORKLOAD_MARKER_START,'workload field']]){
+    const observed=()=>result.findings.filter(f=>f.type.includes(label)).length;
+    const negativeControl=()=>{
+      fs.writeFileSync(path.join(fixture,'README.md'),readme.replace(marker,marker+'\nDeliberate isolated drift control.'));
+      const changed=auditDocSync(fixture);
+      assert.equal(changed.findings.length,1,'one isolated changed section must produce exactly one finding');
+      return changed.findings.filter(f=>f.type.includes(label)).length;
+    };
+    measureTestCase({t,testFile:'test/docSync.test.js',hypothesisId:'DOCSYNC-BOTH-BOUNDARIES',caseId,metric:'source mismatch findings',unit:'count',operator:'eq',expected:0,observe:observed,negativeControl});
+  }
 });
 
 test('reports out of sync when the marker block is stale, and syncReadme fixes it', () => {
@@ -80,10 +97,8 @@ test('CRLF line endings (as Windows checkouts produce) are not treated as drift'
   assert.deepEqual(syncReadme(root), { changed: false });
 });
 
-test('README workload field list matches src/config.js WORKLOAD_FIELDS', () => {
-  const result = auditDocSync('.');
-  assert.deepEqual(result, { inSync: true, findings: [] });
-});
+// The real README workload check is now measured alongside the workflow block above.
+
 
 test('reports stale workload field docs and syncReadme fixes them without touching the workflow-steps block', () => {
   const fs = require('node:fs');

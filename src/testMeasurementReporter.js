@@ -1,0 +1,63 @@
+'use strict';
+// Node's actual test event stream is the source of timing and outcome, not a
+// prose claim. Claim-level numeric measurements are reported separately; a
+// passing legacy test without a measured hypothesis is not presented as proof.
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+const {MEASUREMENT_PREFIX,validateMeasurement,evaluateTestQuality}=require('./testLifecycle');
+const sha=value=>crypto.createHash('sha256').update(value).digest('hex');
+function safeTestFile(file,root=process.cwd()) {
+ if(typeof file!=='string'||!file)return null;
+ const full=path.resolve(root,file),relative=path.relative(root,full).split(path.sep).join('/');
+ return /^test\/[A-Za-z0-9_.\/-]+\.test\.(?:js|cjs)$/.test(relative)&&!relative.split('/').includes('..')?relative:null;
+}
+function sourceCoverage(summary,root) {
+ const inventory=fs.readdirSync(path.join(root,'src'),{recursive:true}).filter(x=>typeof x==='string'&&/\.(?:js|cjs|mjs)$/.test(x)).map(x=>'src/'+x.split(path.sep).join('/')).sort();
+ const files=(summary?.files||[]).map(f=>({...f,path:path.relative(root,path.resolve(root,f.path)).split(path.sep).join('/')})).filter(f=>inventory.includes(f.path));
+ const seen=new Set(files.map(f=>f.path)),missingFiles=inventory.filter(f=>!seen.has(f));
+ const keys=['coveredLineCount','totalLineCount','coveredBranchCount','totalBranchCount','coveredFunctionCount','totalFunctionCount'];
+ const counts=Object.fromEntries(keys.map(k=>[k,files.reduce((a,b)=>a+(Number.isSafeInteger(b[k])?b[k]:0),0)]));
+ return {...counts,complete:inventory.length>0&&missingFiles.length===0&&files.length===seen.size,inventoryFiles:inventory.length,measuredFiles:seen.size,missingFiles};
+}
+function safeLabel(value) {
+ const text=typeof value==='string'?value:'unattributed';
+ return text.replace(/github_pat_[A-Za-z0-9_]+|gh[pousr]_[A-Za-z0-9_]+|Bearer\s+\S+|sk-[A-Za-z0-9_-]{16,}|eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+|[\r\n\x00-\x1f]/g,'[redacted]').slice(0,240);
+}
+async function* testMeasurementReporter(events) {
+ const root=process.cwd(),runId=process.env.CRUCIBLE_TEST_MEASUREMENT_RUN_ID||crypto.randomUUID();
+ const commit=process.env.GITHUB_SHA||process.env.CRUCIBLE_HEAD_SHA||'';
+ const sourceCommit=/^[a-f0-9]{40}$/.test(commit)?commit:null;
+ const caseRows=[],diagnostics=new Map(),fileHashes=new Map();let unattributedDiagnostics=0,summary=null,coverage=null;const qualityRows=[];
+ const key=(file,name)=>JSON.stringify([file,name]);
+ for await(const event of events){
+  const d=event.data||{};
+  if(event.type==='test:pass'||event.type==='test:fail'){
+   const file=safeTestFile(d.file,root),name=safeLabel(d.name),rawKey=key(file,name);
+   if(file&&!fileHashes.has(file)){try{fileHashes.set(file,sha(fs.readFileSync(path.join(root,file))))}catch{fileHashes.set(file,null)}}
+   const duration=typeof d.details?.duration_ms==='number'&&Number.isFinite(d.details.duration_ms)&&d.details.duration_ms>=0?d.details.duration_ms:null;
+   caseRows.push({rawKey,file,name,line:Number.isSafeInteger(d.line)?d.line:null,nesting:Number.isSafeInteger(d.nesting)?d.nesting:null,fileSha256:fileHashes.get(file)||null,status:d.skip?'skipped':d.todo?'todo':event.type==='test:pass'?'passed':'failed',durationMs:duration});
+  }else if(event.type==='test:diagnostic'&&typeof d.message==='string'&&d.message.startsWith(MEASUREMENT_PREFIX)){
+   try{
+    // Only validated, bounded numeric evidence is accepted; never copy exception or stdout content.
+    const m=validateMeasurement(JSON.parse(d.message.slice(MEASUREMENT_PREFIX.length)));
+    const file=safeTestFile(m.testFile,root);if(!file)throw Error('invalid file');
+    const name=safeLabel(m.testName),k=key(file,name);
+    const safe={...m,testName:name,hypothesisId:safeLabel(m.hypothesisId),caseId:safeLabel(m.caseId),metric:safeLabel(m.metric),unit:safeLabel(m.unit)};
+    diagnostics.set(k,[...(diagnostics.get(k)||[]),safe]);
+   }catch{unattributedDiagnostics++}
+  }else if(event.type==='test:coverage'){coverage=sourceCoverage(d.summary,root);}else if(event.type==='test:summary'&&!d.file){summary={counts:d.counts,success:d.success===true,durationMs:Number.isFinite(d.duration_ms)?d.duration_ms:null}}
+ }
+ const occurrences=new Map();for(const r of caseRows)occurrences.set(r.rawKey,(occurrences.get(r.rawKey)||0)+1);
+ let measured=0,executionOnly=0,ambiguous=0;
+ for(const r of caseRows){
+  const evidence=diagnostics.get(r.rawKey)||[],unique=new Set(evidence.map(m=>m.caseId));
+  const good=!!r.file&&!!r.fileSha256&&occurrences.get(r.rawKey)===1&&evidence.length>0&&unique.size===evidence.length&&evidence.every(m=>m.passed&&m.controlFailed)&&r.status==='passed';
+  const status=good?'measured-claim':evidence.length?'unverified-claim-measurement':'execution-only';
+  if(good)measured++;else if(evidence.length)ambiguous++;else executionOnly++;
+  const {rawKey,...row}=r,caseId='test-case-'+sha(JSON.stringify([r.file,r.line,r.nesting,r.name]));
+  qualityRows.push({status:r.status,measurementStatus:status,measurements:evidence});
+  yield JSON.stringify({schemaVersion:1,type:'test-outcome',runId,sourceCommit,caseId,...row,measurementStatus:status,measurements:evidence,independentAcceptance:false})+'\n';
+ }
+ const unused=[...diagnostics.keys()].filter(k=>!occurrences.has(k)).length;
+ yield JSON.stringify({schemaVersion:1,type:'run-summary',runId,sourceCommit,testOutcomes:caseRows.length,measuredClaims:measured,executionOnly,unverifiedClaimMeasurements:ambiguous,unattributedMeasurements:unattributedDiagnostics+unused,summary,coverage,quality:evaluateTestQuality({coverage,outcomes:qualityRows}),independentAcceptance:false})+'\n';
+}
+module.exports=testMeasurementReporter;

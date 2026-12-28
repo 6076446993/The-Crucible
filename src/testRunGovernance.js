@@ -2,6 +2,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const { pathToFileURL } = require('node:url');
 const { spawn, spawnSync } = require('node:child_process');
 
 const TEST_PROGRESS_INTERVAL_MS = 60_000;
@@ -163,12 +164,38 @@ function failingTestFilesFromTap(tapOutput, selectedTests, root = process.cwd())
   return failing;
 }
 
+function createMeasurementCapture() {
+  const runId=crypto.randomUUID();
+  const directory=path.join(process.env.RUNNER_TEMP || os.tmpdir(),'crucible-test-measurements');
+  fs.mkdirSync(directory,{recursive:true,mode:0o700});
+  const file=path.join(directory,runId+'.jsonl');
+  return {runId,file,
+    args:[`--test-reporter=${pathToFileURL(path.join(__dirname,'testMeasurementReporter.js')).href}`,`--test-reporter-destination=${file}`],
+    options:options=>({...options,env:{...(options.env||process.env),CRUCIBLE_TEST_MEASUREMENT_RUN_ID:runId}})};
+}
+function validateMeasurementCapture({runId,file},result) {
+  try {
+    if(fs.statSync(file).size>64*1024*1024)throw Error('measurement receipt exceeds bound');
+    const bytes=fs.readFileSync(file);
+    const records=bytes.toString('utf8').trim().split('\n').map(line=>JSON.parse(line));
+    const summary=records.at(-1),outcomes=records.slice(0,-1);
+    if(!summary||summary.type!=='run-summary'||summary.runId!==runId||summary.testOutcomes!==outcomes.length||
+       outcomes.some(row=>row.type!=='test-outcome'||row.runId!==runId)||
+       summary.summary?.counts?.tests!==outcomes.length||((result.status===0)&&(summary.summary.success!==true)))throw Error('incomplete measurement receipt');
+    console.log('[The Crucible] Test outcome measurements: '+summary.testOutcomes+' cases; '+summary.measuredClaims+' measured claims; '+summary.executionOnly+' execution-only; '+summary.unverifiedClaimMeasurements+' unverified; SHA-256 '+crypto.createHash('sha256').update(bytes).digest('hex'));
+    return result;
+  } catch(error) {
+    console.error('[The Crucible] Test measurement receipt unavailable or incomplete: '+error.message);
+    return result.status===0?{...result,status:1,measurementReceiptFailed:true}:result;
+  }
+}
+
 function createGovernedRunner({ mainCategoryForTest, ledgerPath = DEFAULT_KNOWN_BUGS_PATH } = {}) {
   if (typeof mainCategoryForTest !== 'function') throw new Error('Governed runner requires mainCategoryForTest.');
   return function governedRun(executable, args, options = {}) {
     const isTestInvocation = Array.isArray(args) && args[0] === '--test';
     if (isTestInvocation) validateKnownBugLedger(readKnownBugLedger(ledgerPath));
-    const tests = isTestInvocation ? args.slice(1).filter((arg) => typeof arg === 'string' && arg.endsWith('.test.js')) : [];
+    const tests = isTestInvocation ? args.slice(1).filter((arg) => typeof arg === 'string' && /\.test\.(?:js|cjs)$/.test(arg)) : [];
     const categories = isTestInvocation ? [...new Set(tests.map(mainCategoryForTest))] : [];
     const heartbeat = isTestInvocation ? startProgressHeartbeat(`${categories.join(', ') || 'selected'} tests`) : null;
     // A second TAP reporter into a file, so failures are attributable without changing
@@ -178,6 +205,10 @@ function createGovernedRunner({ mainCategoryForTest, ledgerPath = DEFAULT_KNOWN_
       ? fs.mkdtempSync(path.join(os.tmpdir(), 'crucible-test-attribution-'))
       : null;
     const tapPath = tapDirectory ? path.join(tapDirectory, 'run.tap') : null;
+    // Retain one compact structured evidence stream per real governed test invocation.
+    // Existing TAP failure attribution is unchanged, and legacy cases are labelled execution-only.
+    const measurement = isTestInvocation && !alreadyReported ? createMeasurementCapture() : null;
+
     const spawnArgs = tapPath
       ? [
         args[0],
@@ -185,16 +216,20 @@ function createGovernedRunner({ mainCategoryForTest, ledgerPath = DEFAULT_KNOWN_
         '--test-reporter-destination=stdout',
         '--test-reporter=tap',
         `--test-reporter-destination=${tapPath}`,
+        ...measurement.args,
+        ...(process.env.CRUCIBLE_TEST_MEASURE_COVERAGE==='1'?['--experimental-test-coverage']:[]),
         ...args.slice(1),
       ]
       : args;
     let result;
     try {
-      result = spawnSync(executable, spawnArgs, options);
+      result = spawnSync(executable,spawnArgs,measurement?measurement.options(options):options);
     } finally {
       stopProgressHeartbeat(heartbeat);
     }
-    if (isTestInvocation && result && result.status !== 0) {
+    const executionStatus=result?.status;
+    if(measurement && result)result=validateMeasurementCapture(measurement,result);
+    if (isTestInvocation && result && executionStatus !== 0) {
       let failing = [];
       try {
         if (tapPath && fs.existsSync(tapPath)) failing = failingTestFilesFromTap(fs.readFileSync(tapPath, 'utf8'), tests);
@@ -223,7 +258,10 @@ function verifyKnownBugFix(id, { ledgerPath = DEFAULT_KNOWN_BUGS_PATH, run = spa
   const heartbeat = run === spawnSync ? startProgressHeartbeat(`known-bug re-test ${id}`) : null;
   let result;
   try {
-    result = run(process.execPath, ['--test', ...bug.tests], { stdio: 'inherit', shell: false });
+    const options={stdio:'inherit',shell:false};
+    const measurement=run===spawnSync?createMeasurementCapture():null;
+    result=run(process.execPath,measurement?['--test','--test-reporter=tap','--test-reporter-destination=stdout',...measurement.args,...bug.tests]:['--test',...bug.tests],measurement?measurement.options(options):options);
+    if(measurement&&result)result=validateMeasurementCapture(measurement,result);
   } finally {
     stopProgressHeartbeat(heartbeat);
   }

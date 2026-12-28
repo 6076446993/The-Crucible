@@ -28,6 +28,7 @@ function validateEntry(value) {
     evidence: Array.isArray(value.evidence) ? value.evidence.map((item) => text(item, 'evidence item')) : [],
     reason: text(value.reason, 'reason'),
     reviewedAt: value.reviewedAt,
+    ...(value.verificationRef ? { verificationRef:text(value.verificationRef,'verificationRef') } : {}),
   };
   iso(entry.reviewedAt, 'reviewedAt');
   if ((state === 'superseded' || state === 'obsolete') && !entry.successorHypothesisId && !entry.evidence.length) throw new Error('superseded/obsolete tests require a successor hypothesis or explicit evidence.');
@@ -43,7 +44,7 @@ function readTestLifecycle(file) {
   return { schemaVersion:1, tests };
 }
 
-function executableTests(tests, { registryFile = path.join('governingDocuments', 'test-lifecycle.json'), includeHistorical = false } = {}) {
+function executableTests(tests, { registryFile = path.join('governingDocuments', 'test-lifecycle.json'), includeHistorical = false, verifyDisposition } = {}) {
   const registry = readTestLifecycle(registryFile);
   const byTest = new Map(registry.tests.map((entry) => [entry.test, entry]));
   const selected = [], skipped = [], challenged = [];
@@ -51,9 +52,15 @@ function executableTests(tests, { registryFile = path.join('governingDocuments',
     const lifecycle = byTest.get(test);
     if (!lifecycle || lifecycle.state === 'active') selected.push(test);
     else if (lifecycle.state === 'challenged') { selected.push(test); challenged.push(lifecycle); }
-    else if (lifecycle.state === 'reduced-cadence' && !includeHistorical) skipped.push(lifecycle);
     else if (includeHistorical) selected.push(test);
-    else skipped.push(lifecycle);
+    else {
+      // Old labels and caller-written strings cannot remove protection from routine execution.
+      // The existing independent authority must authenticate the exact disposition receipt.
+      let accepted=false;
+      try { accepted=!!lifecycle.verificationRef && typeof verifyDisposition==='function' && verifyDisposition(lifecycle.verificationRef,lifecycle)===true; } catch (_) { accepted=false; }
+      if (accepted) skipped.push(lifecycle);
+      else { selected.push(test); challenged.push(lifecycle); }
+    }
   }
   return { selected, skipped, challenged };
 }
@@ -73,8 +80,9 @@ function proposeTestDisposition({ entry, assessment, preservedCoverage, reason, 
   if (!assessment || assessment.test !== current.test) throw new Error('marginal utility assessment must match the test.');
   if (!preservedCoverage) return Object.freeze({ proposedState:'active', reason:'Coverage would be lost; keep active.', current, assessment });
   if (assessment.uniqueProtection > 0) return Object.freeze({ proposedState:'active', reason:'Unique protection remains; keep active.', current, assessment });
-  if (assessment.overlapRatio < 1) return Object.freeze({ proposedState:'reduced-cadence', reason, current, assessment, reviewedAt });
-  return Object.freeze({ proposedState:'archived', reason, current, assessment, reviewedAt });
+  // A scalar overlap claim is triage, not evidence. Preserve current execution until a
+  // boundary-by-boundary measurement comparison is independently accepted.
+  return Object.freeze({ proposedState:'challenged', reason:'Overlap is unverified; measured successor comparison and independent acceptance required: '+reason, current, assessment, reviewedAt });
 }
 
 function reactivateFromEvidence({ entry, evidence, reason, reviewedAt = new Date().toISOString() }) {
@@ -101,6 +109,7 @@ function testEvolutionCandidate({ projectId, test, hypothesisId, successorHypoth
   const evidence = { test, hypothesisId, successorHypothesisId, currentCoverage, proposedCoverage, currentCost, proposedCost, evidenceOutcomeIds:[...new Set(evidenceOutcomeIds)].sort(), claimBoundary };
   return Object.freeze({
     schemaVersion:1,
+    classification:'Insufficient Evidence',
     id:`test-evolution-candidate-${stableSha(evidence)}`,
     projectId,
     claim:`Within ${claimBoundary}, successor ${successorHypothesisId} preserves or improves measured coverage (${currentCoverage} -> ${proposedCoverage}) while test execution cost changes from ${currentCost} to ${proposedCost}.`,
@@ -115,24 +124,69 @@ function testEvolutionCandidate({ projectId, test, hypothesisId, successorHypoth
   });
 }
 
-function transitionFromVerifiedEvolution({ current, verifiedRecord, reviewedAt = new Date().toISOString() }) {
-  const entry = validateEntry(current);
-  if (!verifiedRecord || verifiedRecord.state !== 'verified' || verifiedRecord.candidate?.kind !== EVOLUTION_KIND) throw new Error('test lifecycle evolution requires a scientifically verified test-evolution candidate.');
-  if (verifiedRecord.proof?.experimentBoundary !== verifiedRecord.candidate.claimBoundary) throw new Error('verified test evolution proof exceeds its declared boundary.');
-  return validateEntry({
-    ...entry, state:'superseded', successorHypothesisId:verifiedRecord.candidate.id,
-    evidence:[...entry.evidence, `verified:${verifiedRecord.candidate.id}`],
-    reason:`Scientifically verified successor: ${verifiedRecord.candidate.claim}`, reviewedAt,
-  });
+const MEASUREMENT_PREFIX='CRUCIBLE_TEST_MEASUREMENT:';
+const COMPARATORS=Object.freeze({eq:(a,b)=>a===b,gte:(a,b)=>a>=b,lte:(a,b)=>a<=b});
+function finite(value,label) { if(typeof value!=='number'||!Number.isFinite(value)) throw new Error(label+' must be finite numeric evidence.'); return value; }
+function identifier(value,label) { const x=text(value,label); if(x.length>200||/[\r\n\x00-\x1f]/.test(x)) throw new Error(label+' is not a bounded identifier.'); return x; }
+function validateMeasurement(m) {
+  if(!m||m.schemaVersion!==1) throw new Error('Test measurement schema invalid.');
+  const r={schemaVersion:1,testFile:identifier(m.testFile,'testFile'),testName:identifier(m.testName,'testName'),hypothesisId:identifier(m.hypothesisId,'hypothesisId'),caseId:identifier(m.caseId,'caseId'),metric:identifier(m.metric,'metric'),unit:identifier(m.unit,'unit'),operator:m.operator,expected:finite(m.expected,'expected'),observed:finite(m.observed,'observed'),controlObserved:finite(m.controlObserved,'controlObserved'),durationMs:finite(m.durationMs,'durationMs')};
+  if(!/^test\/[A-Za-z0-9_.\/-]+\.test\.(?:js|cjs)$/.test(r.testFile)||r.testFile.split('/').includes('..'))throw new Error('Measurement must bind an existing repository test path.');
+  if(!Object.hasOwn(COMPARATORS,r.operator)||r.durationMs<0)throw new Error('Measurement comparison or duration invalid.');
+  r.passed=COMPARATORS[r.operator](r.observed,r.expected);r.controlFailed=!COMPARATORS[r.operator](r.controlObserved,r.expected);
+  if(m.passed!==r.passed||m.controlFailed!==r.controlFailed)throw new Error('Measurement outcome must be derived, not asserted.');
+  return Object.freeze(r);
+}
+function measureTestCase({t,testFile,hypothesisId,caseId,metric,unit,operator,expected,observe,negativeControl}) {
+  if(!t||typeof t.diagnostic!=='function'||typeof observe!=='function'||typeof negativeControl!=='function')throw new Error('Measurement requires an actual test context, observer and negative control.');
+  if(!Object.hasOwn(COMPARATORS,operator))throw new Error('Unknown measurement comparator.');
+  finite(expected,'expected');
+  const started=performance.now(),observed=finite(observe(),'observed'),controlObserved=finite(negativeControl(),'controlObserved');
+  const r=validateMeasurement({schemaVersion:1,testFile,testName:t.name,hypothesisId,caseId,metric,unit,operator,expected,observed,controlObserved,durationMs:performance.now()-started,passed:COMPARATORS[operator](observed,expected),controlFailed:!COMPARATORS[operator](controlObserved,expected)});
+  t.diagnostic(MEASUREMENT_PREFIX+JSON.stringify(r));
+  if(!r.passed||!r.controlFailed)throw new Error('Measured expectation or negative control failed: '+r.caseId);
+  return r;
+}
+function measurementRun(run,label) {
+  if(!run||typeof run!=='object')throw new Error(label+' run required.');
+  const runId=identifier(run.runId,label+' runId');
+  if(!/^[a-f0-9]{40}$/.test(run.commitSha||'')||!/^[a-f0-9]{64}$/.test(run.sourceSha256||''))throw new Error(label+' requires exact source and run identity.');
+  if(!Array.isArray(run.measurements)||!run.measurements.length)throw new Error(label+' must have measured cases.');
+  const measurements=run.measurements.map(validateMeasurement);
+  if(new Set(measurements.map(m=>m.caseId)).size!==measurements.length||measurements.some(m=>!m.passed||!m.controlFailed))throw new Error(label+' contains duplicate or unproven case boundaries.');
+  const boundary=m=>JSON.stringify([m.caseId,m.metric,m.unit,m.operator,m.expected]);
+  return {runId,commitSha:run.commitSha,sourceSha256:run.sourceSha256,measurements,boundaries:new Set(measurements.map(boundary)),cost:measurements.reduce((n,m)=>n+m.durationMs,0)};
+}
+function measuredEvolutionCandidate({projectId,test,hypothesisId,successorHypothesisId,baseline,successor,claimBoundary,observedAt=new Date().toISOString()}) {
+  const a=measurementRun(baseline,'baseline'),b=measurementRun(successor,'successor');
+  if(a.runId===b.runId||a.sourceSha256===b.sourceSha256)throw new Error('Consolidation needs distinct baseline and successor run/source identities.');
+  if(a.measurements.some(m=>m.testFile!==test||m.hypothesisId!==hypothesisId)||b.measurements.some(m=>m.hypothesisId!==successorHypothesisId))throw new Error('Measurement runs do not bind the stated test/hypothesis lineage.');
+  if([...a.boundaries].some(boundary=>!b.boundaries.has(boundary)))throw new Error('Consolidation loses a measured legacy failure boundary.');
+  const outcomeId=run=>'measured-run-'+stableSha({runId:run.runId,commitSha:run.commitSha,sourceSha256:run.sourceSha256,measurements:run.measurements});
+  return testEvolutionCandidate({projectId,test,hypothesisId,successorHypothesisId,currentCoverage:a.boundaries.size,proposedCoverage:b.boundaries.size,currentCost:a.cost,proposedCost:b.cost,evidenceOutcomeIds:[outcomeId(a),outcomeId(b)],claimBoundary,observedAt});
 }
 
-module.exports = { STATES, EVOLUTION_KIND, validateEntry, readTestLifecycle, executableTests, marginalUtilityAssessment, proposeTestDisposition, reactivateFromEvidence, testEvolutionCandidate, transitionFromVerifiedEvolution };
+function transitionFromVerifiedEvolution({ current, verifiedRecord, comparison, authenticateRecord, reviewedAt = new Date().toISOString() }) {
+  const entry=validateEntry(current);
+  if(!verifiedRecord||verifiedRecord.state!=='verified'||verifiedRecord.candidate?.kind!==EVOLUTION_KIND)throw new Error('test lifecycle evolution requires a scientifically verified test-evolution candidate.');
+  if(!comparison||comparison.test!==entry.test||comparison.hypothesisId!==entry.hypothesisId)throw new Error('Measured comparison must exactly bind the current test and hypothesis.');
+  const expected=measuredEvolutionCandidate(comparison);
+  const {validateCandidate,validateProof,REQUIRED_GATES}=require('./repairLearningGateway');
+  const actual=validateCandidate(verifiedRecord.candidate),proof=validateProof(verifiedRecord.proof);
+  if(actual.id!==expected.id||actual.provenance.contentSha256!==expected.provenance.contentSha256||actual.claim!==expected.claim||
+     proof.candidateId!==actual.id||proof.projectId!==actual.projectId||proof.testedProperty!==actual.claim||proof.experimentBoundary!==actual.claimBoundary||proof.contradictionResult!=='none'||
+     REQUIRED_GATES.some(g=>verifiedRecord.gates?.[g]!==true))throw new Error('Scientific proof does not bind this measured comparison or all required gates.');
+  if(typeof authenticateRecord!=='function'||authenticateRecord(verifiedRecord,comparison)!==true)throw new Error('Independent authenticated record and measurement receipts required.');
+  return validateEntry({...entry,state:'superseded',successorHypothesisId:comparison.successorHypothesisId,verificationRef:actual.id,evidence:[...entry.evidence,'verified:'+actual.id],reason:'Scientifically verified measured successor: '+actual.claim,reviewedAt});
+}
+
+module.exports = { STATES, EVOLUTION_KIND, validateEntry, readTestLifecycle, executableTests, marginalUtilityAssessment, proposeTestDisposition, reactivateFromEvidence, testEvolutionCandidate, transitionFromVerifiedEvolution, MEASUREMENT_PREFIX, validateMeasurement, measureTestCase, measuredEvolutionCandidate };
 
 
 // Read-only maintenance inventory. Missing review evidence is a gap, never permission
 // to retire a test. Exact duplicates are review candidates, not coverage equivalence.
 function lifecycleAudit({root = process.cwd(), now = Date.now(), maxAgeDays = 30} = {}) {
-  const files = fs.readdirSync(path.join(root,'test')).filter(f => f.endsWith('.test.js')).sort().map(f => `test/${f}`);
+  const files = fs.readdirSync(path.join(root,'test')).filter(f => /\.test\.(?:js|cjs)$/.test(f)).sort().map(f => `test/${f}`);
   const registry = readTestLifecycle(path.join(root,'governingDocuments','test-lifecycle.json'));
   const byTest = new Map(registry.tests.map(entry => [entry.test,entry]));
   const groups = new Map();
@@ -149,3 +203,46 @@ function lifecycleAudit({root = process.cwd(), now = Date.now(), maxAgeDays = 30
 }
 module.exports.lifecycleAudit = lifecycleAudit;
 if (require.main === module) console.log(JSON.stringify(lifecycleAudit(), null, 2));
+
+// Owner's minimum quality target. Missing empirical data is unknown, not a pass.
+// "Efficiency" is useful nonduplicate measured test executions / all executions;
+// duration and resource cost must also be measured against the predecessor before
+// claiming a performance improvement. Negative controls are not a mutation score.
+function evaluateTestQuality({coverage, outcomes, faultTrials, independentRecord, authenticateEvidence}={}) {
+  const threshold=99;
+  function ratio(n,d) {
+    return Number.isSafeInteger(n)&&Number.isSafeInteger(d)&&d>0&&n>=0&&n<=d?100*n/d:null;
+  }
+  const coveragePercent={lines:ratio(coverage?.coveredLineCount,coverage?.totalLineCount),
+    branches:ratio(coverage?.coveredBranchCount,coverage?.totalBranchCount),
+    functions:ratio(coverage?.coveredFunctionCount,coverage?.totalFunctionCount)};
+  const seen=new Set();let useful=0,duplicate=0;
+  if(Array.isArray(outcomes))for(const row of outcomes){
+    if(row.status!=='passed'||row.measurementStatus!=='measured-claim'||!Array.isArray(row.measurements)||!row.measurements.length)continue;
+    let boundaries;
+    try {boundaries=row.measurements.map(validateMeasurement).map(m=>{
+      if(!m.passed||!m.controlFailed)throw Error('unproven');
+      return JSON.stringify([m.hypothesisId,m.caseId,m.metric,m.unit,m.operator,m.expected]);
+    });}catch{continue}
+    if(new Set(boundaries).size!==boundaries.length||boundaries.some(k=>seen.has(k))){duplicate++;continue}
+    for(const key of boundaries)seen.add(key);useful++;
+  }
+  const efficiency=Array.isArray(outcomes)?ratio(useful,outcomes.length):null;
+  // Only distinct, explicitly executed, source-bound fault trials count. A
+  // passing original baseline and a detected deliberately faulty variant are
+  // required; a skipped, timed-out, or invalid trial is not a detected fault.
+  const trials=Array.isArray(faultTrials)?faultTrials:[];const ids=new Set();let detected=0;
+  for(const f of trials){
+    if(typeof f?.id!=='string'||!f.id||ids.has(f.id)){return {threshold,coveragePercent,efficiency,faultDetection:null,useful,duplicate,accepted:false,reason:'duplicate or invalid fault trial'};}
+    ids.add(f.id);
+    if(f.baselinePassed===true&&f.faultExecuted===true&&f.faultDetected===true&&
+       /^[a-f0-9]{64}$/.test(f.baselineSha256||'')&&/^[a-f0-9]{64}$/.test(f.faultSha256||'')&&f.baselineSha256!==f.faultSha256)detected++;
+  }
+  const faultDetection=ratio(detected,trials.length);
+  const metrics=[...Object.values(coveragePercent),efficiency,faultDetection];
+  return {threshold,coveragePercent,efficiency,faultDetection,useful,duplicate,
+    coverageComplete:coverage?.complete===true,
+    measuredTargetsMet:coverage?.complete===true&&metrics.every(v=>v!==null&&v>=threshold),
+    accepted:coverage?.complete===true&&metrics.every(v=>v!==null&&v>=threshold)&&!!independentRecord&&typeof authenticateEvidence==='function'&&authenticateEvidence(independentRecord,{coverage,outcomes,faultTrials})===true};
+}
+module.exports.evaluateTestQuality=evaluateTestQuality;
