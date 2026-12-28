@@ -342,3 +342,24 @@ test('a file that fails to load is attributed by its path, and an unattributable
   assert.equal(record.attribution, 'selection-unattributed');
   assert.equal(record.categoryResults.length, 2);
 });
+
+test('real governed runner records measured passing and failing fixture outcomes without misattributing unrelated tests',t=>{
+  const {createGovernedRunner}=require('../src/testRunGovernance'),{measureTestCase}=require('../src/testLifecycle');
+  const dir=fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()),'crucible-governed-receipt-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  const testDir=path.join(dir,'test'),ledgerPath=path.join(dir,'known-bugs.json');
+  fs.mkdirSync(testDir);fs.mkdirSync(path.join(dir,'src'));
+  const passing='test/pass.test.js',failing='test/fail.test.js';
+  fs.writeFileSync(path.join(dir,passing),"require('node:test')('fixture pass',()=>require('node:assert/strict').equal(1,1));\n");
+  fs.writeFileSync(path.join(dir,failing),"require('node:test')('fixture fail',()=>require('node:assert/strict').equal(1,0));\n");
+  const oldTemp=process.env.RUNNER_TEMP,oldCoverage=process.env.CRUCIBLE_TEST_MEASURE_COVERAGE;
+  process.env.RUNNER_TEMP=dir;delete process.env.CRUCIBLE_TEST_MEASURE_COVERAGE;
+  t.after(()=>{if(oldTemp===undefined)delete process.env.RUNNER_TEMP;else process.env.RUNNER_TEMP=oldTemp;if(oldCoverage===undefined)delete process.env.CRUCIBLE_TEST_MEASURE_COVERAGE;else process.env.CRUCIBLE_TEST_MEASURE_COVERAGE=oldCoverage;});
+  const runner=createGovernedRunner({mainCategoryForTest:f=>f===passing?'utility':'code',ledgerPath});
+  const env={...process.env};delete env.NODE_TEST_CONTEXT;
+  const invoke=files=>runner(process.execPath,['--test',...files],{cwd:dir,encoding:'utf8',stdio:'pipe',env});
+  measureTestCase({t,testFile:'test/testCadence.test.js',hypothesisId:'GOVERNED-TEST-RECEIPT-ATTRIBUTION',caseId:'passing-vs-faulty-execution',metric:'process exit status',unit:'count',operator:'eq',expected:0,observe:()=>invoke([passing]).status,negativeControl:()=>invoke([passing,failing]).status});
+  const bugs=readKnownBugLedger(ledgerPath).bugs;
+  assert.equal(bugs.length,1);assert.equal(bugs[0].attribution,'failing-tests');assert.deepEqual(bugs[0].tests,[failing]);assert.deepEqual(bugs[0].selectedTests.slice().sort(),[passing,failing].sort());
+  const receipts=fs.readdirSync(path.join(dir,'crucible-test-measurements')).map(f=>fs.readFileSync(path.join(dir,'crucible-test-measurements',f),'utf8').trim().split('\n').map(JSON.parse));
+  assert.deepEqual(receipts.map(x=>x.at(-1).testOutcomes).sort(),[1,2]);assert.equal(receipts.flatMap(x=>x.slice(0,-1)).filter(x=>x.status==='failed').length,1);
+});

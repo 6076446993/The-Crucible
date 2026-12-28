@@ -237,9 +237,9 @@
       "branch": "development",
       "reason": "Explicit repository and branch instruction selected 6076446993/The-Crucible:development.",
       "explicitOverride": true,
-      "selectedAt": "2026-12-28T15:44:16.347Z",
+      "selectedAt": "2026-12-28T15:52:23.693Z",
       "promptSha256": "ec0a592bedd0db1c635c0d76b33026e54af82c467764eb8fbe04342f39592050",
-      "affectedPathsSha256": "f8a285c941c8d76088c36345171284cb6bb1984f9f1cbb3de2804f4e7b3d2cba"
+      "affectedPathsSha256": "0006cc7cc93310b0ca59911379c60bcb6629a8ff00e459871be5aee01192d5d8"
     },
     "steps": [
       "FIRST unresolved prerequisite: independently protected versioned escrow and real recovery evidence; only recovery-scoped research, preservation and isolated verification may proceed.",
@@ -7599,11 +7599,11 @@
       }
     },
     "executionResearch": {
-      "observedAt": "2026-12-28T15:44:16.452Z",
+      "observedAt": "2026-12-28T15:52:23.826Z",
       "sourceRefs": [],
-      "noNewResearchReason": "Exact first-party source, official same-version Node.js binary and checksum, controlled isolated source mutation and baseline tests; no external code introduced to repository.",
-      "decision": "Fix Node20 actual terminal root diagnostics and close six source inventory gaps; preserve numeric thresholds and all holds.",
-      "limitations": "Single-host measurements plus 11 bounded faults do not prove system-wide 99% or production efficacy.",
+      "noNewResearchReason": "Verified native first-party source, actual Git checkout CRLF reproduction, real governed test processes, actual Node 20/24 coverage data and synthetic false attribution input; no new external code.",
+      "decision": "Preserve exact catalog bytes, bind measurements to genuine event identities, and measure actual attribution across child working directories.",
+      "limitations": "Full coverage source inventory measured but not 99%; current quality targets not achieved and production efficacy or independence not established.",
       "nextPrerequisite": "versioned-escrow"
     },
     "escrowFirstPreviousNextAction": "Independent key custodian must authenticate retained original RAW generations using the retained Oversight key and authorized versioned keys; preserve all failures. Protected full RAW/VETTED historical custody and distinct-principal cold restoration, signed Oversight/owner acceptance precede signed no-op and reversible physical reduction. All78intake pointers remain held.",
@@ -8463,6 +8463,57 @@
       "evidenceRef": "https://drive.google.com/file/d/1-Ai7BqoTfXibV12DMSCRbgIwJYzx-v3r/view",
       "next": "Exact native development and hosted 9-matrix proof; retain continuous measurement receipts; cover six missing source modules then oldest relevant protected boundaries, measure fault detection and useful test work, consolidate only when measured protection is preserved; verify independent acceptance, no promotion or hold release.",
       "currentCheckpoint": {
+        "at": "2026-12-28T15:52:23.826Z",
+        "base": "a9e782436069048a4a70cbfcc8de7436de9c3109",
+        "claimId": "char-test-refinement-proof-20261228",
+        "scope": [
+          "src/aiHandoffContinuation.js",
+          "src/circulationLinkage.js",
+          "src/continuityAudit.js",
+          "src/handoffPolicy.js",
+          "src/sourceBundleKeyDashboard.js",
+          "src/sourceBundleKeyManager.js",
+          "src/testCadenceCore.js",
+          "src/testCadenceCoreLegacy.js",
+          "src/testLifecycle.js",
+          "templates/source-bundle-key-dashboard.html",
+          "test/_testCadenceCore.js",
+          "test/continuityAudit.test.js",
+          "test/continuityEnforcement.test.js",
+          "test/keyManagerFailClosedRegression.test.js",
+          "test/testLifecycle.test.js",
+          "AI-HANDOFF.json",
+          "DEVLOG.md",
+          ".github/workflows/auto-repair-learning.yml",
+          ".github/workflows/canonical-snapshot.yml",
+          "TASK-ROUTING.json",
+          "package.json",
+          "src/learningExperience.js",
+          "src/preventionCandidateCli.js",
+          "src/recoverySystem.js",
+          "src/taskRoutingCli.js",
+          "test/repairLearningCli.test.js",
+          "test/taskRouting.test.js",
+          "test/workflow.test.js",
+          ".github/workflows/self-test.yml",
+          "src/repairLearningGateway.js",
+          "src/testRunGovernance.js",
+          "test/docSync.test.js",
+          "test/testCadence.test.js",
+          "src/testMeasurementReporter.js",
+          "test/cruCodeCatalog.test.js",
+          "test/diagnosticCouncilEscalation.test.js",
+          "test/nexusRepairBridge.test.js",
+          "test/ownerFileIntake.test.js",
+          "test/preSoakReadiness.test.js",
+          "governingDocuments/.gitattributes"
+        ],
+        "priorClaim": "char-test-refinement-gap-20261228",
+        "evidence": "Verified source-bound red→green: actual governed child pass and fail from separate cwd wrongly implicated both selected tests; now 1 exact failing test/2 selected and receipts 1+2 cases. Reporter originally accepted another file diagnostic claim; exact event file, line and nesting now required. All three hosted Windows failures in run 52329125348 reproduced by actual autocrlf checkout (1044 CRLF, catalog check exit1); only catalog path eol=lf retained exact bytes and check exit0, zero CRLF. Node20 and Node24 full 1363/1363, 13 measured claims, 1350 execution-only, 0 unverified/unattributed/skip; exact per-file coverage 183/183. Node24 22179/24184 lines 91.709%, 8328/10690 branches 77.905%, 2515/2786 functions 90.273%; testRunGovernance 199/298→295/298 lines, 40→55 covered branches, 22→32 covered functions. 13/1363=0.954% useful cases. Broad fault score and independent proof remain unknown; prior 11 controlled faults preserved. Receipt sha256 cfc1805bb6042332d6047b8fe38ac4bf47ac1cf877015398826490df5de6b074 Node24, 9ed61b96af3c3231e20770a4b84bccca9ac6b1df34b7a12ff5e098357f71c3d0 Node20.",
+        "qualityStatus": "OPEN",
+        "next": "Verify exact latest hosted matrix, pursue 99% complete inventory line/branch/function and useful measured test cases starting with high missing branch counts and original oldest eligible work; scientificLearning 69 branches missing and handoffPolicy 53 assigned original holder, realCorpusLearning 53 unclaimed, taskRouting 47 current claim; retain each unique protection, representative actual fault detection and independent acceptance."
+      },
+      "priorCheckpoint": {
         "at": "2026-12-28T15:44:16.452Z",
         "base": "b65f964f81f6f9da546e57e1fe7cf509f6f11157",
         "claimId": "char-test-refinement-gap-20261228",
@@ -8600,7 +8651,8 @@
       "Exact integration ebf609a:Self-Test39100386339 all9pass,CodeQL39100386336success. Containment source exact-tip hosted results tracked in existing issue49comment6246082002; native1281/1281,guard all3modes exit2,unchanged pre-push gate.",
       "ad476e9historical RAW job117900489399/run39203243529:7commits10occurrences6versions;1authenticated/5failed;541source records425original files29799candidates in active version; not independent recovery acceptance.",
       "Local exact native source baseline 104c769; 1359/1359 pass, 4 measured claims, 1355 execution-only, receipt SHA256 f4ab3d3904690f47d9c022d37af4de2f1398ba043d0f514ce099df164aec8ba2; six unmeasured source files; measured-file coverage 91.329/78.140/90.134%; useful execution ratio 0.2943%; no global fault score. Isolated five mutation trials, four killed initially and escaped negative-control mutant killed after strengthened test; independent acceptance pending.",
-      "Full actual governed 1362/1362 pass on Node20.20.2 and Node24.24.0, 12 measured cases, 1350 execution-only, no skips or unknown receipts. All 183/183 source modules now measured vs 177/183. Node24 22083/24183 lines 91.316%, 8311/10652 branches 78.023%, 2505/2780 functions 90.108%; 237 lines/104 branches/11 functions more covered vs first candidate; useful 12/1362=0.881%, broad fault detection unknown. Six source-gap fault trials detected 6/6, five lifecycle faults initially 4/5 and escaped fault caught on actual retest. Sample not system-wide effectiveness; exact Node20 receipt f4 predecessor replaced by 6134fcbdd9987b08118059ffe56a1ac5166b13165b05d1265c794242c5ef071c; Node24 receipt 5968f11331dfe950bc30b41d574c1acebbddfd43e44e908442a0204a536aff86."
+      "Full actual governed 1362/1362 pass on Node20.20.2 and Node24.24.0, 12 measured cases, 1350 execution-only, no skips or unknown receipts. All 183/183 source modules now measured vs 177/183. Node24 22083/24183 lines 91.316%, 8311/10652 branches 78.023%, 2505/2780 functions 90.108%; 237 lines/104 branches/11 functions more covered vs first candidate; useful 12/1362=0.881%, broad fault detection unknown. Six source-gap fault trials detected 6/6, five lifecycle faults initially 4/5 and escaped fault caught on actual retest. Sample not system-wide effectiveness; exact Node20 receipt f4 predecessor replaced by 6134fcbdd9987b08118059ffe56a1ac5166b13165b05d1265c794242c5ef071c; Node24 receipt 5968f11331dfe950bc30b41d574c1acebbddfd43e44e908442a0204a536aff86.",
+      "Verified source-bound red→green: actual governed child pass and fail from separate cwd wrongly implicated both selected tests; now 1 exact failing test/2 selected and receipts 1+2 cases. Reporter originally accepted another file diagnostic claim; exact event file, line and nesting now required. All three hosted Windows failures in run 52329125348 reproduced by actual autocrlf checkout (1044 CRLF, catalog check exit1); only catalog path eol=lf retained exact bytes and check exit0, zero CRLF. Node20 and Node24 full 1363/1363, 13 measured claims, 1350 execution-only, 0 unverified/unattributed/skip; exact per-file coverage 183/183. Node24 22179/24184 lines 91.709%, 8328/10690 branches 77.905%, 2515/2786 functions 90.273%; testRunGovernance 199/298→295/298 lines, 40→55 covered branches, 22→32 covered functions. 13/1363=0.954% useful cases. Broad fault score and independent proof remain unknown; prior 11 controlled faults preserved. Receipt sha256 cfc1805bb6042332d6047b8fe38ac4bf47ac1cf877015398826490df5de6b074 Node24, 9ed61b96af3c3231e20770a4b84bccca9ac6b1df34b7a12ff5e098357f71c3d0 Node20."
     ]
   },
   "mutationOwnershipPolicy": {
@@ -12910,8 +12962,66 @@
         "regions": []
       },
       "purpose": "Existing scoped Char continuation: six source-coverage gaps and Node20 reporting compatibility; no unrelated ownership, hold release, or production changes.",
-      "status": "active",
+      "status": "released",
       "acquiredAt": "2026-12-28T15:44:16.452Z",
+      "releasedAt": "2026-12-28T15:52:23.826Z",
+      "handedOffTo": null
+    },
+    {
+      "taskId": "char-test-refinement-proof-20261228",
+      "owner": {
+        "provider": "openai",
+        "agent": "char-8ba442d2aafb54ada5f52f8b",
+        "sessionId": "char-93f279c0fd0120ef9c714b2a9d182a48"
+      },
+      "scope": {
+        "paths": [
+          "src/aiHandoffContinuation.js",
+          "src/circulationLinkage.js",
+          "src/continuityAudit.js",
+          "src/handoffPolicy.js",
+          "src/sourceBundleKeyDashboard.js",
+          "src/sourceBundleKeyManager.js",
+          "src/testCadenceCore.js",
+          "src/testCadenceCoreLegacy.js",
+          "src/testLifecycle.js",
+          "templates/source-bundle-key-dashboard.html",
+          "test/_testCadenceCore.js",
+          "test/continuityAudit.test.js",
+          "test/continuityEnforcement.test.js",
+          "test/keyManagerFailClosedRegression.test.js",
+          "test/testLifecycle.test.js",
+          "AI-HANDOFF.json",
+          "DEVLOG.md",
+          ".github/workflows/auto-repair-learning.yml",
+          ".github/workflows/canonical-snapshot.yml",
+          "TASK-ROUTING.json",
+          "package.json",
+          "src/learningExperience.js",
+          "src/preventionCandidateCli.js",
+          "src/recoverySystem.js",
+          "src/taskRoutingCli.js",
+          "test/repairLearningCli.test.js",
+          "test/taskRouting.test.js",
+          "test/workflow.test.js",
+          ".github/workflows/self-test.yml",
+          "src/repairLearningGateway.js",
+          "src/testRunGovernance.js",
+          "test/docSync.test.js",
+          "test/testCadence.test.js",
+          "src/testMeasurementReporter.js",
+          "test/cruCodeCatalog.test.js",
+          "test/diagnosticCouncilEscalation.test.js",
+          "test/nexusRepairBridge.test.js",
+          "test/ownerFileIntake.test.js",
+          "test/preSoakReadiness.test.js",
+          "governingDocuments/.gitattributes"
+        ],
+        "regions": []
+      },
+      "purpose": "Existing Char scoped test boundary repairs, exact catalog line endings and measured receipt coverage; no hold release or production mutation.",
+      "status": "active",
+      "acquiredAt": "2026-12-28T15:52:23.826Z",
       "releasedAt": null,
       "handedOffTo": null
     }
@@ -13683,10 +13793,10 @@
         "id": "test-relevance",
         "deliverable": "Supply measured test relevance and replacement evidence",
         "status": "pending",
-        "evidence": "Full actual governed 1362/1362 pass on Node20.20.2 and Node24.24.0, 12 measured cases, 1350 execution-only, no skips or unknown receipts. All 183/183 source modules now measured vs 177/183. Node24 22083/24183 lines 91.316%, 8311/10652 branches 78.023%, 2505/2780 functions 90.108%; 237 lines/104 branches/11 functions more covered vs first candidate; useful 12/1362=0.881%, broad fault detection unknown. Six source-gap fault trials detected 6/6, five lifecycle faults initially 4/5 and escaped fault caught on actual retest. Sample not system-wide effectiveness; exact Node20 receipt f4 predecessor replaced by 6134fcbdd9987b08118059ffe56a1ac5166b13165b05d1265c794242c5ef071c; Node24 receipt 5968f11331dfe950bc30b41d574c1acebbddfd43e44e908442a0204a536aff86.",
-        "nextAction": "Measure the remaining 1350 execution-only tests starting with oldest work and lowest branch coverage, use actual and representative fault trials with authenticated receipts, retain unique boundaries and original owner and independent acceptance; no release.",
+        "evidence": "Verified source-bound red→green: actual governed child pass and fail from separate cwd wrongly implicated both selected tests; now 1 exact failing test/2 selected and receipts 1+2 cases. Reporter originally accepted another file diagnostic claim; exact event file, line and nesting now required. All three hosted Windows failures in run 52329125348 reproduced by actual autocrlf checkout (1044 CRLF, catalog check exit1); only catalog path eol=lf retained exact bytes and check exit0, zero CRLF. Node20 and Node24 full 1363/1363, 13 measured claims, 1350 execution-only, 0 unverified/unattributed/skip; exact per-file coverage 183/183. Node24 22179/24184 lines 91.709%, 8328/10690 branches 77.905%, 2515/2786 functions 90.273%; testRunGovernance 199/298→295/298 lines, 40→55 covered branches, 22→32 covered functions. 13/1363=0.954% useful cases. Broad fault score and independent proof remain unknown; prior 11 controlled faults preserved. Receipt sha256 cfc1805bb6042332d6047b8fe38ac4bf47ac1cf877015398826490df5de6b074 Node24, 9ed61b96af3c3231e20770a4b84bccca9ac6b1df34b7a12ff5e098357f71c3d0 Node20.",
+        "nextAction": "Verify exact latest hosted matrix, pursue 99% complete inventory line/branch/function and useful measured test cases starting with high missing branch counts and original oldest eligible work; scientificLearning 69 branches missing and handoffPolicy 53 assigned original holder, realCorpusLearning 53 unclaimed, taskRouting 47 current claim; retain each unique protection, representative actual fault detection and independent acceptance.",
         "owner": "Codex",
-        "observedAt": "2026-12-28T15:44:16.452Z",
+        "observedAt": "2026-12-28T15:52:23.826Z",
         "maxEvidenceAgeHours": 24,
         "freshness": "current",
         "originatedAt": "2026-10-11",
@@ -13698,6 +13808,10 @@
           {
             "at": "2026-12-28T15:25:04.956Z",
             "evidence": "Local exact native source baseline 104c769; 1359/1359 pass, 4 measured claims, 1355 execution-only, receipt SHA256 f4ab3d3904690f47d9c022d37af4de2f1398ba043d0f514ce099df164aec8ba2; six unmeasured source files; measured-file coverage 91.329/78.140/90.134%; useful execution ratio 0.2943%; no global fault score. Isolated five mutation trials, four killed initially and escaped negative-control mutant killed after strengthened test; independent acceptance pending."
+          },
+          {
+            "at": "2026-12-28T15:44:16.452Z",
+            "evidence": "Full actual governed 1362/1362 pass on Node20.20.2 and Node24.24.0, 12 measured cases, 1350 execution-only, no skips or unknown receipts. All 183/183 source modules now measured vs 177/183. Node24 22083/24183 lines 91.316%, 8311/10652 branches 78.023%, 2505/2780 functions 90.108%; 237 lines/104 branches/11 functions more covered vs first candidate; useful 12/1362=0.881%, broad fault detection unknown. Six source-gap fault trials detected 6/6, five lifecycle faults initially 4/5 and escaped fault caught on actual retest. Sample not system-wide effectiveness; exact Node20 receipt f4 predecessor replaced by 6134fcbdd9987b08118059ffe56a1ac5166b13165b05d1265c794242c5ef071c; Node24 receipt 5968f11331dfe950bc30b41d574c1acebbddfd43e44e908442a0204a536aff86."
           }
         ]
       },
