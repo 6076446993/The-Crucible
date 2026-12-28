@@ -1,0 +1,46 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),{spawnSync}=require('node:child_process');
+const root=path.resolve(__dirname,'..');
+const scripts=require('../package.json').scripts;
+const scriptsExpected={'learning:devlog':['src/learningExperience.js','ingest-devlog'],'learning:queue-prevention':['src/preventionCandidateCli.js']};
+function run(cwd,script,learningRoot){
+ return spawnSync(process.execPath,scriptsExpected[script],{cwd,encoding:'utf8',env:{PATH:process.env.PATH,HOME:os.tmpdir(),CRUCIBLE_PROJECT_ID:'the-crucible',CRUCIBLE_LEARNING_ROOT:learningRoot,CRUCIBLE_REPAIR_LEARNING_ROOT:learningRoot,GITHUB_REPOSITORY:'6076446993/The-Crucible'}});
+}
+test('repair workflow commands route to existing native CLI implementations',()=>{
+ for(const [script,args] of Object.entries(scriptsExpected)){assert.equal(scripts[script],['node',...args].join(' '));assert(fs.existsSync(path.join(root,args[0])));}
+ const workflow=fs.readFileSync(path.join(root,'.github/workflows/auto-repair-learning.yml'),'utf8');
+ for(const script of Object.keys(scriptsExpected))assert(workflow.includes('npm run '+script));
+});
+test('both operational repair-learning CLI aliases refuse P0 before creating any local custody',t=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'repair-learning-held-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ for(const script of Object.keys(scriptsExpected)){const dst=path.join(dir,script.split(':')[1]);const r=run(root,script,dst);assert.notEqual(r.status,0);assert.match(r.stderr,/OPS-0049|Recovery refused/);assert(!fs.existsSync(dst));}
+});
+test('synthetic independent acceptance still needs explicit owner resumption before either CLI runs',t=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'repair-learning-policy-fixture-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ fs.cpSync(path.join(root,'src'),path.join(dir,'src'),{recursive:true});
+ fs.mkdirSync(path.join(dir,'governingDocuments'));fs.copyFileSync(path.join(root,'governingDocuments/prevention-candidate-mappings.json'),path.join(dir,'governingDocuments/prevention-candidate-mappings.json'));
+ fs.writeFileSync(path.join(dir,'DEVLOG.md'),'### Session: synthetic fixture\n\nSynthetic isolated repair outcome.\n');
+ const p=path.join(dir,'governingDocuments/recovery-operation-policy.json');
+ const policy={repository:'6076446993/The-Crucible',branch:'development',mode:'normal',independentRecoveryAccepted:true,normalWorkResumptionAuthorized:false};
+ fs.writeFileSync(p,JSON.stringify(policy));
+ for(const script of Object.keys(scriptsExpected)){let d=path.join(dir,script.split(':')[1]);let r=run(dir,script,d);assert.notEqual(r.status,0);assert.match(r.stderr,/OPS-0049|Recovery refused/);assert(!fs.existsSync(d));}
+ // This is a disposable test-only policy, never written to actual source or native state.
+ fs.writeFileSync(p,JSON.stringify({...policy,normalWorkResumptionAuthorized:true}));
+ const custody=path.join(dir,'isolated-candidate-custody');
+ const ingested=run(dir,'learning:devlog',custody);assert.equal(ingested.status,0,ingested.stderr);const receipt=JSON.parse(ingested.stdout);assert.equal(receipt.recorded,true);assert.equal(receipt.promotionAuthorized,false);assert.equal(receipt.candidateIds.length,1);
+ const queued=run(dir,'learning:queue-prevention',custody);assert.equal(queued.status,0,queued.stderr);assert.equal(JSON.parse(queued.stdout).promotionAuthorized,false);
+});
+
+test('repair workflow checks trusted policy before failed revision and never writes a branch',()=>{
+  const s=fs.readFileSync(path.join(root,'.github/workflows/auto-repair-learning.yml'),'utf8');
+  assert(s.indexOf('Check out trusted recovery policy')<s.indexOf('Enforce owner recovery-only hold'));
+  assert(s.indexOf('Enforce owner recovery-only hold')<s.indexOf('Check out the exact failed revision'));
+  assert.match(s,/head_repository\.id == 1344890806/);
+  assert.match(s,/github\.workflow_sha/);
+  assert.match(s,/policy\.normalWorkResumptionAuthorized !== true/);
+  assert.match(s,/held-policy-or-origin/);
+  assert.doesNotMatch(s,/contents:\s*write|pull-requests:\s*write|git push|gh pr create|persist-credentials:\s*true/);
+  assert.match(s,/candidate\.patch/);
+});

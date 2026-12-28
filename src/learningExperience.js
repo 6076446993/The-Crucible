@@ -129,6 +129,9 @@ function ingestDevlog({ root = process.cwd(), learningRoot, projectId, repositor
 }
 
 if (require.main === module && process.argv[2] === 'ingest-devlog') {
+  // This first-party CLI must honor the canonical recovery gate even when the workflow's
+  // project identity is the short historical alias, rather than a github: namespace.
+  require('./recoverySystem').assertNormalActivityAllowed('github:6076446993/The-Crucible');
   const result = ingestDevlog({
     root: process.cwd(),
     learningRoot: process.env.CRUCIBLE_LEARNING_ROOT,

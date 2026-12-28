@@ -178,10 +178,11 @@ function selectTestsForChanges(changedPaths, files = legacy.discoverTests()) {
     }
     if (changedFile.startsWith('.github/workflows/') || changedFile.startsWith('.githooks/')) {
       addKnown(selected, ['test/workflow.test.js'], all);
+      if (changedFile === '.github/workflows/auto-repair-learning.yml') addKnown(selected, ['test/repairLearningCli.test.js'], all);
       continue;
     }
     if (changedFile === 'package.json' || changedFile === 'package-lock.json') {
-      addKnown(selected, ['test/testCadence.test.js', 'test/workflow.test.js'], all);
+      addKnown(selected, ['test/testCadence.test.js', 'test/workflow.test.js', 'test/repairLearningCli.test.js'], all);
       continue;
     }
 

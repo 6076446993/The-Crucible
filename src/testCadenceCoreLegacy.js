@@ -16,6 +16,7 @@ const TEST_MAIN_CATEGORIES = {
     'test/learningProvenance.test.js',
     'test/precheckPrevention.test.js',
     'test/repairLearning.test.js',
+    'test/repairLearningCli.test.js',
     'test/repairWorkshop.test.js',
     'test/recoveryTestIntegration.test.js',
     'test/repair-regression-evidence.test.js',
@@ -314,10 +315,11 @@ function selectTestsForChanges(changedPaths, files = discoverTests()) {
     }
     if (changedFile.startsWith('.github/workflows/') || changedFile.startsWith('.githooks/')) {
       addKnown(selected, ['test/workflow.test.js'], all);
+      if (changedFile === '.github/workflows/auto-repair-learning.yml') addKnown(selected, ['test/repairLearningCli.test.js'], all);
       continue;
     }
     if (changedFile === 'package.json' || changedFile === 'package-lock.json') {
-      addKnown(selected, ORCHESTRATOR_TESTS, all);
+      addKnown(selected, [...ORCHESTRATOR_TESTS, 'test/repairLearningCli.test.js'], all);
       continue;
     }
 

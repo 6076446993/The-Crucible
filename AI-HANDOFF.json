@@ -140,7 +140,7 @@
   },
   "sessionPolicy": {
     "recheckGoverningDocuments": "Re-read every file listed in governingDocuments at the start of every session and again any time more than 10 minutes have passed since lastActionAt, even if it is the same agent continuing the same conversation.",
-    "lastActionAt": "2026-12-28T14:12:51.554Z"
+    "lastActionAt": "2026-12-28T14:19:00.903Z"
   },
   "repairSelectionPolicy": {
     "rule": "Always select the correct fix, never the one that merely makes the symptom go away. 'It works now' is not the standard; 'this is the right change, and here is why the alternatives are wrong' is.",
@@ -237,9 +237,9 @@
       "branch": "development",
       "reason": "Explicit repository and branch instruction selected 6076446993/The-Crucible:development.",
       "explicitOverride": true,
-      "selectedAt": "2026-12-28T14:10:06.874Z",
+      "selectedAt": "2026-12-28T14:17:05.182Z",
       "promptSha256": "abc3eecc56ecdd64291f075bb01a06c02917993e69f02900e01bfaa58a11f309",
-      "affectedPathsSha256": "94ba672b6cc5a9947754e5b18f7e92edbf3b4fdada8797fe38966211c972d429"
+      "affectedPathsSha256": "7b74721c9504100ae9a5f4c0c43376dbbaade8ddcfc8585bf1125abb728f932a"
     },
     "steps": [
       "FIRST unresolved prerequisite: independently protected versioned escrow and real recovery evidence; only recovery-scoped research, preservation and isolated verification may proceed.",
@@ -254,8 +254,8 @@
     ],
     "status": "active",
     "startedAt": "2026-10-15T19:04:36.000Z",
-    "lastUpdatedAt": "2026-12-28T14:12:51.554Z",
-    "currentStep": "Scoped #49-03/#49-07 recovery repair; default-branch Auto-Repair contained, source integration and hosted proof next.",
+    "lastUpdatedAt": "2026-12-28T14:19:00.903Z",
+    "currentStep": "Scoped #49-03/#49-07 code verified locally; exact native publication and hosted source CI pending. Default workflow remains disabled and main/canonical branch unchanged.",
     "priority": "Preserve candidate-only research boundaries while making human and machine credential risks explicit.",
     "ownership": {
       "currentClaim": "char-scoped-native-repair-49-03-07-20261228",
@@ -317,7 +317,7 @@
       "handedOverAt": "2026-09-15T09:20:00Z",
       "note": "Codex advanced development from 259cf60 to d21be9a. No claim was held by either agent across that handover."
     },
-    "verificationStatus": "Prior exact native Self-Test 9/9 and historical diagnostics pass, active unsafe workflow disabled by owner approval. New source integration and independent acceptance pending. Local source suite 1353/1353 passed; native handoff/conflict/archive jobs passed. Exact source hosted CI and independent acceptance remain pending. Testing Organ integration ebf609a verified by9/9hosted Self-Test and CodeQL/handoff/conflict. Key containment native1281/1281 and126focused pass; exact source-tip hosted outcome authority is existing issue49checkpoint6246082002. Real provider-backed versioned keys and independent historical recovery remain BLOCKED.",
+    "verificationStatus": "1360/1360 local source tests, 166 change-selected, all pre-push audits pass. Previous exact 5ede3e6 native 9/9 verified; new exact commit CI and independent review pending. Local source suite 1353/1353 passed; native handoff/conflict/archive jobs passed. Exact source hosted CI and independent acceptance remain pending. Testing Organ integration ebf609a verified by9/9hosted Self-Test and CodeQL/handoff/conflict. Key containment native1281/1281 and126focused pass; exact source-tip hosted outcome authority is existing issue49checkpoint6246082002. Real provider-backed versioned keys and independent historical recovery remain BLOCKED.",
     "historicalBlockers": [
       {
         "id": "oversight-refusal-was-not-honoured",
@@ -470,7 +470,9 @@
         "Exact GitHub source baseline and original archived DEVLOG verified; scoped owner permission and existing mutation ownership boundaries reconciled.",
         "Applied exact 15-file cumulative candidate with all expected postimage hashes equal to reviewed package; native ownership-plan commit eea6125 verified on development.",
         "Resolved actual missing JDK blocker without changing repository dependencies; 1289/1289 baseline and 1353/1353 combined local tests passed, 64 additional passing tests. Native handoff and Archive job completed; privacy fixture sanitized and verified.",
-        "24-hour workflow audit covered all 11 repositories: 69 runs, 38 failed. Exact prior development Self-Test now 9/9 green and historic diagnostics passed. Default-branch unsafe Auto-Repair workflow disabled by explicit owner approval; original history retained."
+        "24-hour workflow audit covered all 11 repositories: 69 runs, 38 failed. Exact prior development Self-Test now 9/9 green and historic diagnostics passed. Default-branch unsafe Auto-Repair workflow disabled by explicit owner approval; original history retained.",
+        "Native owner-scope handoff published on development 597e27f; combined candidate applied to exact source; no production activation or snapshot branch update.",
+        "Full source suite 1360/1360 (7 additional passing tests); restored existing missing repair-learning CLI aliases with canonical P0 owner-resumption gates, trusted precheckout policy and no remote repair writes; exact canonical fast-forward candidate and routing gate tested. Fixed new CLI test classification and selection. Previous native handoff/archive, CodeQL/conflict passed. Live replacement remains held."
       ],
       "remaining": [
         "Provision complete authenticated live corpus/root/native-lock inventory without resetting or recreating tracked stores.",
@@ -508,7 +510,17 @@
       "test/continuityAudit.test.js",
       "test/continuityEnforcement.test.js",
       "test/keyManagerFailClosedRegression.test.js",
-      "test/testLifecycle.test.js"
+      "test/testLifecycle.test.js",
+      ".github/workflows/auto-repair-learning.yml",
+      ".github/workflows/canonical-snapshot.yml",
+      "TASK-ROUTING.json",
+      "package.json",
+      "src/learningExperience.js",
+      "src/preventionCandidateCli.js",
+      "src/recoverySystem.js",
+      "src/taskRoutingCli.js",
+      "test/repairLearningCli.test.js",
+      "test/taskRouting.test.js"
     ],
     "rawCustodyAuthorization": {
       "ownerInstruction": "can you do it all in order it should be",
@@ -8287,7 +8299,7 @@
         },
         "workIdsPreserved": 75
       },
-      "status": "governance-authorized/source-integration-pending",
+      "status": "native-development-candidate-verified-local; hosted CI and independent operational activation pending",
       "restrictions": [
         "No main promotion or release",
         "No key or credential changes",
@@ -8295,7 +8307,44 @@
         "Existing versioned escrow first and independent Oversight remain held",
         "Canonical snapshot live activation requires verified provider branch protection, exact main and independent authorization; existing unprotected branch remains unchanged."
       ],
-      "localPrewriteProof": "1353/1353 exact source plan tests passed; lint/docs/validate/clutter/privacy/security/coordination/conflict passed; 483 source blobs matched, all 75 work IDs unchanged."
+      "localPrewriteProof": "1353/1353 exact source plan tests passed; lint/docs/validate/clutter/privacy/security/coordination/conflict passed; 483 source blobs matched, all 75 work IDs unchanged.",
+      "nativePublishedHandoff": "597e27f9fd72f63181332fd0b5e43cd1392d8194",
+      "additionalIntegrationPathsWithinPreviousClaim": [
+        "src/testCadenceCore.js",
+        "src/testCadenceCoreLegacy.js",
+        "test/_testCadenceCore.js"
+      ],
+      "actualSourceScope": [
+        ".github/workflows/auto-repair-learning.yml",
+        ".github/workflows/canonical-snapshot.yml",
+        "TASK-ROUTING.json",
+        "package.json",
+        "src/learningExperience.js",
+        "src/preventionCandidateCli.js",
+        "src/recoverySystem.js",
+        "src/taskRoutingCli.js",
+        "test/repairLearningCli.test.js",
+        "test/taskRouting.test.js",
+        "test/workflow.test.js",
+        "AI-HANDOFF.json",
+        "DEVLOG.md",
+        "src/testCadenceCore.js",
+        "src/testCadenceCoreLegacy.js",
+        "test/_testCadenceCore.js"
+      ],
+      "sourceVerification": {
+        "baselineTests": "1353/1353 pass",
+        "combinedFull": "1360/1360 pass; 7 additional passing tests; no failures, skips or cancellations",
+        "changedTests": "166/166 pass",
+        "targeted": "90/90 workflow/routing/CLI/recovery tests and retained nine snapshot fixture tests; cadence 47/47 after integration",
+        "privacySecurityLint": "passed",
+        "cadenceCorrection": "New test file initially unclassified; 9 native cadence checks failed, then actual explicit Code category, package/workflow selection and retained legacy selector fixed under prior claim. Full rerun passes.",
+        "scope": "14 source/test paths plus two existing governance records, no extra mutation claim",
+        "containedWorkflow": "disabled_manually 369389604",
+        "archive": "native handoff run 52312633777 and archive job succeeded; 754 added lines, zero deletions",
+        "verifiedAt": "2026-12-28T14:19:00.903Z",
+        "independentAcceptance": false
+      }
     }
   },
   "handoffNotes": {
