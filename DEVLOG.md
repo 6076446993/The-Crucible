@@ -151,6 +151,9 @@ Plain-language summary: The Crucible PR monitor is now the aggregate PR gate wit
 
 ## Shared AI handoff
 
+- 2026-12-28T14:11:49.469Z, char-8ba442d2aafb54ada5f52f8b: Owner-approved scoped #49-03/07 transfer and containment. See dev plan AI-HANDOFF.json.activePlan.scopedRepairContinuation49030720261228. Prior exact 9/9 native Self-Test and scheduled diagnostics passed; active unsafe Auto-Repair disabled. Other ownership, 75 historical work IDs and all P0/Oversight holds unchanged. Source integration pending.
+
+
 - 2026-12-28T09:25:56.088Z, char-8ba442d2aafb54ada5f52f8b: Owner authorized the scoped native handoff. See dev plan AI-HANDOFF.json.activePlan.scopedNativeHandoff20261228. Existing original owner retained all out-of-scope paths; historical work and P0/independent holds unchanged. Native integration pending.
 
 
@@ -333,6 +336,14 @@ Released mutation claims remain durable facts even after their detailed session 
 - ci-snapshot-reference-repair-20260929 — full original record retained in pre-prune DEVLOG history/Archive; indexed here for shallow hosted checkouts.
 
 ## Command log archive
+
+### Session: recovery-repair-49-03-07-20261228 — 2026-12-28T14:11:49.469Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
+
+Plain-language summary: Reviewed 24 hours of workflow failures, confirmed the previous credential and matrix repair, and contained the unsafe automatic repair workflow. Recorded the owner-approved temporary scope extension with original claim history retained.
+
+- Authenticated source tree 483/483 and prior archive, 11-repository audit, native CI, workflow containment, exact route and mutation preflight; started 2026-12-28T13:47:38Z, finished 2026-12-28T14:11:49.469Z, exit 0.
+- Exclusive scope history preserved; predecessor task IDs: owner-transfer-20261022-22e615042c34, owner-transfer-20261022-22d3969ee40a, owner-transfer-20261022-e580b0c4c15d, owner-transfer-20261022-05b1731fd439-retained-20261228, char-scoped-native-repair-20261228. Scoped claim char-scoped-native-repair-49-03-07-20261228.
+- Local change-impact suite 1353/1353 passed with real JDK and exact pinned package bytes; all pre-push audits passed. Finished 2026-12-28T14:12:51.554Z, exit 0.
 
 ### Session: char-scoped-native-recovery-20261228 — 2026-12-28T09:25:56.088Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
 
@@ -580,17 +591,6 @@ Plain-language summary: Reconciled every PR34 conflict against the pinned main i
 - `node --test affected PR34 governance/workflow/security/repair/monitor files (temporary Git fixtures permitted)` — started 2026-10-14T19:51:07.5016967Z, finished 2026-10-14T19:51:53.1838317Z, exit0.
 - Released `pr34-reconciliation-20261014` and `downstream-nexus-review-20261014` after the bounded content edits, restoring the original40-path custody scope without changing its ID or acquisition age. Publication and hosted verification remain pending.
 - Retained the sandbox fixture-permission failure;126affected native tests then passed without changing product code or tests. Prior f433e79 macOS accountability failures remain historical negative evidence; the new exact-head run is required.
-
-### Session: downstream-nexus-review-20261014 — 2026-10-14T19:37:18.314Z — Codex — mode:work
-
-Plain-language summary: Added the owner's downstream Nexus review as attributed context and recorded that opening a PR requires continued monitoring, authorized repairs and exact-head verification. Preserved the existing custody plan, work ledger and broader ownership.
-
-- `route:prewrite` — started 2026-10-14T19:34:46.5123544Z, finished 2026-10-14T19:34:46.7368723Z, exit 0; category=crucible-core; repositoryId=1344890806; repository=6076446993/The-Crucible; branch=development; reason=Explicit repository and branch instruction selected 6076446993/The-Crucible:development.
-- `node ../apply_review.cjs` — started 2026-10-14T19:37:18.314Z, finished 2026-10-14T19:37:18.329Z, exit 0; explicit narrow handoff recorded before the two-file additive write; original custody scope retained outside these two paths; full preimage retained for the mandatory Archive prune snapshot.
-
-- `Canonical project route verified against exact owner repository/branch/id; record updated` — started 2026-10-14T19:38:02.1734202Z, finished 2026-10-14T19:38:02.5957630Z, exit 0.
-- `node --test test/handoffPolicy.test.js test/mutationClaims.test.js test/mutationClaimStore.test.js test/taskRouting.test.js` — started 2026-10-14T19:38:02.6312222Z, finished 2026-10-14T19:38:02.8372536Z, exit 0.
-- Local negative attempts retained in remediation checkpoint: unexported DEVLOG helper corrected without product-source edits; the explicit-route reason fixture failed initially, then canonical project routing selected the same owner-required repository/branch/id and all48focused tests passed.
 
 
 ## Historical mutation accountability

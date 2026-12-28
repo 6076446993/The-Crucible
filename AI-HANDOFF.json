@@ -140,7 +140,7 @@
   },
   "sessionPolicy": {
     "recheckGoverningDocuments": "Re-read every file listed in governingDocuments at the start of every session and again any time more than 10 minutes have passed since lastActionAt, even if it is the same agent continuing the same conversation.",
-    "lastActionAt": "2026-12-28T09:31:13.489Z"
+    "lastActionAt": "2026-12-28T14:12:51.554Z"
   },
   "repairSelectionPolicy": {
     "rule": "Always select the correct fix, never the one that merely makes the symptom go away. 'It works now' is not the standard; 'this is the right change, and here is why the alternatives are wrong' is.",
@@ -222,12 +222,12 @@
   "activePlan": {
     "agent": "char-8ba442d2aafb54ada5f52f8b",
     "objective": "P0 recovery system only: preserve all committed knowledge and source custody across interruption, with independently verified restoration before restart authorization.",
-    "currentPrompt": "Approve scoped native handoff to Char",
+    "currentPrompt": "Approve scoped repairs and containment",
     "executionMode": {
       "mode": "regular/default",
       "agent": "char-8ba442d2aafb54ada5f52f8b",
-      "purpose": "Bounded owner-approved integration of an already tested recovery source candidate from existing Char executor",
-      "selectionReason": "Original Work worker is read-only/unavailable; owner specifically approved scoped Char continuation. Actual current mode is regular/default.",
+      "purpose": "Bounded owner-approved existing Char source and containment continuation for #49-03 and #49-07",
+      "selectionReason": "Original Work worker remains unavailable; use existing scoped Char and exact connected GitHub source with isolated test host; record actual mode.",
       "distinction": "Execution mode is separate from agent identity and workflow."
     },
     "taskRouting": {
@@ -237,9 +237,9 @@
       "branch": "development",
       "reason": "Explicit repository and branch instruction selected 6076446993/The-Crucible:development.",
       "explicitOverride": true,
-      "selectedAt": "2026-12-28T09:25:01.228Z",
-      "promptSha256": "361f0484d7748b0ea3ea2b2c8ae846058dfce21e2f1dc7a4e5b11f7d75ab9d0f",
-      "affectedPathsSha256": "141f0870029e56cd3a24cb49583c86b24014556c3c9e128e87f78bcb8542addc"
+      "selectedAt": "2026-12-28T14:10:06.874Z",
+      "promptSha256": "abc3eecc56ecdd64291f075bb01a06c02917993e69f02900e01bfaa58a11f309",
+      "affectedPathsSha256": "94ba672b6cc5a9947754e5b18f7e92edbf3b4fdada8797fe38966211c972d429"
     },
     "steps": [
       "FIRST unresolved prerequisite: independently protected versioned escrow and real recovery evidence; only recovery-scoped research, preservation and isolated verification may proceed.",
@@ -249,19 +249,20 @@
       "Bind live roots and all writer locks, provision protected independent encrypted recovery custody and independently pinned verifier, run distinct-principal live restoration, then enforce preflight at every deployed restart. No R2 restart or unrelated development.",
       "Record owner-authorized successor claims and preserve original priorities and private-work uncertainty.",
       "Implement 30-minute attended-user inactivity checkpoint/disconnect in existing runtime, verify recovery and oversight holds, then resume P0 recovery acceptance.",
-      "Owner-authorized scoped recovery repair source integration: preserve historical IDs, oldest eligible work chronology, and explicit current execution receipts; native CI and independent acceptance remain open."
+      "Owner-authorized scoped recovery repair source integration: preserve historical IDs, oldest eligible work chronology, and explicit current execution receipts; native CI and independent acceptance remain open.",
+      "Extend existing recovery source control for #49-03 and #49-07, preserve previous implementations, route every failed run to original IDs, verify native integration; independently authorize main workflow and backup activation only after recovery/rights gates."
     ],
     "status": "active",
     "startedAt": "2026-10-15T19:04:36.000Z",
-    "lastUpdatedAt": "2026-12-28T09:31:13.489Z",
-    "currentStep": "Source repair candidate verified locally; exact development native commit and CI acceptance pending; P0 versioned escrow and independent restoration remain held.",
+    "lastUpdatedAt": "2026-12-28T14:12:51.554Z",
+    "currentStep": "Scoped #49-03/#49-07 recovery repair; default-branch Auto-Repair contained, source integration and hosted proof next.",
     "priority": "Preserve candidate-only research boundaries while making human and machine credential risks explicit.",
     "ownership": {
-      "currentClaim": "char-scoped-native-repair-20261228",
+      "currentClaim": "char-scoped-native-repair-49-03-07-20261228",
       "owner": {
         "provider": "openai",
         "agent": "char-8ba442d2aafb54ada5f52f8b",
-        "sessionId": "char-8ba442d2aafb54ada5f52f8bb532bfb1"
+        "sessionId": "char-f62322f1c65d959f4446186fd9245908"
       },
       "mutationScope": [
         "src/aiHandoffContinuation.js",
@@ -280,12 +281,23 @@
         "test/keyManagerFailClosedRegression.test.js",
         "test/testLifecycle.test.js",
         "AI-HANDOFF.json",
-        "DEVLOG.md"
+        "DEVLOG.md",
+        ".github/workflows/auto-repair-learning.yml",
+        ".github/workflows/canonical-snapshot.yml",
+        "TASK-ROUTING.json",
+        "package.json",
+        "src/learningExperience.js",
+        "src/preventionCandidateCli.js",
+        "src/recoverySystem.js",
+        "src/taskRoutingCli.js",
+        "test/repairLearningCli.test.js",
+        "test/taskRouting.test.js",
+        "test/workflow.test.js"
       ],
-      "rule": "Exact temporary bounded owner decision; unaffected scopes remain held by original worker; no restart or promotion.",
+      "rule": "Exact owner-approved scope expansion; original owner retains every other path. No live custody or production authority.",
       "currentAuthorizedExecution": "char-8ba442d2aafb54ada5f52f8b",
-      "previousAuthorizedExecution": "01a15f5f-9f1a-71eb-bf6d-31d0462920e7",
-      "ownerOrderAt": "2026-12-28T09:25:56.088Z"
+      "previousAuthorizedExecution": "char-8ba442d2aafb54ada5f52f8b",
+      "ownerOrderAt": "2026-12-28T14:11:49.469Z"
     },
     "trustedBoundary": {
       "commit": "259cf60ce2fc9127a2a8277df172dff39d3b59a0",
@@ -305,7 +317,7 @@
       "handedOverAt": "2026-09-15T09:20:00Z",
       "note": "Codex advanced development from 259cf60 to d21be9a. No claim was held by either agent across that handover."
     },
-    "verificationStatus": "Local source suite 1353/1353 passed; native handoff/conflict/archive jobs passed. Exact source hosted CI and independent acceptance remain pending. Testing Organ integration ebf609a verified by9/9hosted Self-Test and CodeQL/handoff/conflict. Key containment native1281/1281 and126focused pass; exact source-tip hosted outcome authority is existing issue49checkpoint6246082002. Real provider-backed versioned keys and independent historical recovery remain BLOCKED.",
+    "verificationStatus": "Prior exact native Self-Test 9/9 and historical diagnostics pass, active unsafe workflow disabled by owner approval. New source integration and independent acceptance pending. Local source suite 1353/1353 passed; native handoff/conflict/archive jobs passed. Exact source hosted CI and independent acceptance remain pending. Testing Organ integration ebf609a verified by9/9hosted Self-Test and CodeQL/handoff/conflict. Key containment native1281/1281 and126focused pass; exact source-tip hosted outcome authority is existing issue49checkpoint6246082002. Real provider-backed versioned keys and independent historical recovery remain BLOCKED.",
     "historicalBlockers": [
       {
         "id": "oversight-refusal-was-not-honoured",
@@ -430,7 +442,7 @@
         "detail": "No distinct security principal has restored the live corpus and signed its exact state. No independent gate is set passed."
       }
     ],
-    "nextAction": "Apply only the 15 exact source paths under bounded claim, run native governance and CI, preserve original escrow-first blockers and obtain independent Oversight. FIRST: provision and independently verify protected versioned escrow for all available original RAW/VETTED key generations and exact ciphertext mappings; verify retention, deletion denial and a recovery drill under distinct custody. Then historical authentication, full-history protected cold restoration and Oversight/owner acceptance. Keep native R1 intake and normal architecture work held.",
+    "nextAction": "Apply exact 11-path source candidate with hardened snapshot routing and repair-learning commands; native CI and independent review first. Do not change main, canonical snapshot or live keys. Apply only the 15 exact source paths under bounded claim, run native governance and CI, preserve original escrow-first blockers and obtain independent Oversight. FIRST: provision and independently verify protected versioned escrow for all available original RAW/VETTED key generations and exact ciphertext mappings; verify retention, deletion denial and a recovery drill under distinct custody. Then historical authentication, full-history protected cold restoration and Oversight/owner acceptance. Keep native R1 intake and normal architecture work held.",
     "evidenceReferences": {
       "plan": "Owner-supplied ChatGPT share 6aa654ab-27f4-83ea-857d-a81324160ea6, title 'Work Refresh Probe 6:04', 726 messages spanning 2026-09-07 to 2026-09-13.",
       "mergedPromotion": "Pull request 19 merged 2026-09-15T09:29Z; main is 8162707."
@@ -457,7 +469,8 @@
         "Owner-requested research-as-we-work and escrow-first instructions integrated in AGENTS and existing handoff validation;38focused checks pass after5original red cases. Real escrow and independent recovery remain unverified;0native admissions/ACKs.",
         "Exact GitHub source baseline and original archived DEVLOG verified; scoped owner permission and existing mutation ownership boundaries reconciled.",
         "Applied exact 15-file cumulative candidate with all expected postimage hashes equal to reviewed package; native ownership-plan commit eea6125 verified on development.",
-        "Resolved actual missing JDK blocker without changing repository dependencies; 1289/1289 baseline and 1353/1353 combined local tests passed, 64 additional passing tests. Native handoff and Archive job completed; privacy fixture sanitized and verified."
+        "Resolved actual missing JDK blocker without changing repository dependencies; 1289/1289 baseline and 1353/1353 combined local tests passed, 64 additional passing tests. Native handoff and Archive job completed; privacy fixture sanitized and verified.",
+        "24-hour workflow audit covered all 11 repositories: 69 runs, 38 failed. Exact prior development Self-Test now 9/9 green and historic diagnostics passed. Default-branch unsafe Auto-Repair workflow disabled by explicit owner approval; original history retained."
       ],
       "remaining": [
         "Provision complete authenticated live corpus/root/native-lock inventory without resetting or recreating tracked stores.",
@@ -469,7 +482,8 @@
         "Existing issue49 acceptance remains blocked by independent protected retention/key custody, complete historical cold restoration/signed receipt, Oversight-owned publisher adoption and actual physical storage/owner-authorized cleanup. Preserve original ledger, October7live-intake age, P0 hold, excluded owner-file API contract and no R2/main resumption. Canonical Oversight repository access is resolved (trailing period).",
         "Native ACK retention and atomic parent+all-child outbox are integrated under original pipeline-backup ownership; verify hosted full-suite receipts and preserve independent external-effects limitations. All-history independent recovery/key retention and physical storage acceptance remain blocked. Preserve original oldest owner-file intake and research obligations; new architecture/crosswalk remains inactive until compatibility and independent tests pass.",
         "P0 real external dependencies: approved protected versioned-key vault/CAS/escrow contract, independently authorized custodian and original all-history RAW/VETTED keys/ciphertext/population, independent cold restore/Oversight receipts and explicit owner recovery acceptance. Recovery-only remains mandatory.",
-        "Integrate exact bounded source repair and verify native CI. Retain all 75 original work records, P0 escrow-first, historical key recovery and independent Oversight holds."
+        "Integrate exact bounded source repair and verify native CI. Retain all 75 original work records, P0 escrow-first, historical key recovery and independent Oversight holds.",
+        "Integrate canonical-snapshot routing and existing repair-learning aliases/guards and prove exact development source. Restore independent historical custody and original work order; no P0 release. Route Perplexity and Nexus dependency issues to existing owners."
       ]
     },
     "filesTouched": [
@@ -7573,11 +7587,11 @@
       }
     },
     "executionResearch": {
-      "observedAt": "2026-12-28T09:25:56.088Z",
+      "observedAt": "2026-12-28T14:11:49.469Z",
       "sourceRefs": [],
-      "noNewResearchReason": "Original first-party source and authentic prior evidence were already verified; only exact scoped recovery workflow integration, no new dependency or external research.",
-      "decision": "Narrow atomic release/reacquire of exact affected paths; preserve complete original predecessor records and transfer no unrelated scope.",
-      "limitations": "Isolated fixture is not native CI, original worker cannot accept messages, production rights and independent recovery remain held; no live key action.",
+      "noNewResearchReason": "Exact native 24-hour run/job logs, original first-party source and retained December 19 snapshot candidate were verified; no external source copied or new dependency introduced.",
+      "decision": "Reuse native snapshot candidate and existing repair-learning implementations; preserve existing owner claims and scoped containment. No production release.",
+      "limitations": "Local test fixture not hosted CI; actual canonical backup branch provider-side protection remains unverified and default branch not promoted; all independent recovery and rights holds remain.",
       "nextPrerequisite": "versioned-escrow"
     },
     "escrowFirstPreviousNextAction": "Independent key custodian must authenticate retained original RAW generations using the retained Oversight key and authorized versioned keys; preserve all failures. Protected full RAW/VETTED historical custody and distinct-principal cold restoration, signed Oversight/owner acceptance precede signed no-op and reversible physical reduction. All78intake pointers remain held.",
@@ -7968,6 +7982,320 @@
         "result": "success",
         "append": "Archive branch advanced by one commit, only Devlog-Pruned, 783 insertions and zero deletions, native archive job succeeded"
       }
+    },
+    "scopedRepairContinuation49030720261228": {
+      "recordedAt": "2026-12-28T14:11:49.469Z",
+      "scope": [
+        ".github/workflows/auto-repair-learning.yml",
+        ".github/workflows/canonical-snapshot.yml",
+        "TASK-ROUTING.json",
+        "package.json",
+        "src/learningExperience.js",
+        "src/preventionCandidateCli.js",
+        "src/recoverySystem.js",
+        "src/taskRoutingCli.js",
+        "test/repairLearningCli.test.js",
+        "test/taskRouting.test.js",
+        "test/workflow.test.js",
+        "AI-HANDOFF.json",
+        "DEVLOG.md"
+      ],
+      "previousAuthorizedScope": [
+        "src/aiHandoffContinuation.js",
+        "src/circulationLinkage.js",
+        "src/continuityAudit.js",
+        "src/handoffPolicy.js",
+        "src/sourceBundleKeyDashboard.js",
+        "src/sourceBundleKeyManager.js",
+        "src/testCadenceCore.js",
+        "src/testCadenceCoreLegacy.js",
+        "src/testLifecycle.js",
+        "templates/source-bundle-key-dashboard.html",
+        "test/_testCadenceCore.js",
+        "test/continuityAudit.test.js",
+        "test/continuityEnforcement.test.js",
+        "test/keyManagerFailClosedRegression.test.js",
+        "test/testLifecycle.test.js",
+        "AI-HANDOFF.json",
+        "DEVLOG.md"
+      ],
+      "combinedScope": [
+        "src/aiHandoffContinuation.js",
+        "src/circulationLinkage.js",
+        "src/continuityAudit.js",
+        "src/handoffPolicy.js",
+        "src/sourceBundleKeyDashboard.js",
+        "src/sourceBundleKeyManager.js",
+        "src/testCadenceCore.js",
+        "src/testCadenceCoreLegacy.js",
+        "src/testLifecycle.js",
+        "templates/source-bundle-key-dashboard.html",
+        "test/_testCadenceCore.js",
+        "test/continuityAudit.test.js",
+        "test/continuityEnforcement.test.js",
+        "test/keyManagerFailClosedRegression.test.js",
+        "test/testLifecycle.test.js",
+        "AI-HANDOFF.json",
+        "DEVLOG.md",
+        ".github/workflows/auto-repair-learning.yml",
+        ".github/workflows/canonical-snapshot.yml",
+        "TASK-ROUTING.json",
+        "package.json",
+        "src/learningExperience.js",
+        "src/preventionCandidateCli.js",
+        "src/recoverySystem.js",
+        "src/taskRoutingCli.js",
+        "test/repairLearningCli.test.js",
+        "test/taskRouting.test.js",
+        "test/workflow.test.js"
+      ],
+      "claimId": "char-scoped-native-repair-49-03-07-20261228",
+      "actor": {
+        "provider": "openai",
+        "agent": "char-8ba442d2aafb54ada5f52f8b",
+        "sessionId": "char-f62322f1c65d959f4446186fd9245908"
+      },
+      "executionBindingSha256": "f62322f1c65d959f4446186fd9245908d46af6ab35723a51df9e4df8590a0c6a",
+      "splitClaims": [
+        {
+          "predecessor": "owner-transfer-20261022-22e615042c34",
+          "originalOwner": {
+            "provider": "openai",
+            "agent": "01a15f5f-9f1a-71eb-bf6d-31d0462920e7",
+            "sessionId": "01a15f5f-9f1a-71eb-bf6d-31d0462920e7"
+          },
+          "originalAcquiredAt": "2026-10-22T00:18:07.409Z",
+          "retainedClaim": "owner-transfer-20261022-22e615042c34-retain-20261228b",
+          "retainedPaths": [
+            "src/recoverySystemCli.js",
+            "test/recoverySystem.test.js",
+            "src/scientificLearning.js",
+            "governingDocuments/recovery-system.md"
+          ],
+          "transferredPaths": [
+            "src/recoverySystem.js"
+          ]
+        },
+        {
+          "predecessor": "owner-transfer-20261022-22d3969ee40a",
+          "originalOwner": {
+            "provider": "openai",
+            "agent": "01a15f5f-9f1a-71eb-bf6d-31d0462920e7",
+            "sessionId": "01a15f5f-9f1a-71eb-bf6d-31d0462920e7"
+          },
+          "originalAcquiredAt": "2026-10-22T00:18:07.409Z",
+          "retainedClaim": null,
+          "retainedPaths": [],
+          "transferredPaths": [
+            "test/taskRouting.test.js"
+          ]
+        },
+        {
+          "predecessor": "owner-transfer-20261022-e580b0c4c15d",
+          "originalOwner": {
+            "provider": "openai",
+            "agent": "01a15f5f-9f1a-71eb-bf6d-31d0462920e7",
+            "sessionId": "01a15f5f-9f1a-71eb-bf6d-31d0462920e7"
+          },
+          "originalAcquiredAt": "2026-10-22T00:18:07.409Z",
+          "retainedClaim": "owner-transfer-20261022-e580b0c4c15d-retain-20261228b",
+          "retainedPaths": [
+            "src/adaptiveLearning.js",
+            "src/securityLearning.js",
+            "src/securityLearningCli.js",
+            "src/sourceRetrievalWorkerCli.js",
+            "test/adaptiveLearning.test.js",
+            "test/securityLearning.test.js",
+            "test/sourceRetrievalWorker.test.js"
+          ],
+          "transferredPaths": [
+            ".github/workflows/auto-repair-learning.yml"
+          ]
+        },
+        {
+          "predecessor": "owner-transfer-20261022-05b1731fd439-retained-20261228",
+          "originalOwner": {
+            "provider": "openai",
+            "agent": "01a15f5f-9f1a-71eb-bf6d-31d0462920e7",
+            "sessionId": "01a15f5f-9f1a-71eb-bf6d-31d0462920e7"
+          },
+          "originalAcquiredAt": "2026-12-28T09:25:56.088Z",
+          "retainedClaim": "owner-transfer-20261022-05b1731fd439-retained-20261228-retain-20261228b",
+          "retainedPaths": [
+            "src/ownerFileTransport.js",
+            "test/ownerFileTransport.test.js",
+            ".github/workflows/owner-file-intake.yml",
+            "governingDocuments/owner-file-transport.md",
+            "governingDocuments/known-bugs/KNOWN-BUGS.json",
+            "governingDocuments/owner-file-intake-release.json",
+            "governingDocuments/owner-file-intake-main-compatibility.patch",
+            "src/hostedSourceBundle.js",
+            "test/hostedSourceBundle.test.js",
+            ".github/workflows/self-test.yml",
+            "src/claimExtractionWorker.js",
+            "test/claimExtractionWorker.test.js",
+            "test/pdfTextExtraction.test.js",
+            "src/ciDiagnosticOrgan.js",
+            "test/ciDiagnosticOrgan.test.js",
+            ".github/workflows/hosted-learning-proof.yml",
+            "test/handoffPolicy.test.js",
+            "test/sourceBundleKeyAutomation.test.js",
+            "test/aiHandoffContinuation.test.js",
+            ".github/workflows/hosted-source-bootstrap.yml",
+            "test/rawCustodyRebuildWorkflow.test.js",
+            "README.md",
+            ".github/workflows/raw-custody-publisher.yml",
+            "test/rawCustodyPublisher.test.js",
+            ".github/workflows/r8-executable-canary-publisher.yml",
+            "src/safeInformationRetrieval.js",
+            "test/safeInformationRetrieval.test.js",
+            "src/r8ExecutableCanaryPublisher.js",
+            "test/r8ExecutableCanaryPublisher.test.js",
+            "src/rawCustodyPublisher.js"
+          ],
+          "transferredPaths": [
+            "test/workflow.test.js"
+          ]
+        },
+        {
+          "predecessor": "char-scoped-native-repair-20261228",
+          "originalOwner": {
+            "provider": "openai",
+            "agent": "char-8ba442d2aafb54ada5f52f8b",
+            "sessionId": "char-8ba442d2aafb54ada5f52f8bb532bfb1"
+          },
+          "originalAcquiredAt": "2026-12-28T09:25:56.088Z",
+          "retainedClaim": null,
+          "retainedPaths": [],
+          "transferredPaths": [
+            "src/aiHandoffContinuation.js",
+            "src/circulationLinkage.js",
+            "src/continuityAudit.js",
+            "src/handoffPolicy.js",
+            "src/sourceBundleKeyDashboard.js",
+            "src/sourceBundleKeyManager.js",
+            "src/testCadenceCore.js",
+            "src/testCadenceCoreLegacy.js",
+            "src/testLifecycle.js",
+            "templates/source-bundle-key-dashboard.html",
+            "test/_testCadenceCore.js",
+            "test/continuityAudit.test.js",
+            "test/continuityEnforcement.test.js",
+            "test/keyManagerFailClosedRegression.test.js",
+            "test/testLifecycle.test.js",
+            "AI-HANDOFF.json",
+            "DEVLOG.md"
+          ]
+        }
+      ],
+      "previousControl": {
+        "agent": "char-8ba442d2aafb54ada5f52f8b",
+        "objective": "P0 recovery system only: preserve all committed knowledge and source custody across interruption, with independently verified restoration before restart authorization.",
+        "currentPrompt": "Approve scoped native handoff to Char",
+        "taskRouting": {
+          "category": "crucible-core",
+          "repositoryId": 1344890806,
+          "repository": "6076446993/The-Crucible",
+          "branch": "development",
+          "reason": "Explicit repository and branch instruction selected 6076446993/The-Crucible:development.",
+          "explicitOverride": true,
+          "selectedAt": "2026-12-28T09:25:01.228Z",
+          "promptSha256": "361f0484d7748b0ea3ea2b2c8ae846058dfce21e2f1dc7a4e5b11f7d75ab9d0f",
+          "affectedPathsSha256": "141f0870029e56cd3a24cb49583c86b24014556c3c9e128e87f78bcb8542addc"
+        },
+        "executionMode": {
+          "mode": "regular/default",
+          "agent": "char-8ba442d2aafb54ada5f52f8b",
+          "purpose": "Bounded owner-approved integration of an already tested recovery source candidate from existing Char executor",
+          "selectionReason": "Original Work worker is read-only/unavailable; owner specifically approved scoped Char continuation. Actual current mode is regular/default.",
+          "distinction": "Execution mode is separate from agent identity and workflow."
+        },
+        "status": "active",
+        "startedAt": "2026-10-15T19:04:36.000Z",
+        "lastUpdatedAt": "2026-12-28T09:31:13.489Z",
+        "currentStep": "Source repair candidate verified locally; exact development native commit and CI acceptance pending; P0 versioned escrow and independent restoration remain held.",
+        "nextAction": "Apply only the 15 exact source paths under bounded claim, run native governance and CI, preserve original escrow-first blockers and obtain independent Oversight. FIRST: provision and independently verify protected versioned escrow for all available original RAW/VETTED key generations and exact ciphertext mappings; verify retention, deletion denial and a recovery drill under distinct custody. Then historical authentication, full-history protected cold restoration and Oversight/owner acceptance. Keep native R1 intake and normal architecture work held.",
+        "ownership": {
+          "currentClaim": "char-scoped-native-repair-20261228",
+          "owner": {
+            "provider": "openai",
+            "agent": "char-8ba442d2aafb54ada5f52f8b",
+            "sessionId": "char-8ba442d2aafb54ada5f52f8bb532bfb1"
+          },
+          "mutationScope": [
+            "src/aiHandoffContinuation.js",
+            "src/circulationLinkage.js",
+            "src/continuityAudit.js",
+            "src/handoffPolicy.js",
+            "src/sourceBundleKeyDashboard.js",
+            "src/sourceBundleKeyManager.js",
+            "src/testCadenceCore.js",
+            "src/testCadenceCoreLegacy.js",
+            "src/testLifecycle.js",
+            "templates/source-bundle-key-dashboard.html",
+            "test/_testCadenceCore.js",
+            "test/continuityAudit.test.js",
+            "test/continuityEnforcement.test.js",
+            "test/keyManagerFailClosedRegression.test.js",
+            "test/testLifecycle.test.js",
+            "AI-HANDOFF.json",
+            "DEVLOG.md"
+          ],
+          "rule": "Exact temporary bounded owner decision; unaffected scopes remain held by original worker; no restart or promotion.",
+          "currentAuthorizedExecution": "char-8ba442d2aafb54ada5f52f8b",
+          "previousAuthorizedExecution": "01a15f5f-9f1a-71eb-bf6d-31d0462920e7",
+          "ownerOrderAt": "2026-12-28T09:25:56.088Z"
+        },
+        "verificationStatus": "Local source suite 1353/1353 passed; native handoff/conflict/archive jobs passed. Exact source hosted CI and independent acceptance remain pending. Testing Organ integration ebf609a verified by9/9hosted Self-Test and CodeQL/handoff/conflict. Key containment native1281/1281 and126focused pass; exact source-tip hosted outcome authority is existing issue49checkpoint6246082002. Real provider-backed versioned keys and independent historical recovery remain BLOCKED.",
+        "executionResearch": {
+          "observedAt": "2026-12-28T09:25:56.088Z",
+          "sourceRefs": [],
+          "noNewResearchReason": "Original first-party source and authentic prior evidence were already verified; only exact scoped recovery workflow integration, no new dependency or external research.",
+          "decision": "Narrow atomic release/reacquire of exact affected paths; preserve complete original predecessor records and transfer no unrelated scope.",
+          "limitations": "Isolated fixture is not native CI, original worker cannot accept messages, production rights and independent recovery remain held; no live key action.",
+          "nextPrerequisite": "versioned-escrow"
+        }
+      },
+      "nativeBase": "5ede3e6da45f9798f7d90601edb172555b9603b3",
+      "ownerDecision": "Approve scoped repairs and containment",
+      "sourceProof": "Prior exact-tip 9/9 Self-Test passed; historical read-only scheduled diagnostics 52120705713 rerun passed.",
+      "containment": {
+        "workflowId": 369389604,
+        "path": ".github/workflows/auto-repair-learning.yml",
+        "state": "disabled_manually",
+        "verified": true,
+        "reason": "Active default-branch privileged Auto-Repair checked out failed revision before recovery authority and invoked absent repair-learning scripts. User authorized temporary disable; logs retained; monitoring unchanged."
+      },
+      "last24h": {
+        "from": "2026-12-27T13:47:38Z",
+        "to": "2026-12-28T13:47:38Z",
+        "repositories": 11,
+        "runs": 69,
+        "failures": 38,
+        "causes": {
+          "snapshot": 5,
+          "autoRepair": 6,
+          "oversightAuthentication": 4,
+          "workerHold": 5,
+          "monitorDependency": 5,
+          "durableProofHold": 6,
+          "modelPointerHold": 2,
+          "perplexityMissingCredential": 1,
+          "securityDiagnostics": 1,
+          "selfTest": 2,
+          "nexusDependabot": 1
+        },
+        "workIdsPreserved": 75
+      },
+      "status": "governance-authorized/source-integration-pending",
+      "restrictions": [
+        "No main promotion or release",
+        "No key or credential changes",
+        "No new branch, worker, or schedule",
+        "Existing versioned escrow first and independent Oversight remain held",
+        "Canonical snapshot live activation requires verified provider branch protection, exact main and independent authorization; existing unprotected branch remains unchanged."
+      ],
+      "localPrewriteProof": "1353/1353 exact source plan tests passed; lint/docs/validate/clutter/privacy/security/coordination/conflict passed; 483 source blobs matched, all 75 work IDs unchanged."
     }
   },
   "handoffNotes": {
@@ -11479,10 +11807,10 @@
         "regions": []
       },
       "purpose": "Owner-directed P0 recovery system only; preserve existing original custody claim and priorities",
-      "status": "active",
+      "status": "released",
       "acquiredAt": "2026-10-22T00:18:07.409Z",
       "handedOffTo": null,
-      "releasedAt": null
+      "releasedAt": "2026-12-28T14:11:49.469Z"
     },
     {
       "taskId": "owner-transfer-20261022-0357b9719774",
@@ -11541,10 +11869,10 @@
         "regions": []
       },
       "purpose": "Verify existing supported explicit task route for owner recovery request whose forbidden promotion wording is misclassified automatically",
-      "status": "active",
+      "status": "released",
       "acquiredAt": "2026-10-22T00:18:07.409Z",
       "handedOffTo": null,
-      "releasedAt": null
+      "releasedAt": "2026-12-28T14:11:49.469Z"
     },
     {
       "taskId": "owner-transfer-20261022-9ebfdb63ae25",
@@ -11733,10 +12061,10 @@
         "regions": []
       },
       "purpose": "Resume existing pipeline-backup recovery proposal in original order while issue49 independent custody and physical reduction gates are externally blocked.",
-      "status": "active",
+      "status": "released",
       "acquiredAt": "2026-10-22T00:18:07.409Z",
       "handedOffTo": null,
-      "releasedAt": null
+      "releasedAt": "2026-12-28T14:11:49.469Z"
     },
     {
       "taskId": "owner-transfer-20261022-4c0a1bdfd36f",
@@ -12009,10 +12337,10 @@
         "regions": []
       },
       "purpose": "Return original custody scope to its actual holder after bounded NVIDIA integration; no new authority or automatic activation; original owner retained outside explicitly scoped temporary handoff",
-      "status": "active",
+      "status": "released",
       "acquiredAt": "2026-12-28T09:25:56.088Z",
       "handedOffTo": null,
-      "releasedAt": null
+      "releasedAt": "2026-12-28T14:11:49.469Z"
     },
     {
       "taskId": "owner-transfer-20261022-04a030155133-retained-20261228",
@@ -12063,8 +12391,149 @@
         "regions": []
       },
       "purpose": "Owner approved bounded temporary native recovery-continuity source integration only; no promotion, key mutation, or recovery hold release.",
-      "status": "active",
+      "status": "released",
       "acquiredAt": "2026-12-28T09:25:56.088Z",
+      "handedOffTo": null,
+      "releasedAt": "2026-12-28T14:11:49.469Z"
+    },
+    {
+      "taskId": "owner-transfer-20261022-22e615042c34-retain-20261228b",
+      "owner": {
+        "provider": "openai",
+        "agent": "01a15f5f-9f1a-71eb-bf6d-31d0462920e7",
+        "sessionId": "01a15f5f-9f1a-71eb-bf6d-31d0462920e7"
+      },
+      "scope": {
+        "paths": [
+          "src/recoverySystemCli.js",
+          "test/recoverySystem.test.js",
+          "src/scientificLearning.js",
+          "governingDocuments/recovery-system.md"
+        ],
+        "regions": []
+      },
+      "purpose": "Owner-directed P0 recovery system only; preserve existing original custody claim and priorities; original owner retained outside explicit scoped repair extension",
+      "status": "active",
+      "acquiredAt": "2026-12-28T14:11:49.469Z",
+      "handedOffTo": null,
+      "releasedAt": null
+    },
+    {
+      "taskId": "owner-transfer-20261022-e580b0c4c15d-retain-20261228b",
+      "owner": {
+        "provider": "openai",
+        "agent": "01a15f5f-9f1a-71eb-bf6d-31d0462920e7",
+        "sessionId": "01a15f5f-9f1a-71eb-bf6d-31d0462920e7"
+      },
+      "scope": {
+        "paths": [
+          "src/adaptiveLearning.js",
+          "src/securityLearning.js",
+          "src/securityLearningCli.js",
+          "src/sourceRetrievalWorkerCli.js",
+          "test/adaptiveLearning.test.js",
+          "test/securityLearning.test.js",
+          "test/sourceRetrievalWorker.test.js"
+        ],
+        "regions": []
+      },
+      "purpose": "Resume existing pipeline-backup recovery proposal in original order while issue49 independent custody and physical reduction gates are externally blocked.; original owner retained outside explicit scoped repair extension",
+      "status": "active",
+      "acquiredAt": "2026-12-28T14:11:49.469Z",
+      "handedOffTo": null,
+      "releasedAt": null
+    },
+    {
+      "taskId": "owner-transfer-20261022-05b1731fd439-retained-20261228-retain-20261228b",
+      "owner": {
+        "provider": "openai",
+        "agent": "01a15f5f-9f1a-71eb-bf6d-31d0462920e7",
+        "sessionId": "01a15f5f-9f1a-71eb-bf6d-31d0462920e7"
+      },
+      "scope": {
+        "paths": [
+          "src/ownerFileTransport.js",
+          "test/ownerFileTransport.test.js",
+          ".github/workflows/owner-file-intake.yml",
+          "governingDocuments/owner-file-transport.md",
+          "governingDocuments/known-bugs/KNOWN-BUGS.json",
+          "governingDocuments/owner-file-intake-release.json",
+          "governingDocuments/owner-file-intake-main-compatibility.patch",
+          "src/hostedSourceBundle.js",
+          "test/hostedSourceBundle.test.js",
+          ".github/workflows/self-test.yml",
+          "src/claimExtractionWorker.js",
+          "test/claimExtractionWorker.test.js",
+          "test/pdfTextExtraction.test.js",
+          "src/ciDiagnosticOrgan.js",
+          "test/ciDiagnosticOrgan.test.js",
+          ".github/workflows/hosted-learning-proof.yml",
+          "test/handoffPolicy.test.js",
+          "test/sourceBundleKeyAutomation.test.js",
+          "test/aiHandoffContinuation.test.js",
+          ".github/workflows/hosted-source-bootstrap.yml",
+          "test/rawCustodyRebuildWorkflow.test.js",
+          "README.md",
+          ".github/workflows/raw-custody-publisher.yml",
+          "test/rawCustodyPublisher.test.js",
+          ".github/workflows/r8-executable-canary-publisher.yml",
+          "src/safeInformationRetrieval.js",
+          "test/safeInformationRetrieval.test.js",
+          "src/r8ExecutableCanaryPublisher.js",
+          "test/r8ExecutableCanaryPublisher.test.js",
+          "src/rawCustodyPublisher.js"
+        ],
+        "regions": []
+      },
+      "purpose": "Return original custody scope to its actual holder after bounded NVIDIA integration; no new authority or automatic activation; original owner retained outside explicitly scoped temporary handoff; original owner retained outside explicit scoped repair extension",
+      "status": "active",
+      "acquiredAt": "2026-12-28T14:11:49.469Z",
+      "handedOffTo": null,
+      "releasedAt": null
+    },
+    {
+      "taskId": "char-scoped-native-repair-49-03-07-20261228",
+      "owner": {
+        "provider": "openai",
+        "agent": "char-8ba442d2aafb54ada5f52f8b",
+        "sessionId": "char-f62322f1c65d959f4446186fd9245908"
+      },
+      "scope": {
+        "paths": [
+          "src/aiHandoffContinuation.js",
+          "src/circulationLinkage.js",
+          "src/continuityAudit.js",
+          "src/handoffPolicy.js",
+          "src/sourceBundleKeyDashboard.js",
+          "src/sourceBundleKeyManager.js",
+          "src/testCadenceCore.js",
+          "src/testCadenceCoreLegacy.js",
+          "src/testLifecycle.js",
+          "templates/source-bundle-key-dashboard.html",
+          "test/_testCadenceCore.js",
+          "test/continuityAudit.test.js",
+          "test/continuityEnforcement.test.js",
+          "test/keyManagerFailClosedRegression.test.js",
+          "test/testLifecycle.test.js",
+          "AI-HANDOFF.json",
+          "DEVLOG.md",
+          ".github/workflows/auto-repair-learning.yml",
+          ".github/workflows/canonical-snapshot.yml",
+          "TASK-ROUTING.json",
+          "package.json",
+          "src/learningExperience.js",
+          "src/preventionCandidateCli.js",
+          "src/recoverySystem.js",
+          "src/taskRoutingCli.js",
+          "test/repairLearningCli.test.js",
+          "test/taskRouting.test.js",
+          "test/workflow.test.js"
+        ],
+        "regions": []
+      },
+      "purpose": "Existing Char scope extended by owner only for #49-03 and #49-07 recovery-related development integration; no default branch promotion, release, key change, new branch, or activation.",
+      "status": "active",
+      "acquiredAt": "2026-12-28T14:11:49.469Z",
       "handedOffTo": null,
       "releasedAt": null
     }
@@ -12117,6 +12586,28 @@
         "test/continuityEnforcement.test.js",
         "test/keyManagerFailClosedRegression.test.js",
         "test/testLifecycle.test.js",
+        "AI-HANDOFF.json",
+        "DEVLOG.md"
+      ],
+      "authorizesPromotion": false
+    },
+    {
+      "recordedAt": "2026-12-28T14:11:49.469Z",
+      "mandate": "Explicit owner-approved #49-03 and #49-07 scoped development repairs and unsafe Auto-Repair containment",
+      "decision": "Extend existing Char source claim only for 11 named source/test paths and original governance paths; temporarily disable exact existing unsafe workflow; no live production activation.",
+      "ownerWords": "Approve scoped repairs and containment",
+      "scope": [
+        ".github/workflows/auto-repair-learning.yml",
+        ".github/workflows/canonical-snapshot.yml",
+        "TASK-ROUTING.json",
+        "package.json",
+        "src/learningExperience.js",
+        "src/preventionCandidateCli.js",
+        "src/recoverySystem.js",
+        "src/taskRoutingCli.js",
+        "test/repairLearningCli.test.js",
+        "test/taskRouting.test.js",
+        "test/workflow.test.js",
         "AI-HANDOFF.json",
         "DEVLOG.md"
       ],
