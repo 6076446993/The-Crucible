@@ -86,3 +86,14 @@ test('refuses a non-file object at the content-addressed destination', (t) => {
   assert.throws(() => ingestOwnerFiles({ queueFile, projectId: PROJECT, files: [file] }), /OPS-0043.*regular non-symbolic file/);
   assert.equal(JSON.parse(fs.readFileSync(queueFile, 'utf8')).documents.length, 0);
 });
+
+test('owner-file CLI admits only isolated candidate work and refuses canonical P0 intake without touching queue bytes',t=>{
+ const {run}=require('../src/ownerFileIntakeCli'),{measureTestCase}=require('../src/testLifecycle');const {root,queueFile}=fixture(t);
+ const file=write(root,'fixture.txt','isolated test source');const env={CRUCIBLE_LEARNING_PROJECT_ID:PROJECT,CRUCIBLE_SOURCE_QUEUE:queueFile};
+ const raw=fs.readFileSync(queueFile),held={...env,CRUCIBLE_LEARNING_PROJECT_ID:'github:6076446993/The-Crucible'};
+ assert.throws(()=>run(['ingest',file],held,()=>{}),/OPS-0049|Recovery refused/);assert.deepEqual(fs.readFileSync(queueFile),raw);
+ assert.throws(()=>run(['ingest',file],{},()=>{}),/required/);
+ assert.throws(()=>run([],env,()=>{}),/Usage/);
+ measureTestCase({t,testFile:'test/ownerFileIntake.test.js',hypothesisId:'OWNER-INTAKE-CLI-CANDIDATE-ONLY',caseId:'new-vs-duplicate',metric:'new candidate records',unit:'count',operator:'eq',expected:1,observe:()=>run(['ingest',file],env,()=>{}).admitted.length,negativeControl:()=>run(['ingest',file],env,()=>{}).admitted.length});
+ assert.equal(JSON.parse(fs.readFileSync(queueFile,'utf8')).documents.length,1);
+});

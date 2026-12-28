@@ -26,7 +26,7 @@ async function* testMeasurementReporter(events) {
  const root=process.cwd(),runId=process.env.CRUCIBLE_TEST_MEASUREMENT_RUN_ID||crypto.randomUUID();
  const commit=process.env.GITHUB_SHA||process.env.CRUCIBLE_HEAD_SHA||'';
  const sourceCommit=/^[a-f0-9]{40}$/.test(commit)?commit:null;
- const caseRows=[],diagnostics=new Map(),fileHashes=new Map();let unattributedDiagnostics=0,summary=null,coverage=null;const qualityRows=[];
+ const caseRows=[],diagnostics=new Map(),fileHashes=new Map();let unattributedDiagnostics=0,summary=null,coverage=null;const qualityRows=[],legacyTotals=new Map();let legacyInvalid=false;
  const key=(file,name)=>JSON.stringify([file,name]);
  for await(const event of events){
   const d=event.data||{};
@@ -44,7 +44,18 @@ async function* testMeasurementReporter(events) {
     const safe={...m,testName:name,hypothesisId:safeLabel(m.hypothesisId),caseId:safeLabel(m.caseId),metric:safeLabel(m.metric),unit:safeLabel(m.unit)};
     diagnostics.set(k,[...(diagnostics.get(k)||[]),safe]);
    }catch{unattributedDiagnostics++}
+  }else if(event.type==='test:diagnostic'&&d.nesting===0&&!d.file&&typeof d.message==='string'){
+   // Node 20 has no test:summary event. Its root diagnostic counts are real
+   // TestsStream events, not test-authored diagnostics or parsed console text.
+   const match=/^(tests|suites|pass|fail|cancelled|skipped|todo|duration_ms) (\d+(?:\.\d+)?)$/.exec(d.message);
+   if(match){const [_,k,v]=match,n=Number(v);if(legacyTotals.has(k)||!Number.isFinite(n)||n<0||(k!=='duration_ms'&&!Number.isSafeInteger(n)))legacyInvalid=true;else legacyTotals.set(k,n);}
   }else if(event.type==='test:coverage'){coverage=sourceCoverage(d.summary,root);}else if(event.type==='test:summary'&&!d.file){summary={counts:d.counts,success:d.success===true,durationMs:Number.isFinite(d.duration_ms)?d.duration_ms:null}}
+ }
+ // Require all root counters and independently reconcile their total; never
+ // fabricate a summary from the number of rows emitted by this reporter.
+ if(!summary&&!legacyInvalid&&['tests','suites','pass','fail','cancelled','skipped','todo','duration_ms'].every(k=>legacyTotals.has(k))){
+  const counts={tests:legacyTotals.get('tests'),suites:legacyTotals.get('suites'),passed:legacyTotals.get('pass'),failed:legacyTotals.get('fail'),cancelled:legacyTotals.get('cancelled'),skipped:legacyTotals.get('skipped'),todo:legacyTotals.get('todo')};
+  if(counts.tests===counts.passed+counts.failed+counts.cancelled+counts.skipped+counts.todo)summary={counts,success:counts.failed===0&&counts.cancelled===0,durationMs:legacyTotals.get('duration_ms'),source:'node20-root-diagnostics'};
  }
  const occurrences=new Map();for(const r of caseRows)occurrences.set(r.rawKey,(occurrences.get(r.rawKey)||0)+1);
  let measured=0,executionOnly=0,ambiguous=0;

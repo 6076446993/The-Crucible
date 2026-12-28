@@ -37,3 +37,15 @@ test('council authority escalation is rejected',async()=>{
  assert.equal(result.consultations[0].available,false);
  assert.equal(result.consultations[0].reason,'authority-boundary-violation');
 });
+
+test('diagnostic council CLI writes advisory-only receipt and refuses missing diagnostics',t=>{
+ const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),crypto=require('node:crypto'),{spawnSync}=require('node:child_process'),{measureTestCase}=require('../src/testLifecycle');
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'crucible-council-fixture-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ const report=path.join(root,'report.json'),output=path.join(root,'advisory.json'),payload={conclusion:'success',diagnoses:[],repository:'fixture/repository',runId:'fixture'};
+ fs.writeFileSync(report,JSON.stringify(payload));
+ // A successful diagnostic cannot invoke a provider. Restrict inherited environment to
+ // executable lookup and coverage collection; never supply provider tokens or endpoints.
+ const env={PATH:process.env.PATH,...(process.env.NODE_V8_COVERAGE?{NODE_V8_COVERAGE:process.env.NODE_V8_COVERAGE}:{})};
+ const run=input=>spawnSync(process.execPath,[path.resolve(__dirname,'../src/diagnosticCouncilCli.js'),input,output],{encoding:'utf8',env,timeout:10000});
+ measureTestCase({t,testFile:'test/diagnosticCouncilEscalation.test.js',hypothesisId:'COUNCIL-CLI-ADVISORY-ONLY',caseId:'input-boundary',metric:'exit code',unit:'count',operator:'eq',expected:0,observe:()=>{const r=run(report);assert.equal(r.status,0,r.stderr);const x=JSON.parse(fs.readFileSync(output,'utf8'));assert.equal(x.reportSha256,crypto.createHash('sha256').update(JSON.stringify(payload)).digest('hex'));assert.equal(x.authorizationGranted,false);assert.equal(x.promotionAuthorized,false);assert.equal(x.proofStageSatisfied,false);assert.equal(x.advisory.invoked,false);return r.status},negativeControl:()=>run(path.join(root,'absent')).status});
+});

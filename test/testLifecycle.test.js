@@ -155,6 +155,13 @@ test('measurement reporter distinguishes valid claim data, invalid controls and 
   assert.equal(summary.measuredClaims,1);assert.equal(summary.executionOnly,2);
   assert.ok(records.slice(0,-1).every(row=>row.fileSha256&&row.durationMs===1&&!row.independentAcceptance));
   assert.equal(new Set(records.slice(0,-1).map(row=>row.caseId)).size,3);
+  const rootCounts=['tests 3','suites 0','pass 3','fail 0','cancelled 0','skipped 0','todo 0','duration_ms 3'].map(message=>({type:'test:diagnostic',data:{nesting:0,message}}));
+  async function legacy(extra){const out=[];for await(const line of reporter([...events.slice(0,-1),...extra]))out.push(JSON.parse(line));return out.at(-1);}
+  const native20=await legacy(rootCounts);assert.equal(native20.summary.source,'node20-root-diagnostics');assert.equal(native20.summary.counts.tests,3);
+  const incomplete=await legacy(rootCounts.slice(0,-1));assert.equal(incomplete.summary,null);
+  const duplicated=await legacy([...rootCounts,rootCounts[0]]);assert.equal(duplicated.summary,null);
+  const spoofed=await legacy(rootCounts.map(x=>({...x,data:{...x.data,file:path.resolve(testFile)}})));assert.equal(spoofed.summary,null);
+
 });
 
 test('99 percent quality acceptance rejects missing, duplicate, subthreshold and unverified evidence',t=>{

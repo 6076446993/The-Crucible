@@ -670,3 +670,31 @@ test('scheduled cadence installs locked dependencies before executing compiler-b
   const workflow = fs.readFileSync(path.join(root, '.github/workflows/scheduled-diagnostics.yml'), 'utf8');
   assert.match(workflow, /run: npm ci[\s\S]*name: Run Orchestrator-owned scheduled category cadence/);
 });
+
+test('injection lifecycle verifier rejects each missing protection and proves terminal shutdown',t=>{
+  const os=require('node:os');const {verifyInjectionMonitor,MANIFEST_PATH}=require('../src/injectionMonitor');
+  const {measureTestCase}=require('../src/testLifecycle');
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'crucible-injection-fixture-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  const file=path.join(dir,MANIFEST_PATH);fs.mkdirSync(path.dirname(file),{recursive:true});
+  const now=Date.parse('2026-12-28T12:00:00Z'),expected={CRUCIBLE_INJECTION_TARGET_REPOSITORY:'fixture/repository',CRUCIBLE_INJECTION_DEVELOPMENT_BRANCH:'development'};
+  const valid={injectionLifecycle:{status:'active',startedAt:'2026-12-28T11:00:00Z',expiresAt:'2026-12-28T13:00:00Z',authorizationId:'fixture-only'},monitoringLink:{state:'monitoring',mechanismType:'fixture',mechanismIdentity:'fixture-mechanism',activationProof:'fixture-proof',targetRepository:'fixture/repository',developmentBranch:'development',allowedWorkflowOrCheckScope:['fixture-check'],secretValueStored:false},activation:{monitoringMechanismVerified:true,monitorEvidenceRetrievalVerified:true,monitorRepairCapabilityVerified:true},secretValueStorageForbidden:true,injectionCredential:{enabled:false}};
+  const flags=['evidenceRetrievalVerified','repairCapabilityVerified','autonomousRepairRequiredWhenAuthorized','automaticRepairAndRetestWhenAuthorized','statusUpdatesDoNotSatisfyRepairObligation','deduplicateByUnderlyingDefect','developmentFirstRepairRequired','directProductionMutationForbidden','nonInjectionUseForbidden','disableWhenNoActiveInjection'];
+  for(const k of flags)valid.monitoringLink[k]=true;
+  const inspect=m=>{fs.writeFileSync(file,JSON.stringify(m));return verifyInjectionMonitor(dir,expected,now);};
+  assert.equal(verifyInjectionMonitor(dir,expected,now).skipped,true);
+  fs.writeFileSync(file,'{');assert.equal(verifyInjectionMonitor(dir,expected,now).ok,false);
+  const changes=[...flags.map(k=>[k,m=>m.monitoringLink[k]=false]),
+    ['expired',m=>m.injectionLifecycle.expiresAt='2026-12-28T11:59:00Z'],
+    ['future',m=>m.injectionLifecycle.startedAt='2026-12-28T12:01:00Z'],
+    ['wrong-target',m=>m.monitoringLink.targetRepository='fixture/other'],
+    ['wrong-branch',m=>m.monitoringLink.developmentBranch='main'],
+    ['scope-empty',m=>m.monitoringLink.allowedWorkflowOrCheckScope=[]],
+    ['missing-auth',m=>m.injectionLifecycle.authorizationId='unknown'],
+    ['secret-storage',m=>m.monitoringLink.secretValueStored=true],
+    ['capability-missing',m=>m.activation.monitorRepairCapabilityVerified=false],
+    ['monitor-disabled',m=>m.monitoringLink.state='disabled'],
+    ['overlong',m=>m.injectionLifecycle.expiresAt='2026-12-30T13:00:00Z']];
+  for(const [caseId,change] of changes)measureTestCase({t,testFile:'test/workflow.test.js',hypothesisId:'INJECTION-MONITOR-GOVERNANCE',caseId,metric:'validation findings',unit:'count',operator:'eq',expected:0,observe:()=>inspect(valid).findings.length,negativeControl:()=>{const m=structuredClone(valid);change(m);return inspect(m).findings.length}});
+  const terminal=structuredClone(valid);terminal.injectionLifecycle.status='completed';terminal.monitoringLink.state='disabled';
+  measureTestCase({t,testFile:'test/workflow.test.js',hypothesisId:'INJECTION-MONITOR-GOVERNANCE',caseId:'terminal-disabled',metric:'validation findings',unit:'count',operator:'eq',expected:0,observe:()=>inspect(terminal).findings.length,negativeControl:()=>inspect({...terminal,injectionCredential:{enabled:true}}).findings.length});
+});
