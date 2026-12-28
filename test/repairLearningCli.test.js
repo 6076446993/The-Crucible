@@ -18,7 +18,8 @@ test('both operational repair-learning CLI aliases refuse P0 before creating any
  for(const script of Object.keys(scriptsExpected)){const dst=path.join(dir,script.split(':')[1]);const r=run(root,script,dst);assert.notEqual(r.status,0);assert.match(r.stderr,/OPS-0049|Recovery refused/);assert(!fs.existsSync(dst));}
 });
 test('synthetic independent acceptance still needs explicit owner resumption before either CLI runs',t=>{
- const dir=fs.mkdtempSync(path.join(os.tmpdir(),'repair-learning-policy-fixture-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ // macOS supplies a symlinked TMPDIR ancestor; canonicalize the fixture root, never weaken production custody checks.
+ const dir=fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()),'repair-learning-policy-fixture-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
  fs.cpSync(path.join(root,'src'),path.join(dir,'src'),{recursive:true});
  fs.mkdirSync(path.join(dir,'governingDocuments'));fs.copyFileSync(path.join(root,'governingDocuments/prevention-candidate-mappings.json'),path.join(dir,'governingDocuments/prevention-candidate-mappings.json'));
  fs.writeFileSync(path.join(dir,'DEVLOG.md'),'### Session: synthetic fixture\n\nSynthetic isolated repair outcome.\n');
