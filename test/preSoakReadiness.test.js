@@ -166,3 +166,19 @@ test('a ready pre-soak decision can actually start a soak', () => {
   assert.deepEqual(soak.dataPoints.map((item) => item.id), report.soak.observed.map((item) => item.id));
   assert.equal(soak.failed, false);
 });
+
+test('read-only readiness CLI refuses cross-project and unreadable custody while preserving fixture bytes',t=>{
+  const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),crypto=require('node:crypto');
+  const {run}=require('../src/preSoakReadinessCli'),{measureTestCase}=require('../src/testLifecycle');
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'crucible-readiness-cli-'));t.after(()=>fs.rmSync(root,{force:true,recursive:true}));
+  const project='fixture-readiness',store=path.join(root,crypto.createHash('sha256').update(project).digest('hex')+'.learning.json');
+  const env={CRUCIBLE_LEARNING_PROJECT_ID:project,CRUCIBLE_LEARNING_ROOT:root};
+  const write=projectId=>fs.writeFileSync(store,JSON.stringify({payload:{projectId,candidateRecords:[],knowledgeVersions:[]}}));
+  write(project);const before=fs.readFileSync(store);
+  const accepted=()=>{try{run(['report'],env);return 1;}catch{return 0;}};
+  measureTestCase({t,testFile:'test/preSoakReadiness.test.js',hypothesisId:'READINESS-CLI-READ-ONLY',caseId:'project-boundary',metric:'valid read-only report',unit:'count',operator:'eq',expected:1,observe:accepted,negativeControl:()=>{write('other-fixture');try{return accepted()}finally{fs.writeFileSync(store,before)}}});
+  assert.deepEqual(fs.readFileSync(store),before);assert.throws(()=>run(['invalid'],env),/Usage/);
+  assert.throws(()=>run(['report'],{}),/required/);
+  assert.throws(()=>run(['report'],{...env,CRUCIBLE_SOURCE_QUEUE: path.join(root,'absent')}),/not found/);
+  fs.writeFileSync(store,'{');assert.throws(()=>run(['report'],env),/could not be read/);
+});

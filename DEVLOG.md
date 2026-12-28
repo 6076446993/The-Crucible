@@ -151,6 +151,8 @@ Plain-language summary: The Crucible PR monitor is now the aggregate PR gate wit
 
 ## Shared AI handoff
 
+- 2026-12-28T15:44:16.452Z, char-8ba442d2aafb54ada5f52f8b: See dev plan AI-HANDOFF.json.activePlan.testRefinement9920261228.currentCheckpoint. Node20/24 full local 1362/1362; six source gaps now exercised, 12 measured cases, 99% NOT achieved. Hosted verification needed. Existing P0 and independent holds unchanged.
+
 - 2026-12-28T15:25:04.956Z, char-8ba442d2aafb54ada5f52f8b: See dev plan AI-HANDOFF.json.activePlan.testRefinement9920261228. Owner approved two-path handoff; 1359/1359 local, measurement and mutation controls confirmed; 99% target not achieved, all original work and holds preserved. Native matrix pending.
 
 - 2026-12-28T14:11:49.469Z, char-8ba442d2aafb54ada5f52f8b: Owner-approved scoped #49-03/07 transfer and containment. See dev plan AI-HANDOFF.json.activePlan.scopedRepairContinuation49030720261228. Prior exact 9/9 native Self-Test and scheduled diagnostics passed; active unsafe Auto-Repair disabled. Other ownership, 75 historical work IDs and all P0/Oversight holds unchanged. Source integration pending.
@@ -338,6 +340,16 @@ Released mutation claims remain durable facts even after their detailed session 
 - ci-snapshot-reference-repair-20260929 — full original record retained in pre-prune DEVLOG history/Archive; indexed here for shallow hosted checkouts.
 
 ## Command log archive
+
+### Session: char-test-refinement-gap-20261228 — 2026-12-28T15:44:16.452Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
+
+Plain-language summary: Tested previously unexercised source modules and verified that six deliberately faulty variants were rejected. Reproduced and corrected the Node20 measurement receipt incompatibility on the same runtime. The quality goal is still open.
+
+- Verified exact source, two previously green hosted jobs and two Node20 receipt failures, isolated official Node20 version and native addon build, focused and full proofs; started 2026-12-28T15:29:00Z, finished 2026-12-28T15:44:16.452Z, exit 0.
+- Full actual governed 1362/1362 pass on Node20.20.2 and Node24.24.0, 12 measured cases, 1350 execution-only, no skips or unknown receipts. All 183/183 source modules now measured vs 177/183. Node24 22083/24183 lines 91.316%, 8311/10652 branches 78.023%, 2505/2780 functions 90.108%; 237 lines/104 branches/11 functions more covered vs first candidate; useful 12/1362=0.881%, broad fault detection unknown. Six source-gap fault trials detected 6/6, five lifecycle faults initially 4/5 and escaped fault caught on actual retest. Sample not system-wide effectiveness; exact Node20 receipt f4 predecessor replaced by 6134fcbdd9987b08118059ffe56a1ac5166b13165b05d1265c794242c5ef071c; Node24 receipt 5968f11331dfe950bc30b41d574c1acebbddfd43e44e908442a0204a536aff86.
+- Preserve predecessor char-test-refinement-99-20261228, all old owners and 75 ledger items; current char-test-refinement-gap-20261228.
+- Explicit repository and branch instruction selected 6076446993/The-Crucible:development. category=crucible-core; repositoryId=1344890806; repository=6076446993/The-Crucible; branch=development.
+
 
 ### Session: char-test-refinement-99-20261228 — 2026-12-28T15:25:04.956Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
 
@@ -583,16 +595,6 @@ Plain-language summary: Implemented native preservation and exact recovery of in
 - `dual-family live acceptance / key-window and ZIP regression` — 2026-10-16T02:59:56.478567Z;65ff372804de9530b40b7a9327173fb6bac1d9db recovery38842611954 succeeded in capture116785902634 and uploaded restore/replay116786610761:1290files/1701339755bytes, pre/postdf2523d42db9966f3f4d58c8a22ec63cdb93119f333333314b99b89ddeef7e08, checkpoint05c71f2333a8b24a0ccc08b388d87ba57da3193fda86fb98f4a7468e87b5f9e6; encrypted artifact12022340174 and report12022390899. Added bounded current/previous family restoration, exact overwrite refusal and disposable actual dual-key rotation regression. No real key changed. Root ZIP regression failed against original rsplit[1], passes after rsplit[-1]; production still uses native artifact download.44focused tests passed. First history-fetch run38839715629 hit bounded whole-job cancellation; no original custody mutation/deletion. Independent retention/principal and zero-loss acceptance remain false.
 
 - `actual key-window source recovery / measured Windows workload deadline` — 2026-10-16T03:11:55.129099Z;0b88c52fbaa46291aebb2aaef5908eb42f25d7f2 native1133/1133 and44focused passed before exact-tree publicationa70fa6a7a1d0e287993f3ee11ce0326da2de5345. Actual recovery38843506809 passed capture116788699175 and fresh restore/replay116789528667:1290files/1701366895bytes, pre/post64794c76b717b38795ca7c8426e189b4b2f7ed660170ed6dc56460239670e3c7; artifact12022806287/report12022651846. Windows jobs116779711317/116782944895 actual logs show full native1131/1131 or1132/1132 success at117-159s, concurrent214.35/216.96s success, then still-progressing repeated commands hit240s; no test assertion failure observed. Acquired p0-recovery-windows-workload-budget-20261016. Reviewed Windows-only workload6min override, other platforms/default4; workers2/cycles2, all checks and30min whole-job unchanged.58focused tests passed; full pre-push and hosted Windows follow-up pending. Recovery capture retriggers to include the reviewed policy in exact source/plan custody. No R2, deletion, key rotation or main promotion.
-
-### Session: coordination-archive-reader-20261014 — 2026-10-14T20:01:58.091Z — Codex — mode:work
-
-Plain-language summary: Fixed a real CI accountability defect: the retained Archive exceeded the default process-output buffer and was incorrectly treated as empty history. Added a real-Git large-history regression and retained refusal of genuinely missing records. No accountability, credential, custody or release gate was weakened.
-
-- `route:prewrite` — started 2026-10-14T20:01:53.9291918Z, finished 2026-10-14T20:01:54.2914444Z, exit0; category=crucible-core; repositoryId=1344890806; repository=6076446993/The-Crucible; branch=development; reason=Affected paths select crucible-core.
-- `node --test devlogAccountability mutationClaims handoffPolicy devlogPruneArchive` — started 2026-10-14T20:02:50.3125029Z, finished 2026-10-14T20:02:51.0960551Z, exit0;51passed, zero failed/skipped. Pre-fix real-Git regression failed as expected; negative missing-history refusal remains enforced.
-- `node ../record_reader_repair.cjs` — started 2026-10-14T20:04:35.491Z, finished 2026-10-14T20:04:35.497Z, exit0; retained exact buffer diagnosis and negative receipts, released coordination-archive-reader-20261014, and restored the original40-path holder scope/age. Publication and new exact-head hosted verification remain pending.
-
-- `Final51reader/claim/handoff/archive tests after removing synthetic email-shaped fixture` — started 2026-10-14T20:07:56.9408344Z, finished 2026-10-14T20:07:57.7196314Z, exit0;51passed. Released coordination-reader-fixture-20261014 and returned the original custody scope. The privacy pre-push detector refused the initial synthetic fixture identifier; its negative log is retained, the unnecessary identifier removed, and the detector unchanged.
 
 ## Historical mutation accountability
 
