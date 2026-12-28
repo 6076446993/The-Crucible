@@ -9,13 +9,12 @@ on:
       - completed
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
   actions: read
 
 jobs:
   repair:
-    if: github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.repository.full_name == '6076446993/The-Crucible'
+    if: github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.repository.full_name == '6076446993/The-Crucible' && github.event.workflow_run.repository.id == 1344890806 && github.event.workflow_run.head_repository.id == 1344890806 && (github.event.workflow_run.head_branch == 'development' || github.event.workflow_run.head_branch == 'main') && (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'schedule' || github.event.workflow_run.event == 'workflow_dispatch')
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
@@ -24,25 +23,30 @@ jobs:
       GITHUB_SHA: ${{ github.event.workflow_run.head_sha }}
       CRUCIBLE_PROJECT_ID: the-crucible
     steps:
-      - name: Check out the exact failed revision
+      # Read the trusted workflow revision first; a failed revision cannot grant itself authority.
+      - name: Check out trusted recovery policy
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
-          ref: ${{ github.event.workflow_run.head_sha }}
-          fetch-depth: 0
-
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
-        with:
-          node-version: 24
-          cache: npm
+          ref: ${{ github.workflow_sha }}
+          path: trusted-recovery-policy
+          fetch-depth: 1
+          persist-credentials: false
 
       - name: Enforce owner recovery-only hold before any automatic repair
+        id: repair_authority
+        env:
+          TRUSTED_WORKFLOW_SHA: ${{ github.workflow_sha }}
         run: |
           node - <<'NODE'
           const fs = require('node:fs');
-          const file = 'governingDocuments/recovery-operation-policy.json';
+          const { execFileSync } = require('node:child_process');
+          const file = 'trusted-recovery-policy/governingDocuments/recovery-operation-policy.json';
           let policy;
-          try { policy = JSON.parse(fs.readFileSync(file, 'utf8')); }
-          catch { console.error('[OPS-0049] Recovery policy is unavailable: automatic repair refused.'); process.exit(1); }
+          try {
+            const actual = execFileSync('git', ['-C', 'trusted-recovery-policy', 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+            if (!/^[a-f0-9]{40}$/.test(process.env.TRUSTED_WORKFLOW_SHA || '') || actual !== process.env.TRUSTED_WORKFLOW_SHA) throw new Error('trusted revision mismatch');
+            policy = JSON.parse(fs.readFileSync(file, 'utf8'));
+          } catch { console.error('[OPS-0049] Trusted recovery policy is unavailable: automatic repair refused.'); process.exit(1); }
           if (policy.repository !== '6076446993/The-Crucible' ||
               policy.branch !== 'development' ||
               policy.mode !== 'normal' ||
@@ -52,6 +56,19 @@ jobs:
             process.exit(1);
           }
           NODE
+
+      - name: Check out the exact failed revision
+        id: failed_checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          cache: npm
 
       - name: Install locked dependencies
         run: npm ci
@@ -63,23 +80,33 @@ jobs:
       - name: Apply only the Crucible's existing bounded auto-repairs
         env:
           CRUCIBLE_REPAIR_LEARNING_ROOT: ${{ runner.temp }}/crucible-repair-learning
+          FAILED_WORKFLOW: ${{ github.event.workflow_run.name }}
         run: |
-          if [ "${{ github.event.workflow_run.name }}" = "Third-branch main-reference integrity" ]; then
-            npm run repair:reference-branches
+          if [ "$FAILED_WORKFLOW" = "Third-branch main-reference integrity" ]; then
+            # Cross-branch mutation is reserved for its original authorized executor.
+            npm run audit:reference-branches
           else
             npm run repair
           fi
 
       - name: Verify every repair before proposing it
+        id: repair_verified
         run: |
-          git diff --check
+          if [ -n "$(git ls-files --others --exclude-standard)" ]; then
+            echo "Unexpected untracked work; refusing incomplete or unreviewed proposal." >&2
+            exit 1
+          fi
+          git add -u
+          git diff --cached --check
           npm run lint:workflows
           npm run audit:privacy
+          npm run audit:security
           npm run audit:failure-codes
           npm run validate
           npm test
 
       - name: Ingest the DEVLOG into repair-learning custody
+        id: devlog_ingest
         if: success()
         env:
           CRUCIBLE_LEARNING_ROOT: ${{ runner.temp }}/crucible-repair-learning
@@ -88,6 +115,7 @@ jobs:
         run: npm run learning:devlog
 
       - name: Queue mapped prevention candidates from CRU repair evidence
+        id: prevention_queue
         if: success()
         env:
           CRUCIBLE_REPAIR_LEARNING_ROOT: ${{ runner.temp }}/crucible-repair-learning
@@ -102,28 +130,41 @@ jobs:
           node - <<'NODE'
           const fs = require('node:fs');
           const { execFileSync } = require('node:child_process');
-          const root = process.cwd();
-          const learningRoot = process.env.CRUCIBLE_REPAIR_LEARNING_ROOT;
-          const changed = execFileSync('git', ['status', '--short'], { encoding: 'utf8' }).trim();
+          const authorized = process.env.REPAIR_AUTHORITY === 'success' && process.env.FAILED_CHECKOUT === 'success';
+          const verified = authorized && process.env.REPAIR_VERIFIED === 'success';
+          const changed = authorized ? execFileSync('git', ['diff', '--cached', '--name-only'], { encoding: 'utf8' }).trim() : '';
+          const learned = verified && process.env.DEVLOG_INGEST === 'success' && process.env.PREVENTION_QUEUE === 'success';
           const payload = {
             schemaVersion: 1,
             source: process.env.FAILED_WORKFLOW || 'The Crucible Auto-Repair and Repair Learning',
             failedWorkflowRunId: String(process.env.FAILED_RUN_ID),
             failedCommitSha: process.env.FAILED_SHA,
-            repairResult: changed ? 'working-tree-changes-present' : 'no-working-tree-changes',
-            changedFiles: changed ? changed.split('\\n').map(line => line.slice(3)).filter(Boolean) : [],
-            learningRoot,
-            recordedAs: 'durable candidate repair observations plus separately queued prevention candidates when declared CRU mappings exist',
+            repairResult: !authorized ? 'held-policy-or-origin' : !verified ? 'local-proposal-not-verified' : changed ? 'verified-local-proposal' : 'no-working-tree-changes',
+            changedFiles: changed ? changed.split('\n').filter(Boolean) : [],
+            recordedAs: learned ? 'candidate repair/DEVLOG observation and prevention steps succeeded' : 'candidate-learning steps not established; preserve the failure or hold',
             promotionAuthorized: false,
             note: 'Repair observations are learned evidence only. They are not promoted to verified knowledge by this workflow.'
           };
-          fs.writeFileSync('${{ runner.temp }}/repair-learning-proof/summary.json', JSON.stringify(payload, null, 2) + '\\n');
+          fs.writeFileSync('${{ runner.temp }}/repair-learning-proof/summary.json', JSON.stringify(payload, null, 2) + '\n');
           NODE
         env:
+          REPAIR_AUTHORITY: ${{ steps.repair_authority.outcome }}
+          FAILED_CHECKOUT: ${{ steps.failed_checkout.outcome }}
+          REPAIR_VERIFIED: ${{ steps.repair_verified.outcome }}
+          DEVLOG_INGEST: ${{ steps.devlog_ingest.outcome }}
+          PREVENTION_QUEUE: ${{ steps.prevention_queue.outcome }}
           FAILED_RUN_ID: ${{ github.event.workflow_run.id }}
           FAILED_WORKFLOW: ${{ github.event.workflow_run.name }}
           FAILED_SHA: ${{ github.event.workflow_run.head_sha }}
           CRUCIBLE_REPAIR_LEARNING_ROOT: ${{ runner.temp }}/crucible-repair-learning
+
+      - name: Preserve verified local repair proposal
+        if: success()
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/repair-learning-proof"
+          git diff --cached --binary > "$RUNNER_TEMP/repair-learning-proof/candidate.patch"
+          echo "Candidate-only patch retained for the original authorized executor; no branch or pull request was created."
 
       - name: Preserve repair-derived learning evidence
         if: always()
@@ -135,20 +176,3 @@ jobs:
             ${{ runner.temp }}/repair-learning-proof/summary.json
           if-no-files-found: warn
           retention-days: 90
-
-      - name: Create a reviewable repair branch when verification passed
-        if: success()
-        shell: bash
-        run: |
-          if git diff --quiet; then
-            echo "No bounded auto-repair was applicable."
-            exit 0
-          fi
-          branch="crucible-auto-repair-${{ github.event.workflow_run.id }}-${{ github.run_id }}"
-          git config user.name "The Crucible Auto-Repair"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git switch -c "$branch"
-          git add -A
-          git commit -m "Auto-repair verified Crucible failure from run ${{ github.event.workflow_run.id }}"
-          git push --set-upstream origin "$branch"
-          gh pr create             --repo "${{ github.event.workflow_run.repository.full_name }}"             --head "$branch"             --base "${{ github.event.workflow_run.head_branch }}"             --title "Crucible auto-repair: run ${{ github.event.workflow_run.id }}"             --body "The Crucible Self-Test run ${{ github.event.workflow_run.id }} failed. The existing bounded repair engine was applied to the exact failed revision, then workflow lint, privacy, failure-code coverage, validation, and npm test passed. Repair-derived evidence was recorded in durable candidate learning custody and is not promoted automatically."

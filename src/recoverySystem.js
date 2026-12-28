@@ -39,7 +39,7 @@ function assertNormalActivityAllowed(projectId) {
   let policy;
   try { policy = JSON.parse(fs.readFileSync(path.join(__dirname,'..','governingDocuments','recovery-operation-policy.json'),'utf8')); }
   catch { refuse('recovery operating policy is missing or unreadable; normal activity held'); }
-  if (policy.repository !== '6076446993/The-Crucible' || policy.branch !== 'development' || policy.mode !== 'normal' || policy.independentRecoveryAccepted !== true) refuse('owner P0 recovery-only hold; normal discovery, intake, extraction, learning and repairs remain inhibited');
+  if (policy.repository !== '6076446993/The-Crucible' || policy.branch !== 'development' || policy.mode !== 'normal' || policy.independentRecoveryAccepted !== true || policy.normalWorkResumptionAuthorized !== true) refuse('owner P0 recovery-only hold; normal discovery, intake, extraction, learning and repairs remain inhibited');
 }
 function syncDirectory(dir) {
   // Unsupported directory flush is a hard stop, never silently upgraded to durable proof.

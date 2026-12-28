@@ -5,6 +5,7 @@ const path = require('node:path');
 const { queueMappedPreventionCandidates } = require('./repairLearning');
 
 function main() {
+  require('./recoverySystem').assertNormalActivityAllowed('github:6076446993/The-Crucible');
   const learningRoot = process.env.CRUCIBLE_REPAIR_LEARNING_ROOT || process.env.CRUCIBLE_LEARNING_ROOT;
   const projectId = process.env.CRUCIBLE_PROJECT_ID;
   if (!learningRoot || !projectId) throw new Error('CRUCIBLE_REPAIR_LEARNING_ROOT/CRUCIBLE_LEARNING_ROOT and CRUCIBLE_PROJECT_ID are required.');

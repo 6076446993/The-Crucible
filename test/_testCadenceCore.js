@@ -39,6 +39,7 @@ test('current suite classification is stable across the four governed buckets', 
     'test/learningProvenance.test.js',
     'test/precheckPrevention.test.js',
     'test/repairLearning.test.js',
+    'test/repairLearningCli.test.js',
     'test/repairWorkshop.test.js',
     'test/recoveryTestIntegration.test.js',
     'test/repair-regression-evidence.test.js',
@@ -307,10 +308,11 @@ test('governance changes are routed to maintenance subcategories without forcing
   assert.ok(selection.tests.includes('test/testCadence.test.js'));
 });
 
-test('package metadata changes route through maintenance Orchestrator subcategories rather than forcing every unrelated test', () => {
+test('package metadata changes include the repair command contract and maintenance tests, without forcing every unrelated test', () => {
   const selection = selectTestsForChanges(['package.json']);
   assert.equal(selection.fullSuite, false);
-  assert.deepEqual(selection.mainCategories, ['maintenance']);
+  assert.deepEqual(selection.mainCategories, ['code', 'maintenance']);
+  assert.ok(selection.tests.includes('test/repairLearningCli.test.js'));
   assert.ok(selection.tests.includes('test/testCadence.test.js'));
   assert.ok(selection.tests.includes('test/workflow.test.js'));
 });
@@ -383,4 +385,12 @@ test('runError runs only the mapped diagnostics and never touches an audit outsi
   assert.equal(result.ok, true);
   assert.equal(calls.length, 1);
   assert.match(calls[0], /audit:ai-conflict-governance/);
+});
+
+
+test('auto-repair workflow changes select the executable repair command contract', () => {
+  const selection = selectTestsForChanges(['.github/workflows/auto-repair-learning.yml']);
+  assert.equal(selection.fullSuite,false);
+  assert.ok(selection.tests.includes('test/repairLearningCli.test.js'));
+  assert.ok(selection.tests.includes('test/workflow.test.js'));
 });
