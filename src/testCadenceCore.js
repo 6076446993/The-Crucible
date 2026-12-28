@@ -173,7 +173,7 @@ function selectTestsForChanges(changedPaths, files = legacy.discoverTests()) {
       continue;
     }
     if (/^(AGENTS\.md|CLAUDE\.md|AI-HANDOFF\.json|DEVLOG\.md|AI-CONFLICTS\.json)$/.test(changedFile)) {
-      addKnown(selected, ['test/workflow.test.js', 'test/handoffPolicy.test.js', 'test/testCadence.test.js'], all);
+      addKnown(selected, ['test/workflow.test.js', 'test/handoffPolicy.test.js', 'test/continuityAudit.test.js', 'test/continuityEnforcement.test.js', 'test/testCadence.test.js'], all);
       continue;
     }
     if (changedFile.startsWith('.github/workflows/') || changedFile.startsWith('.githooks/')) {

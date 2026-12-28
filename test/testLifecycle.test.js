@@ -112,3 +112,17 @@ test('relevance audit exposes missing reviews, stale decisions and duplicates wi
   assert.deepEqual(report.staleReviews,['test/deleted.test.js']);
   assert.equal(report.retirementAuthorized,false);
 });
+
+
+test('evolution rejects duplicate, blank, non-text and whitespace-aliased evidence before a candidate is issued', () => {
+  const base={ projectId:'the-crucible', test:'test/workflow.test.js', hypothesisId:'H1', successorHypothesisId:'H2',
+    currentCoverage:0.92, proposedCoverage:0.96, currentCost:120, proposedCost:80, claimBoundary:'workflow validation behavior' };
+  for(const ids of [['run-1','run-1'],['run-1',''],['run-1',17],['run-1',' run-1 '],['run-1','run-2','run-1'],['run-1','   ']]){
+    assert.throws(()=>testEvolutionCandidate({...base,evidenceOutcomeIds:ids}),/distinct, non-empty canonical/);
+  }
+  const a=testEvolutionCandidate({...base,evidenceOutcomeIds:['run-1','run-2']});
+  const b=testEvolutionCandidate({...base,evidenceOutcomeIds:['run-2','run-1']});
+  assert.equal(a.id,b.id);
+  assert.equal(a.kind,'test-evolution-candidate');
+  assert.throws(()=>testEvolutionCandidate({...base,evidenceOutcomeIds:['run-1','run-2'],proposedCoverage:base.currentCoverage,proposedCost:base.currentCost}),/must improve/);
+});

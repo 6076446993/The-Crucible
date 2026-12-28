@@ -119,6 +119,7 @@ test('current suite classification is stable across the four governed buckets', 
     'test/ownerFileTransport.test.js',
     'test/sourceRetrievalWorker.test.js',
     'test/sourceBundleKeyManager.test.js',
+    'test/keyManagerFailClosedRegression.test.js',
     'test/sourceBundleKeyDashboard.test.js',
     'test/sourceBundleKeyAutomation.test.js',
     'test/keyLineageRegression.test.js',
@@ -173,6 +174,8 @@ test('current suite classification is stable across the four governed buckets', 
     'test/globalPolicy.test.js',
     'test/globalRepositoryGovernance.test.js',
     'test/handoffPolicy.test.js',
+    'test/continuityAudit.test.js',
+    'test/continuityEnforcement.test.js',
     'test/injectedBranchRelationships.test.js',
     'test/injectedGovernanceAdaptive.test.js',
     'test/multiAiDeliberation.test.js',
@@ -299,6 +302,8 @@ test('governance changes are routed to maintenance subcategories without forcing
   assert.deepEqual(selection.mainCategories, ['maintenance']);
   assert.ok(selection.tests.includes('test/workflow.test.js'));
   assert.ok(selection.tests.includes('test/handoffPolicy.test.js'));
+  assert.ok(selection.tests.includes('test/continuityAudit.test.js'));
+  assert.ok(selection.tests.includes('test/continuityEnforcement.test.js'));
   assert.ok(selection.tests.includes('test/testCadence.test.js'));
 });
 

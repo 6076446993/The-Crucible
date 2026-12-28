@@ -1,5 +1,6 @@
 const { spawnSync } = require('node:child_process');
 const { auditMutationClaims } = require('./mutationClaims');
+const { validateTransition, checkPlanClosure } = require('./continuityAudit');
 
 const SHA_PATTERN = /^[0-9a-f]{40}$/i;
 
@@ -17,12 +18,12 @@ function evaluateHandoffChanges(paths) {
 
 // Stable work IDs survive plan replacement and DEVLOG retention. Freshness is evidence age,
 // never the age of a prose edit. A stale observation must be explicitly treated as historical.
-function validateWorkLedger(current, previous = null, now = Date.now()) {
+function validateWorkLedger(current, previous = null, now = Date.now(), options = {}) {
   if (!current) return previous ? { ok:false, message:'Unfinished work ledger cannot be removed.' } : { ok:true };
   if (current.schemaVersion !== 1 || !Array.isArray(current.items)) return { ok:false, message:'Invalid work ledger.' };
   const ids = new Set();
   for (const item of current.items) {
-    if (!item || typeof item.id !== 'string' || !item.id.trim() || ids.has(item.id)) return { ok:false, message:'Work IDs must be non-empty and unique.' };
+    if (!item || typeof item.id !== 'string' || !item.id.trim() || item.id !== item.id.trim() || ids.has(item.id)) return { ok:false, message:'Work IDs must be non-empty and unique.' };
     ids.add(item.id);
     for (const field of ['deliverable','owner','nextAction','evidence']) if (typeof item[field] !== 'string' || !item[field].trim()) return { ok:false, message:`Work ${item.id} requires ${field}.` };
     if (!['pending','in-progress','blocked','implemented-local','verified','deferred','rejected'].includes(item.status)) return { ok:false, message:`Work ${item.id} has invalid status.` };
@@ -34,6 +35,10 @@ function validateWorkLedger(current, previous = null, now = Date.now()) {
     if (item.status === 'verified' && !item.verification?.trim()) return { ok:false, message:`Work ${item.id} requires completion verification.` };
   }
   for (const old of previous?.items || []) if (!ids.has(old.id)) return { ok:false, message:`Work ${old.id} disappeared; retain its disposition and evidence.` };
+  if (previous || current.continuityMode === 'enforced') {
+    const transition = validateTransition(previous || current,current,{...options,now});
+    if (!transition.ok) return {ok:false,message:'Continuity transition refused: '+transition.findings.map(f=>f.id+': '+f.reason).join('; '),findings:transition.findings};
+  }
   return { ok:true, message:'Work ledger retains every tracked deliverable and labels stale evidence.' };
 }
 
@@ -56,11 +61,11 @@ function validateExecutionResearch(plan) {
   return { ok:true, message:'Research traceability recorded; source truth, learning admission and actual escrow are not established by this check.' };
 }
 
-function validateHandoffPlan(plan) {
+function validateHandoffPlan(plan, options = {}) {
   if (!plan || typeof plan !== 'object' || Array.isArray(plan) || plan.schemaVersion !== 1) return { ok:false, message:'AI-HANDOFF.json must be an object with schemaVersion 1.' };
   const research = validateExecutionResearch(plan);
   if (!research.ok) return research;
-  const work = validateWorkLedger(plan.workLedger);
+  const work = validateWorkLedger(plan.workLedger,null,options.now??Date.now(),options);
   if (!work.ok) return work;
   const active = plan.activePlan;
   if (!active || typeof active !== 'object') return { ok:false, message:'AI-HANDOFF.json requires activePlan.' };
@@ -72,6 +77,10 @@ function validateHandoffPlan(plan) {
   if (executionMode.agent !== active.agent) return { ok:false, message:'AI-HANDOFF.json activePlan.executionMode.agent must identify the agent that used the recorded mode.' };
   if (typeof executionMode.distinction !== 'string' || !/agent/i.test(executionMode.distinction) || !/workflow/i.test(executionMode.distinction)) return { ok:false, message:'AI-HANDOFF.json activePlan.executionMode.distinction must explain that execution mode is separate from agent identity and workflow.' };
   if (!['active', 'handoff-ready', 'complete'].includes(active.status)) return { ok:false, message:'AI-HANDOFF.json activePlan.status must be active, handoff-ready, or complete.' };
+  if (active.status === 'complete') {
+    const closure = checkPlanClosure(active,plan.workLedger,options);
+    if (!closure.ok) return closure;
+  }
   if (!Array.isArray(active.steps) || !active.steps.length || active.steps.some((step) => typeof step !== 'string' || !step.trim())) return { ok:false, message:'AI-HANDOFF.json activePlan.steps must contain the ordered development plan.' };
   // Exclusive mutation ownership. The claims are optional so a single-agent project need not
   // carry them, but the moment they exist they are validated in full: an unchecked claim list is
@@ -271,7 +280,7 @@ function appendToDevlogPrunedLedger(ledgerContent, newSnapshots, now = new Date(
   return `${DEVLOG_PRUNED_HEADER}${body ? `\n${body}\n` : ''}`;
 }
 
-function checkHandoffRange(baseSha, headSha, run = spawnSync) {
+function checkHandoffRange(baseSha, headSha, run = spawnSync, options = {}) {
   if (!SHA_PATTERN.test(baseSha) || !SHA_PATTERN.test(headSha)) {
     return { ok: false, message: 'The AI handoff policy requires exact 40-character base and head commit SHAs.' };
   }
@@ -290,7 +299,7 @@ function checkHandoffRange(baseSha, headSha, run = spawnSync) {
   let plan;
   try { plan = JSON.parse(planResult.stdout); }
   catch (error) { return { ok:false, message:`AI-HANDOFF.json is invalid JSON: ${error.message}` }; }
-  const planResultCheck = validateHandoffPlan(plan);
+  const planResultCheck = validateHandoffPlan(plan,options);
   if (!planResultCheck.ok) return planResultCheck;
   const basePlanResult = run('git', ['show', `${baseSha}:AI-HANDOFF.json`], { encoding:'utf8', shell:false });
   if (basePlanResult.status !== 0) return { ok:false, message:'Unable to read previous work ledger.' };
@@ -305,7 +314,7 @@ function checkHandoffRange(baseSha, headSha, run = spawnSync) {
     catch { return { ok:false, message:'Escrow-first recovery operating policy is missing or invalid.' }; }
     if (policy.mode !== 'recovery-only' || policy.independentRecoveryAccepted !== false || policy.normalWorkResumptionAuthorized !== false || policy.firstUnresolvedPrerequisite !== 'versioned-escrow') return { ok:false, message:'Versioned escrow is not independently installed and verified; recovery-only flags and escrow-first ordering must remain in force.' };
   }
-  const continuity = validateWorkLedger(plan.workLedger, previous.workLedger);
+  const continuity = validateWorkLedger(plan.workLedger, previous.workLedger || (plan.workLedger ? {schemaVersion:1,items:[]} : null),options.now??Date.now(),options);
   if (!continuity.ok) return continuity;
   const devlogResult = run('git', ['show', `${headSha}:DEVLOG.md`], { encoding:'utf8', shell:false });
   if (devlogResult.status !== 0) return { ok:false, message:'Unable to read DEVLOG.md from the head commit.' };
