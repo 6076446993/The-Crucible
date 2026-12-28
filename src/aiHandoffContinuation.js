@@ -89,20 +89,63 @@ function oldestRelevantWork(ledger) {
   const age = item => { const time = Date.parse(item.originatedAt); return Number.isFinite(time) ? time : -Infinity; };
   const ordered = [...pending].sort((a,b) => age(a)-age(b) || String(a.id).localeCompare(String(b.id)));
   return {policy:'oldest-relevant-first', orderedIds:ordered.map(item=>item.id),
+    excludedUnresolvedIds:(ledger?.items || []).filter(item=>item.relevant === false && !['verified','rejected'].includes(item.status)).map(item=>item.id),
     unknownAgeIds:ordered.filter(item=>!Number.isFinite(Date.parse(item.originatedAt))).map(item=>item.id),
     next:ordered[0] || null};
 }
 
-function inspectHandoff(root) {
+function recoveryAllows(policy, operation) {
+  if (!policy || typeof operation !== 'string' || !operation.trim()) return false;
+  if (policy.mode === 'recovery-only') return operation==='registered recovery operations'&&Array.isArray(policy.permitted)&&policy.permitted.includes(operation);
+  return policy.mode === 'normal' && policy.independentRecoveryAccepted === true && policy.normalWorkResumptionAuthorized === true;
+}
+// A receipt may have been durably recorded in a ledger-only descendant of its
+// source commit. Requiring it to name the commit containing itself is circular.
+// Permit only the two existing bookkeeping paths, not a changed code/policy tree.
+function sameGovernedRevision(root,base,head){
+  if(!/^[a-f0-9]{40}$/i.test(base||'')||!/^[a-f0-9]{40}$/i.test(head||''))return false;
+  if(base===head)return true;
+  if(git(root,['merge-base','--is-ancestor',base,head])===null)return false;
+  const commits=git(root,['rev-list','--max-count=33',base+'..'+head]);
+  const list=commits?commits.split(/\r?\n/).filter(Boolean):[];
+  if(!list.length||list.length>32)return false; // bounded delta, reattest instead
+  if(git(root,['rev-list','--min-parents=2',base+'..'+head])!=='')return false;
+  for(const sha of list){
+    const r=spawnSync('git',['diff-tree','--no-commit-id','--name-only','--no-renames','-r','-z',sha],{cwd:root,encoding:'utf8',shell:false});
+    if(r.status!==0||!String(r.stdout||'').split('\0').filter(Boolean).every(p=>p==='AI-HANDOFF.json'||p==='DEVLOG.md'))return false;
+  }
+  return true;
+}
+function inspectHandoff(root, options = {}) {
   const plan = readJson(path.join(root, 'AI-HANDOFF.json'));
   if (!plan) return { present: false, objective: null, status: null, currentStep: null, currentStepSource: 'none', stepCount: 0, claims: [], blockers: [], nextActions: [], completed: [], verification: [] };
   const active = plan.activePlan || {};
   const notes = plan.handoffNotes || {};
   const step = resolveCurrentStep(active);
   const workOrder = oldestRelevantWork(plan.workLedger);
+  const recoveryPolicy = readJson(path.join(root,'governingDocuments','recovery-operation-policy.json'));
+  workOrder.firstUnresolvedPrerequisite = recoveryPolicy?.mode==='recovery-only' ? recoveryPolicy.firstUnresolvedPrerequisite || 'unknown' : null;
+  // Initial reference stays pinned until a reviewed successor preserves the full history.
+  const prior = git(root, ['show','8aac4ad2d6360d7d1f97f1446eee7b734cf86436:AI-HANDOFF.json']);
+  let items;
+  try { items = JSON.parse(prior)?.workLedger?.items; } catch { items = null; }
+  const audit = require('./continuityAudit');
+  workOrder.continuity = audit.audit(items,plan.workLedger?.items);
+  workOrder.coverage = audit.reconcileCoverage(options.inventory,plan.workLedger?.items,options.verifyInventory);
+  // This is a derived view; it cannot grant claims, rights or STOP clearance.
+  const authorized = workOrder.coverage.coverageVerified && options.expectedSourceRevision
+    ? (plan.workLedger?.items || []).filter(row=>row.relevant!==false&&row.status==='in-progress'&&
+        sameGovernedRevision(root,row.continuityReceipt?.execution?.sourceRevision,options.expectedSourceRevision)&&
+        recoveryAllows(recoveryPolicy,row.continuityReceipt?.execution?.operation)&&
+        audit.currentReceiptVerified(row,options.verifyReceipt,options.now??Date.now(),{requireFresh:true})) : [];
+  workOrder.executionAuthorizedIds = authorized.map(row=>row.id);
+  workOrder.terminalWithoutAuthenticatedReceipt = (plan.workLedger?.items || []).filter(row=>['verified','rejected'].includes(row.status)&&!audit.currentReceiptVerified(row,options.verifyReceipt,options.now??Date.now())).map(row=>row.id);
+  workOrder.executionBindings = authorized.map(row=>({id:row.id,...row.continuityReceipt.execution,checkedHead:options.expectedSourceRevision}));
   return {
     present: true,
     workOrder,
+    continuityMode: plan.workLedger?.continuityMode || 'legacy-unverified',
+    recoveryPolicy,
     agent: active.agent || null,
     objective: active.objective || null,
     status: active.status || null,
@@ -203,7 +246,7 @@ function inspectGovernance(root, { runChecks = false, checks = DEFAULT_GOVERNANC
 
 function inspectForContinuation(root, options = {}) {
   const gitInfo = gitState(root);
-  const handoff = inspectHandoff(root);
+  const handoff = inspectHandoff(root, {...options,expectedSourceRevision:gitInfo.head});
   const conflicts = inspectConflicts(root);
   const devlog = inspectDevlog(root);
   const governance = inspectGovernance(root, options);
@@ -259,10 +302,17 @@ function assertReadyToContinue(report, { actor } = {}) {
 
 // The mutation entry point. Ownership is proved here rather than assumed, because "subject to
 // claiming the scope first" in a comment is not an enforcement mechanism.
-function assertMutationAllowed(report, { actor, taskId, paths = [] } = {}) {
+function assertMutationAllowed(report, { actor, taskId, workId, paths = [] } = {}) {
   assertReadyToContinue(report, { actor });
   const targets = (Array.isArray(paths) ? paths : []).map(normalizeScopePath).filter(Boolean);
   if (!targets.length) throw operationalError('OPS-0030', 'A mutation must name the paths it will change, so ownership of them can be proved.');
+  if (report.handoff.continuityMode==='enforced') {
+    const binding=report.handoff.workOrder?.executionBindings?.find(x=>x.id===workId);
+    if (!binding||binding.claimTaskId!==taskId||!sameOwner(binding.actor,actor)||
+        binding.checkedHead!==report.resumeFrom||!recoveryAllows(report.handoff.recoveryPolicy,binding.operation)||targets.some(p=>!binding.paths.includes(p))) {
+      throw operationalError('OPS-0037','Mutation requires an existing work ID with authenticated plan coverage and an independently verified current execution receipt bound to this claim, actor, source and paths.');
+    }
+  }
 
   for (const target of targets) {
     // Frozen scope: only the contested mutation stops, and only for scoped conflicts (a
@@ -293,9 +343,24 @@ function formatContinuationReport(report) {
   lines.push(`Resume from ${report.resumeFrom || 'unknown commit'} on ${report.branch || 'unknown branch'} (${report.git.clean ? 'clean tree' : `${report.git.uncommitted.length} uncommitted path(s), preserved`}).`);
   lines.push(`Plan: ${report.handoff.objective || 'none recorded'} [${report.handoff.status || 'no status'}], ${report.handoff.stepCount} step(s).`);
   lines.push(`Stopped at (${report.handoff.currentStepSource}): ${report.handoff.currentStep || 'none recorded'}`);
+  const continuity = report.handoff.workOrder?.continuity;
+  if (continuity?.reviewRequired) {
+    lines.push('Continuity review required. Retain unresolved work and confirm evidence before closure.');
+    const counts=new Map();
+    for (const f of continuity.findings) counts.set(f.reason,(counts.get(f.reason)||0)+1);
+    lines.push('Review counts: '+[...counts].map(([reason,count])=>reason+'='+count).join(', ')+'. Full item IDs remain in the existing machine-readable workOrder.');
+
+  }
+  const coverage=report.handoff.workOrder?.coverage;
+  if (coverage && !coverage.coverageVerified) lines.push('Original obligation coverage unverified; '+coverage.findings.length+' source-coverage finding(s).');
+  const terminalReview=report.handoff.workOrder?.terminalWithoutAuthenticatedReceipt || [];
+  if(terminalReview.length) lines.push('Historical terminal items needing authenticated evidence review: '+terminalReview.length+' (do not replay or silently close).');
+  const excluded=report.handoff.workOrder?.excludedUnresolvedIds || [];
+  if (excluded.length) lines.push('Unresolved outside active selection (retain and route): '+excluded.length+'; first '+excluded[0]+'.');
+  if (report.handoff.workOrder?.firstUnresolvedPrerequisite) lines.push('Work on the current recovery prerequisite before blocked ordinary work: '+report.handoff.workOrder.firstUnresolvedPrerequisite);
   if (report.handoff.workOrder?.next) {
     const next = report.handoff.workOrder.next;
-    lines.push(`Oldest relevant work: ${next.id} (${next.originatedAt || 'age unknown'}, ${next.status}): ${next.nextAction}`);
+    lines.push(`Oldest relevant work: ${next.id} (${next.originatedAt || 'age unknown'}, ${next.status}, owner ${next.owner || 'unknown'}): ${next.nextAction}`);
     if (next.reason) lines.push(`Preserved blocker: ${next.reason}`);
   }
   lines.push(`DEVLOG: ${report.devlog.sessions} session(s), ${report.devlog.order}; latest ${report.devlog.latest || 'none'}.`);
@@ -309,6 +374,7 @@ function formatContinuationReport(report) {
 }
 
 module.exports = {
+  sameGovernedRevision,
   DEFAULT_GOVERNANCE_CHECKS,
   oldestRelevantWork, gitState, resolveCurrentStep, awaitsOwner, freezeKind,
   inspectHandoff, inspectConflicts, inspectDevlog, inspectGovernance,

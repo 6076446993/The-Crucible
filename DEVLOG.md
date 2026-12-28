@@ -341,6 +341,9 @@ Plain-language summary: Owner approved a bounded handoff to the existing Char ex
 - Exact development source ZIP and 15 preimages, Archive source blob, existing owner scope, and route prewrite checked; started 2026-12-28T09:25:56.088Z, finished 2026-12-28T09:25:56.088Z, exit 0.
 - Atomic scoped claim split validated with native claim audit, unchanged 75-work ledger, and no open conflict; predecessor task IDs: owner-transfer-20261022-05b1731fd439, owner-transfer-20261022-04a030155133. Scoped claim char-scoped-native-repair-20261228.
 - Native change-impact suite rerun with exact locked toolchains: 1289/1289 passed, workflow lint/docs/validate/clutter/privacy/security and coordination audits passed; completed 2026-12-28T09:28:48.033Z, exit 0.
+- Native governance handoff commit eea6125fd902c4a9afcabc73f3034d2b0a9de2c4 published and verified on development.
+- Exact cumulative source patch applied locally, 15/15 expected postimage hashes matched; completed 2026-12-28T09:29:37.109Z, exit 0. No live key or deployment action occurred.
+- Source regression: 1353/1353 pass; baseline 1289/1289, +64 passing tests; real Java compiler and 11 lock-verified parser dependencies. Change selection 165/165 passed. Privacy audit sanitized a synthetic fixture identity marker; restaged privacy passed, full suite passed after this fix. Lint/docs/config/clutter/security/coordination/conflict audits passed. Native handoff/archive job 52266388701 passed; Archive appended 783 lines, zero deletions. Completed 2026-12-28T09:31:13.489Z, exit 0.
 
 ### Session: Exact runner identity and owner-directed takeover — 2026-10-22T00:18:07.409Z — 01a15f5f-9f1a-71eb-bf6d-31d0462920e7 — mode:work
 

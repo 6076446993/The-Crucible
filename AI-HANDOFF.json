@@ -140,7 +140,7 @@
   },
   "sessionPolicy": {
     "recheckGoverningDocuments": "Re-read every file listed in governingDocuments at the start of every session and again any time more than 10 minutes have passed since lastActionAt, even if it is the same agent continuing the same conversation.",
-    "lastActionAt": "2026-12-28T09:28:48.033Z"
+    "lastActionAt": "2026-12-28T09:31:13.489Z"
   },
   "repairSelectionPolicy": {
     "rule": "Always select the correct fix, never the one that merely makes the symptom go away. 'It works now' is not the standard; 'this is the right change, and here is why the alternatives are wrong' is.",
@@ -237,9 +237,9 @@
       "branch": "development",
       "reason": "Explicit repository and branch instruction selected 6076446993/The-Crucible:development.",
       "explicitOverride": true,
-      "selectedAt": "2026-12-28T09:25:01.149Z",
+      "selectedAt": "2026-12-28T09:25:01.228Z",
       "promptSha256": "361f0484d7748b0ea3ea2b2c8ae846058dfce21e2f1dc7a4e5b11f7d75ab9d0f",
-      "affectedPathsSha256": "94ba672b6cc5a9947754e5b18f7e92edbf3b4fdada8797fe38966211c972d429"
+      "affectedPathsSha256": "141f0870029e56cd3a24cb49583c86b24014556c3c9e128e87f78bcb8542addc"
     },
     "steps": [
       "FIRST unresolved prerequisite: independently protected versioned escrow and real recovery evidence; only recovery-scoped research, preservation and isolated verification may proceed.",
@@ -253,8 +253,8 @@
     ],
     "status": "active",
     "startedAt": "2026-10-15T19:04:36.000Z",
-    "lastUpdatedAt": "2026-12-28T09:28:48.033Z",
-    "currentStep": "Owner-approved bounded native recovery source handoff; integrate tested fail-closed key-manager, continuity and evaluation guards without normal-work activation.",
+    "lastUpdatedAt": "2026-12-28T09:31:13.489Z",
+    "currentStep": "Source repair candidate verified locally; exact development native commit and CI acceptance pending; P0 versioned escrow and independent restoration remain held.",
     "priority": "Preserve candidate-only research boundaries while making human and machine credential risks explicit.",
     "ownership": {
       "currentClaim": "char-scoped-native-repair-20261228",
@@ -305,7 +305,7 @@
       "handedOverAt": "2026-09-15T09:20:00Z",
       "note": "Codex advanced development from 259cf60 to d21be9a. No claim was held by either agent across that handover."
     },
-    "verificationStatus": "Original source/archive and isolated patch verified; native hosted integration and independent acceptance remain open. Testing Organ integration ebf609a verified by9/9hosted Self-Test and CodeQL/handoff/conflict. Key containment native1281/1281 and126focused pass; exact source-tip hosted outcome authority is existing issue49checkpoint6246082002. Real provider-backed versioned keys and independent historical recovery remain BLOCKED.",
+    "verificationStatus": "Local source suite 1353/1353 passed; native handoff/conflict/archive jobs passed. Exact source hosted CI and independent acceptance remain pending. Testing Organ integration ebf609a verified by9/9hosted Self-Test and CodeQL/handoff/conflict. Key containment native1281/1281 and126focused pass; exact source-tip hosted outcome authority is existing issue49checkpoint6246082002. Real provider-backed versioned keys and independent historical recovery remain BLOCKED.",
     "historicalBlockers": [
       {
         "id": "oversight-refusal-was-not-honoured",
@@ -455,7 +455,9 @@
         "2026-10-18 owner-authorized existing-claim takeover and Testing Organ workshop integration:20predecessor scopes preserved, integration ebf609a full9platform/CodeQL/governance pass; emergency key-publication stop and lineage-preservation repair implemented with1281native/126focused passes. No real key mutation or recovery acceptance.",
         "Owner-directed existing OversightPR5 compatibility repair merged ascc2f242e;37Node/2Python tests pass; independent main39205734250verifies hashed chunks and migrated identity, then correctly refuses current-ciphertext AES-GCM authentication. No recovery acceptance or vetted publication.",
         "Owner-requested research-as-we-work and escrow-first instructions integrated in AGENTS and existing handoff validation;38focused checks pass after5original red cases. Real escrow and independent recovery remain unverified;0native admissions/ACKs.",
-        "Exact GitHub source baseline and original archived DEVLOG verified; scoped owner permission and existing mutation ownership boundaries reconciled."
+        "Exact GitHub source baseline and original archived DEVLOG verified; scoped owner permission and existing mutation ownership boundaries reconciled.",
+        "Applied exact 15-file cumulative candidate with all expected postimage hashes equal to reviewed package; native ownership-plan commit eea6125 verified on development.",
+        "Resolved actual missing JDK blocker without changing repository dependencies; 1289/1289 baseline and 1353/1353 combined local tests passed, 64 additional passing tests. Native handoff and Archive job completed; privacy fixture sanitized and verified."
       ],
       "remaining": [
         "Provision complete authenticated live corpus/root/native-lock inventory without resetting or recreating tracked stores.",
@@ -477,7 +479,22 @@
       ".github/workflows/source-bundle-key-manager.yml",
       ".github/workflows/nexus-check-monitor.yml",
       "test/keyManagerPolicy.test.js",
-      "test/workflow.test.js"
+      "test/workflow.test.js",
+      "src/aiHandoffContinuation.js",
+      "src/circulationLinkage.js",
+      "src/continuityAudit.js",
+      "src/handoffPolicy.js",
+      "src/sourceBundleKeyDashboard.js",
+      "src/sourceBundleKeyManager.js",
+      "src/testCadenceCore.js",
+      "src/testCadenceCoreLegacy.js",
+      "src/testLifecycle.js",
+      "templates/source-bundle-key-dashboard.html",
+      "test/_testCadenceCore.js",
+      "test/continuityAudit.test.js",
+      "test/continuityEnforcement.test.js",
+      "test/keyManagerFailClosedRegression.test.js",
+      "test/testLifecycle.test.js"
     ],
     "rawCustodyAuthorization": {
       "ownerInstruction": "can you do it all in order it should be",
@@ -7919,7 +7936,7 @@
         "Independent acceptance and exact hosted CI remain open",
         "All 75 historical work ledger IDs and their owners, evidence and statuses unchanged"
       ],
-      "status": "governance-authorized/source-integration-pending",
+      "status": "native-development-integration-candidate; hosted CI and independent acceptance pending",
       "fixtureProof": "Previous isolated tests 1347/1353, same 6 JDK errors as baseline, +64 passes, no new failures; not native CI",
       "archiveBlob": "ec78bb74554ec81e1dbea91f08fc040d084156e0",
       "patchSha256": "9c45be17aef68bf7b7677d64564a4314c1a8fe94fe9d030582d88d26dc1d9a56",
@@ -7932,6 +7949,24 @@
         "privacyClutterSecurityValidation": "pass",
         "coordination": "142 claims, 25 active, 117 material accounted, no overlap",
         "oversight": "still held"
+      },
+      "nativePublishedHandoff": "eea6125fd902c4a9afcabc73f3034d2b0a9de2c4",
+      "sourceVerification": {
+        "fullLocal": "1353/1353 pass; 0 fail, skip, cancel; actual complete Java compiler",
+        "baselineFullLocal": "1289/1289 pass",
+        "newPassingTests": 64,
+        "changedLocal": "165/165 pass",
+        "lint": "36 workflow files passed",
+        "validation": "docs, configuration, clutter, privacy, security, coordination and conflict governance passed",
+        "privacyCorrection": "repository privacy audit scrubbed only synthetic test fixture identity marker; staged recheck passed, complete source suite passed after correction",
+        "sourceFixture": "actual GitHub source archive + original archive bytes, synthetic local Git ancestry only",
+        "independentAcceptance": false,
+        "verifiedAt": "2026-12-28T09:31:13.489Z"
+      },
+      "archiveJob": {
+        "run": 52266388701,
+        "result": "success",
+        "append": "Archive branch advanced by one commit, only Devlog-Pruned, 783 insertions and zero deletions, native archive job succeeded"
       }
     }
   },

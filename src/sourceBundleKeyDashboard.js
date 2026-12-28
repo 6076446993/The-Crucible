@@ -8,14 +8,14 @@ const { inspect } = require('./sourceBundleKeyManager');
 
 const dashboard = path.join(__dirname, '..', 'templates', 'source-bundle-key-dashboard.html');
 
-function familyStatus(family) {
+function familyStatus(family, env = process.env, registryFile) {
   try {
-    const result = inspect(family);
-    return { ok: true, keyId: result.currentKeyId, fingerprint: result.currentFingerprint, reason: 'Validated without exposing the secret.' };
+    const result = inspect(family, env, registryFile);
+    return { ok: true, keyId: result.currentKeyId, fingerprint: result.currentFingerprint, previousGenerationStatus: result.previousGenerationStatus, historicalCustodyVerified: false, reason: 'Current key validated locally; full historical custody remains unverified.' };
   } catch (error) {
     let keyId = 'registry unavailable';
     try { keyId = require('../governingDocuments/source-bundle-key-registry.json').families[family === 'raw' ? 'raw-intake' : 'oversight-vetted'].current.id; } catch {}
-    return { ok: false, keyId, fingerprint: '', reason: error.message };
+    return { ok: false, keyId, fingerprint: '', previousGenerationStatus: 'UNKNOWN', historicalCustodyVerified: false, reason: error.message };
   }
 }
 

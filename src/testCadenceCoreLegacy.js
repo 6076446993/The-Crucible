@@ -96,6 +96,7 @@ const TEST_MAIN_CATEGORIES = {
     'test/ownerFileTransport.test.js',
     'test/sourceRetrievalWorker.test.js',
     'test/sourceBundleKeyManager.test.js',
+    'test/keyManagerFailClosedRegression.test.js',
     'test/sourceBundleKeyDashboard.test.js',
     'test/sourceBundleKeyAutomation.test.js',
     'test/keyLineageRegression.test.js',
@@ -150,6 +151,8 @@ const TEST_MAIN_CATEGORIES = {
     'test/globalPolicy.test.js',
     'test/globalRepositoryGovernance.test.js',
     'test/handoffPolicy.test.js',
+    'test/continuityAudit.test.js',
+    'test/continuityEnforcement.test.js',
     'test/injectedBranchRelationships.test.js',
     'test/injectedGovernanceAdaptive.test.js',
     'test/multiAiDeliberation.test.js',
@@ -179,7 +182,7 @@ const ERROR_TRIGGERS = {
   'security-gate-failure': ['audit:github-security', 'audit:collisions'],
   'handoff-policy-failure': ['audit:ai-conflict-governance'],
 };
-const GOVERNANCE_TESTS = ['test/workflow.test.js', 'test/handoffPolicy.test.js', 'test/devlogPruneArchive.test.js', 'test/testCadence.test.js'];
+const GOVERNANCE_TESTS = ['test/workflow.test.js', 'test/handoffPolicy.test.js', 'test/continuityAudit.test.js', 'test/continuityEnforcement.test.js', 'test/devlogPruneArchive.test.js', 'test/testCadence.test.js'];
 const ORCHESTRATOR_TESTS = ['test/testCadence.test.js', 'test/workflow.test.js'];
 const TEST_REQUEST_PREFIX = 'CRUCIBLE TEST REQUEST:';
 

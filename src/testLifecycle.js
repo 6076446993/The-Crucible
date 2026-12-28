@@ -90,7 +90,12 @@ function stableSha(value) {
 function testEvolutionCandidate({ projectId, test, hypothesisId, successorHypothesisId, currentCoverage, proposedCoverage, currentCost, proposedCost, evidenceOutcomeIds, claimBoundary, observedAt = new Date().toISOString() }) {
   text(projectId, 'projectId'); text(test, 'test'); text(hypothesisId, 'hypothesisId'); text(successorHypothesisId, 'successorHypothesisId'); text(claimBoundary, 'claimBoundary'); iso(observedAt, 'observedAt');
   for (const [label, value] of Object.entries({ currentCoverage, proposedCoverage, currentCost, proposedCost })) if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) throw new Error(`${label} must be a non-negative finite number.`);
-  if (!Array.isArray(evidenceOutcomeIds) || evidenceOutcomeIds.length < 2) throw new Error('test evolution requires at least two outcome evidence ids.');
+  if (!Array.isArray(evidenceOutcomeIds) || evidenceOutcomeIds.length < 2 ||
+      evidenceOutcomeIds.some(id => typeof id !== 'string' || !id.trim() || id !== id.trim()) ||
+      new Set(evidenceOutcomeIds).size !== evidenceOutcomeIds.length)
+    throw new Error('test evolution requires at least two distinct, non-empty canonical outcome evidence ids.');
+  // This is a shape/uniqueness gate only. The existing independent scientific
+  // verifier must authenticate each actual outcome and its experiment boundary.
   if (proposedCoverage < currentCoverage) throw new Error('test evolution cannot reduce measured coverage within the declared boundary.');
   if (proposedCoverage === currentCoverage && proposedCost >= currentCost) throw new Error('test evolution must improve coverage or reduce execution cost without reducing coverage.');
   const evidence = { test, hypothesisId, successorHypothesisId, currentCoverage, proposedCoverage, currentCost, proposedCost, evidenceOutcomeIds:[...new Set(evidenceOutcomeIds)].sort(), claimBoundary };
