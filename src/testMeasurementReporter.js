@@ -66,7 +66,7 @@ async function* testMeasurementReporter(events) {
   const status=good?'measured-claim':evidence.length?'unverified-claim-measurement':'execution-only';
   if(good)measured++;else if(evidence.length)ambiguous++;else executionOnly++;
   const {rawKey,...row}=r,caseId='test-case-'+sha(JSON.stringify([r.file,r.line,r.nesting,r.name]));
-  qualityRows.push({status:r.status,measurementStatus:status,measurements:evidence});
+  qualityRows.push({runId,sourceCommit,status:r.status,measurementStatus:status,measurements:evidence});
   yield JSON.stringify({schemaVersion:1,type:'test-outcome',runId,sourceCommit,caseId,...row,measurementStatus:status,measurements:evidence,independentAcceptance:false})+'\n';
  }
  const unused=[...diagnostics.keys()].filter(k=>!occurrences.has(k)).length;
