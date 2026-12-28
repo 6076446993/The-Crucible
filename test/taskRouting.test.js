@@ -34,25 +34,90 @@ test('canonical routing registry is development-owned and uses a stable reposito
   assert.equal(registry.repositories[0].id, repositoryId);
 });
 
-test('knowledge database, core learning, governance, and tests route to development', () => {
-  for (const prompt of ['build the knowledge database', 'repair the scientific learning pipeline', 'update governance', 'fix testing']) {
-    const result = classifyTask({ prompt, project: 'The Crucible' }, registry);
-    assert.equal(result.status, 'ready', prompt);
-    assert.equal(result.category, 'crucible-core', prompt);
-    assert.equal(result.repositoryId, repositoryId, prompt);
-    assert.equal(result.branch, 'development', prompt);
-  }
-  assert.equal(classifyTask({ paths: ['src/scientificLearning.js'] }, registry).branch, 'development');
+// A single controlled routing experiment retains both original destination
+// families. Each actual observed branch is compared with a changed input
+// from the opposite family; an unconditional route fails the control.
+test('core and provider work discriminate their registered destinations', (t) => {
+  const {measureTestCase}=require('../src/testLifecycle');
+  const cases=[
+    ...['build the knowledge database','repair the scientific learning pipeline','update governance','fix testing'].map(prompt=>({prompt,branch:'development',category:'crucible-core',opposite:'add ChatGPT MCP'})),
+    ...['add ChatGPT MCP','repair the Perplexity plugin','wire Gemini','change the Nexus integration'].map(prompt=>({prompt,branch:'Plug-in',category:'crucible-plugin',opposite:'fix testing'})),
+    {paths:['src/scientificLearning.js'],branch:'development',category:'crucible-core',opposite:'add ChatGPT MCP'},
+    {paths:['chatgpt-mcp/server.js'],branch:'Plug-in',category:'crucible-plugin',opposite:'fix testing'},
+  ];
+  const match=(result,c)=>Number(result.status==='ready'&&result.repositoryId===repositoryId&&result.branch===c.branch&&result.category===c.category);
+  cases.forEach((c,i)=>measureTestCase({t,testFile:'test/taskRouting.test.js',hypothesisId:'ROUTING-DESTINATION-DISCRIMINATION',caseId:'destination-'+i,metric:'exact registered destination match',unit:'count',operator:'eq',expected:1,
+    observe:()=>match(classifyTask({prompt:c.prompt,paths:c.paths,project:c.prompt?'The Crucible':undefined},registry),c),
+    negativeControl:()=>match(classifyTask({prompt:c.opposite,project:'The Crucible'},registry),c)}));
 });
 
-test('MCP and named provider integrations route to Plug-in', () => {
-  for (const prompt of ['add ChatGPT MCP', 'repair the Perplexity plugin', 'wire Gemini', 'change the Nexus integration']) {
-    const result = classifyTask({ prompt, project: 'The Crucible' }, registry);
-    assert.equal(result.status, 'ready', prompt);
-    assert.equal(result.category, 'crucible-plugin', prompt);
-    assert.equal(result.branch, 'Plug-in', prompt);
+test('routing registry accepts the authentic schema and rejects each distinct malformed structural boundary',t=>{
+  const {measureTestCase}=require('../src/testLifecycle');
+  const cases=[
+    ['schema-version',r=>r.schemaVersion=2,/schemaVersion/],
+    ['canonical-id',r=>r.canonical.repositoryId=0,/positive stable repositoryId/],
+    ['canonical-name',r=>r.canonical.repository='invalid',/owner\/name/],
+    ['canonical-ref',r=>r.canonical.branch='main',/must remain/],
+    ['no-repositories',r=>r.repositories=[],/At least one governed repository/],
+    ['no-categories',r=>r.categories=[],/At least one task category/],
+    ['repository-id',r=>r.repositories[0].id=0,/unique positive integers/],
+    ['duplicate-repository-id',r=>r.repositories.push({...r.repositories[0],name:'test/another'}),/unique positive integers/],
+    ['repository-name',r=>r.repositories[0].name='invalid',/unique owner\/name/],
+    ['duplicate-repository-name',r=>r.repositories.push({...r.repositories[0],id:2,name:r.repositories[0].name.toLowerCase()}),/unique owner\/name/],
+    ['missing-branches',r=>r.repositories[0].branches=null,/no branch registry/],
+    ['array-branches',r=>r.repositories[0].branches=[],/no branch registry/],
+    ['category-empty-id',r=>r.categories[0].id='',/unique non-empty strings/],
+    ['duplicate-category',r=>r.categories.push({...r.categories[0]}),/unique non-empty strings/],
+    ['unknown-category-repository',r=>r.categories[0].destination.repositoryId=999,/unknown stable repository ID/],
+    ['unknown-category-branch',r=>r.categories[0].destination.branch='unknown',/unregistered branch/],
+  ];
+  for(const [caseId,mutate,error] of cases){
+    const malformed=structuredClone(registry);mutate(malformed);
+    function accepts(candidate){
+      try{return Number(validateTaskRouting(candidate));}
+      catch(e){assert.match(e.message,error);return 0;}
+    }
+    measureTestCase({t,testFile:'test/taskRouting.test.js',hypothesisId:'ROUTING-REGISTRY-INTEGRITY',caseId,metric:'schema acceptance',unit:'count',operator:'eq',expected:1,observe:()=>accepts(registry),negativeControl:()=>accepts(malformed)});
   }
-  assert.equal(classifyTask({ paths: ['chatgpt-mcp/server.js'] }, registry).branch, 'Plug-in');
+});
+test('route-record integrity permits the exact push and rejects altered evidence fields',t=>{
+  const {measureTestCase}=require('../src/testLifecycle');
+  const prompt='task routing', paths=['src/taskRouting.js','AI-HANDOFF.json','DEVLOG.md'];
+  const record=routingRecord(classifyTask({prompt,paths},registry),{prompt,paths});
+  const valid={record,repositoryId,repository,branch:'development',prompt,paths};
+  const cases=[
+    ['absent-record',{record:null},/taskRouting is required/],
+    ['category',{record:{...record,category:'unregistered'}},/not registered/],
+    ['stable-record-id',{record:{...record,repositoryId:1}},/Recorded repositoryId/],
+    ['record-repository',{record:{...record,repository:'other/repository'}},/Recorded repository/],
+    ['record-branch',{record:{...record,branch:'Plug-in'}},/Recorded branch/],
+    ['empty-reason',{record:{...record,reason:''}},/carry a reason/],
+    ['invalid-time',{record:{...record,selectedAt:'invalid'}},/parseable selectedAt/],
+    ['invalid-prompt-sha',{record:{...record,promptSha256:'invalid'}},/SHA-256 prompt/],
+    ['invalid-path-sha',{record:{...record,affectedPathsSha256:'invalid'}},/SHA-256 prompt/],
+  ];
+  for(const [caseId,patch,error] of cases){
+    const accepts=input=>{try{return Number(verifyRecordedDecision(input,registry).ok)}catch(e){assert.match(e.message,error);return 0}};
+    measureTestCase({t,testFile:'test/taskRouting.test.js',hypothesisId:'ROUTING-RECORD-INTEGRITY',caseId,metric:'push verification acceptance',unit:'count',operator:'eq',expected:1,observe:()=>accepts(valid),negativeControl:()=>accepts({...valid,...patch})});
+  }
+});
+
+test('routing access decision refuses unknown policy or ambiguous destination inputs',t=>{
+  const {measureTestCase}=require('../src/testLifecycle');
+  const ready={prompt:'fix testing'};
+  const unknownPolicy=structuredClone(registry);
+  unknownPolicy.categories.find(c=>c.id==='crucible-core').access='unregistered-policy';
+  const cases=[
+    ['unregistered-access',()=>classifyTask(ready,unknownPolicy), 'blocked'],
+    ['conflicting-prompt',()=>classifyTask({prompt:'fix testing and add ChatGPT MCP'},registry),'ambiguous'],
+    ['unknown-explicit-repository',()=>classifyTask({explicit:{repository:'other/repo',branch:'development'}},registry),'blocked'],
+    ['unknown-category-for-branch',()=>{const copy=structuredClone(registry);copy.repositories[0].branches.unmapped={role:'unmapped'};return classifyTask({explicit:{repository,branch:'unmapped'}},copy)},'blocked'],
+  ];
+  for(const [caseId,negative,status] of cases){
+    measureTestCase({t,testFile:'test/taskRouting.test.js',hypothesisId:'ROUTING-FAIL-CLOSED',caseId,metric:'ready decision count',unit:'count',operator:'eq',expected:1,observe:()=>Number(classifyTask(ready,registry).status==='ready'),negativeControl:()=>{const result=negative();if(result.status!=='ready')assert.equal(result.status,status);return Number(result.status==='ready')}});
+  }
+  const badRegistryPath=require('node:path').join(require('node:os').tmpdir(),'nonexistent-routing-registry-'+require('node:crypto').randomUUID()+'.json');
+  measureTestCase({t,testFile:'test/taskRouting.test.js',hypothesisId:'ROUTING-FAIL-CLOSED',caseId:'missing-registry',metric:'load acceptance',unit:'count',operator:'eq',expected:1,observe:()=>Number(loadTaskRouting().schemaVersion===1),negativeControl:()=>{try{loadTaskRouting(badRegistryPath);return 1}catch(e){assert.match(e.message,/Cannot read the canonical task-routing registry/);return 0}}});
 });
 
 test('root dependency security patches are registered core work at the push boundary', () => {
