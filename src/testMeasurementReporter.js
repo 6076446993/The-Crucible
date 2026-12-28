@@ -16,7 +16,8 @@ function sourceCoverage(summary,root) {
  const seen=new Set(files.map(f=>f.path)),missingFiles=inventory.filter(f=>!seen.has(f));
  const keys=['coveredLineCount','totalLineCount','coveredBranchCount','totalBranchCount','coveredFunctionCount','totalFunctionCount'];
  const counts=Object.fromEntries(keys.map(k=>[k,files.reduce((a,b)=>a+(Number.isSafeInteger(b[k])?b[k]:0),0)]));
- return {...counts,complete:inventory.length>0&&missingFiles.length===0&&files.length===seen.size,inventoryFiles:inventory.length,measuredFiles:seen.size,missingFiles};
+ const perFile=files.map(f=>({path:f.path,sourceSha256:sha(fs.readFileSync(path.join(root,f.path))),...Object.fromEntries(keys.map(k=>[k,f[k]])),uncoveredLines:(f.lines||[]).filter(x=>x.count===0&&Number.isSafeInteger(x.line)).map(x=>x.line)})).sort((a,b)=>a.path.localeCompare(b.path));
+ return {...counts,complete:inventory.length>0&&missingFiles.length===0&&files.length===seen.size,inventoryFiles:inventory.length,measuredFiles:seen.size,missingFiles,perFile};
 }
 function safeLabel(value) {
  const text=typeof value==='string'?value:'unattributed';
@@ -27,11 +28,11 @@ async function* testMeasurementReporter(events) {
  const commit=process.env.GITHUB_SHA||process.env.CRUCIBLE_HEAD_SHA||'';
  const sourceCommit=/^[a-f0-9]{40}$/.test(commit)?commit:null;
  const caseRows=[],diagnostics=new Map(),fileHashes=new Map();let unattributedDiagnostics=0,summary=null,coverage=null;const qualityRows=[],legacyTotals=new Map();let legacyInvalid=false;
- const key=(file,name)=>JSON.stringify([file,name]);
+ const key=(file,name,line,nesting)=>JSON.stringify([file,name,line??null,nesting??null]);
  for await(const event of events){
   const d=event.data||{};
   if(event.type==='test:pass'||event.type==='test:fail'){
-   const file=safeTestFile(d.file,root),name=safeLabel(d.name),rawKey=key(file,name);
+   const file=safeTestFile(d.file,root),name=safeLabel(d.name),rawKey=key(file,name,d.line,d.nesting);
    if(file&&!fileHashes.has(file)){try{fileHashes.set(file,sha(fs.readFileSync(path.join(root,file))))}catch{fileHashes.set(file,null)}}
    const duration=typeof d.details?.duration_ms==='number'&&Number.isFinite(d.details.duration_ms)&&d.details.duration_ms>=0?d.details.duration_ms:null;
    caseRows.push({rawKey,file,name,line:Number.isSafeInteger(d.line)?d.line:null,nesting:Number.isSafeInteger(d.nesting)?d.nesting:null,fileSha256:fileHashes.get(file)||null,status:d.skip?'skipped':d.todo?'todo':event.type==='test:pass'?'passed':'failed',durationMs:duration});
@@ -39,8 +40,8 @@ async function* testMeasurementReporter(events) {
    try{
     // Only validated, bounded numeric evidence is accepted; never copy exception or stdout content.
     const m=validateMeasurement(JSON.parse(d.message.slice(MEASUREMENT_PREFIX.length)));
-    const file=safeTestFile(m.testFile,root);if(!file)throw Error('invalid file');
-    const name=safeLabel(m.testName),k=key(file,name);
+    const file=safeTestFile(m.testFile,root);if(!file||safeTestFile(d.file,root)!==file||!Number.isSafeInteger(d.line)||!Number.isSafeInteger(d.nesting))throw Error('invalid or unrelated diagnostic source');
+    const name=safeLabel(m.testName),k=key(file,name,d.line,d.nesting);
     const safe={...m,testName:name,hypothesisId:safeLabel(m.hypothesisId),caseId:safeLabel(m.caseId),metric:safeLabel(m.metric),unit:safeLabel(m.unit)};
     diagnostics.set(k,[...(diagnostics.get(k)||[]),safe]);
    }catch{unattributedDiagnostics++}

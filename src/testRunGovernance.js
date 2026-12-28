@@ -2,7 +2,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const { pathToFileURL } = require('node:url');
+const { pathToFileURL, fileURLToPath } = require('node:url');
 const { spawn, spawnSync } = require('node:child_process');
 
 const TEST_PROGRESS_INTERVAL_MS = 60_000;
@@ -232,7 +232,7 @@ function createGovernedRunner({ mainCategoryForTest, ledgerPath = DEFAULT_KNOWN_
     if (isTestInvocation && result && executionStatus !== 0) {
       let failing = [];
       try {
-        if (tapPath && fs.existsSync(tapPath)) failing = failingTestFilesFromTap(fs.readFileSync(tapPath, 'utf8'), tests);
+        if (tapPath && fs.existsSync(tapPath)) failing = failingTestFilesFromTap(fs.readFileSync(tapPath, 'utf8'), tests, options.cwd instanceof URL ? fileURLToPath(options.cwd) : path.resolve(options.cwd || process.cwd()));
       } catch (_) { failing = []; }
       // Fail closed on attribution: if the failing files cannot be established - a crash
       // before any test ran, an unreadable report - record the whole selection exactly as

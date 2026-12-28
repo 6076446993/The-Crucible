@@ -144,14 +144,14 @@ test('measurement reporter distinguishes valid claim data, invalid controls and 
   const reporter=require('../src/testMeasurementReporter');
   const testFile='test/testLifecycle.test.js';
   const base={schemaVersion:1,testFile,testName:'synthetic measured',hypothesisId:'synthetic',caseId:'bounded',metric:'count',unit:'count',operator:'eq',expected:1,observed:1,controlObserved:0,durationMs:1,passed:true,controlFailed:true};
-  const diagnostic=m=>({type:'test:diagnostic',data:{message:'CRUCIBLE_TEST_MEASUREMENT:'+JSON.stringify(m)}});
+  const diagnostic=(m,file=testFile,line=1)=>({type:'test:diagnostic',data:{file:path.resolve(file),line,nesting:0,message:'CRUCIBLE_TEST_MEASUREMENT:'+JSON.stringify(m)}});
   const pass=(name,line)=>({type:'test:pass',data:{file:path.resolve(testFile),name,line,nesting:0,details:{duration_ms:1}}});
-  const events=[diagnostic(base),diagnostic({...base,testName:'bad claim',controlObserved:1,controlFailed:true}),pass('synthetic measured',1),pass('bad claim',2),pass('ordinary case',3),{type:'test:summary',data:{counts:{tests:3,passed:3},success:true,duration_ms:3}}];
+  const events=[diagnostic(base),diagnostic({...base,testName:'bad claim',controlObserved:1,controlFailed:true},testFile,2),diagnostic({...base,testName:'ordinary case'},'test/docSync.test.js',3),pass('synthetic measured',1),pass('bad claim',2),pass('ordinary case',3),{type:'test:summary',data:{counts:{tests:3,passed:3},success:true,duration_ms:3}}];
   const records=[];for await(const line of reporter(events))records.push(JSON.parse(line));
   const summary=records.at(-1);
   assert.equal(records[0].measurementStatus,'measured-claim');
   assert.equal(records[1].measurementStatus,'execution-only');
-  assert.equal(summary.unattributedMeasurements,1);
+  assert.equal(summary.unattributedMeasurements,2);
   assert.equal(summary.measuredClaims,1);assert.equal(summary.executionOnly,2);
   assert.ok(records.slice(0,-1).every(row=>row.fileSha256&&row.durationMs===1&&!row.independentAcceptance));
   assert.equal(new Set(records.slice(0,-1).map(row=>row.caseId)).size,3);

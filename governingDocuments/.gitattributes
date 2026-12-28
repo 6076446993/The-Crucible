@@ -1,0 +1,2 @@
+# Preserve the exact published diagnostic catalog bytes on every checkout.
+cru-code-catalog.json text eol=lf
