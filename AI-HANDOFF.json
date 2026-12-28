@@ -140,7 +140,7 @@
   },
   "sessionPolicy": {
     "recheckGoverningDocuments": "Re-read every file listed in governingDocuments at the start of every session and again any time more than 10 minutes have passed since lastActionAt, even if it is the same agent continuing the same conversation.",
-    "lastActionAt": "2026-10-22T00:18:39.250Z"
+    "lastActionAt": "2026-12-28T09:28:48.033Z"
   },
   "repairSelectionPolicy": {
     "rule": "Always select the correct fix, never the one that merely makes the symptom go away. 'It works now' is not the standard; 'this is the right change, and here is why the alternatives are wrong' is.",
@@ -220,16 +220,15 @@
     "productionBoundary": "Never touch production directly, widen authority, weaken gates, expose credentials, modify unrelated work, invent business logic, or silently resolve governance conflicts."
   },
   "activePlan": {
-    "agent": "01a15f5f-9f1a-71eb-bf6d-31d0462920e7",
+    "agent": "char-8ba442d2aafb54ada5f52f8b",
     "objective": "P0 recovery system only: preserve all committed knowledge and source custody across interruption, with independently verified restoration before restart authorization.",
-    "currentPrompt": "Write it and find the worker or take it over",
+    "currentPrompt": "Approve scoped native handoff to Char",
     "executionMode": {
-      "mode": "work",
-      "agent": "01a15f5f-9f1a-71eb-bf6d-31d0462920e7",
-      "purpose": "Owner-directed recovery continuation claim transfer and exact runner identity candidate",
-      "reason": "Multi-file durability changes and restoration proof require sustained execution.",
-      "distinction": "Execution mode is separate from agent identity and workflow name.",
-      "selectionReason": "Explicit request to write detection and locate or take over existing execution; preserve existing P0 hold."
+      "mode": "regular/default",
+      "agent": "char-8ba442d2aafb54ada5f52f8b",
+      "purpose": "Bounded owner-approved integration of an already tested recovery source candidate from existing Char executor",
+      "selectionReason": "Original Work worker is read-only/unavailable; owner specifically approved scoped Char continuation. Actual current mode is regular/default.",
+      "distinction": "Execution mode is separate from agent identity and workflow."
     },
     "taskRouting": {
       "category": "crucible-core",
@@ -238,9 +237,9 @@
       "branch": "development",
       "reason": "Explicit repository and branch instruction selected 6076446993/The-Crucible:development.",
       "explicitOverride": true,
-      "selectedAt": "2026-10-22T00:18:07.409Z",
-      "promptSha256": "72617f8af699b0ada3ad229bc2f09cb667060b96ae5c2751f351d6cfffdf14b5",
-      "affectedPathsSha256": "122ac49dded2d006a253d6b9eb0f391edb3f5448e100c73baf1abd85e30959fa"
+      "selectedAt": "2026-12-28T09:25:01.149Z",
+      "promptSha256": "361f0484d7748b0ea3ea2b2c8ae846058dfce21e2f1dc7a4e5b11f7d75ab9d0f",
+      "affectedPathsSha256": "94ba672b6cc5a9947754e5b18f7e92edbf3b4fdada8797fe38966211c972d429"
     },
     "steps": [
       "FIRST unresolved prerequisite: independently protected versioned escrow and real recovery evidence; only recovery-scoped research, preservation and isolated verification may proceed.",
@@ -249,67 +248,44 @@
       "Publish only to development and verify exact-tip hosted tests/security; preserve any failing evidence and repair within recovery scope.",
       "Bind live roots and all writer locks, provision protected independent encrypted recovery custody and independently pinned verifier, run distinct-principal live restoration, then enforce preflight at every deployed restart. No R2 restart or unrelated development.",
       "Record owner-authorized successor claims and preserve original priorities and private-work uncertainty.",
-      "Implement 30-minute attended-user inactivity checkpoint/disconnect in existing runtime, verify recovery and oversight holds, then resume P0 recovery acceptance."
+      "Implement 30-minute attended-user inactivity checkpoint/disconnect in existing runtime, verify recovery and oversight holds, then resume P0 recovery acceptance.",
+      "Owner-authorized scoped recovery repair source integration: preserve historical IDs, oldest eligible work chronology, and explicit current execution receipts; native CI and independent acceptance remain open."
     ],
-    "status": "handoff-ready",
+    "status": "active",
     "startedAt": "2026-10-15T19:04:36.000Z",
-    "lastUpdatedAt": "2026-10-22T00:18:07.409Z",
-    "currentStep": "Production acceptance externally blocked: preserve independent retention/restoration/publication/physical-reduction gates and original task order; permitted P0 backup/diagnostics implementation and restoration evidence recorded.",
+    "lastUpdatedAt": "2026-12-28T09:28:48.033Z",
+    "currentStep": "Owner-approved bounded native recovery source handoff; integrate tested fail-closed key-manager, continuity and evaluation guards without normal-work activation.",
     "priority": "Preserve candidate-only research boundaries while making human and machine credential risks explicit.",
     "ownership": {
-      "currentClaim": "owner-transfer-20261022-05b1731fd439",
+      "currentClaim": "char-scoped-native-repair-20261228",
       "owner": {
         "provider": "openai",
-        "agent": "codex-work-e6f97bc625e2"
+        "agent": "char-8ba442d2aafb54ada5f52f8b",
+        "sessionId": "char-8ba442d2aafb54ada5f52f8bb532bfb1"
       },
       "mutationScope": [
-        "AI-HANDOFF.json",
-        "DEVLOG.md",
-        "src/ownerFileTransport.js",
-        "test/ownerFileTransport.test.js",
-        ".github/workflows/owner-file-intake.yml",
-        "src/circulationLinkage.js",
-        "src/testCadenceCoreLegacy.js",
-        "test/_testCadenceCore.js",
-        "governingDocuments/owner-file-transport.md",
-        "test/workflow.test.js",
-        "governingDocuments/known-bugs/KNOWN-BUGS.json",
-        "governingDocuments/owner-file-intake-release.json",
-        "governingDocuments/owner-file-intake-main-compatibility.patch",
-        "src/hostedSourceBundle.js",
-        "test/hostedSourceBundle.test.js",
-        ".github/workflows/self-test.yml",
-        "src/claimExtractionWorker.js",
-        "test/claimExtractionWorker.test.js",
-        "test/pdfTextExtraction.test.js",
-        "src/ciDiagnosticOrgan.js",
-        "test/ciDiagnosticOrgan.test.js",
-        ".github/workflows/hosted-learning-proof.yml",
-        "src/handoffPolicy.js",
-        "src/testLifecycle.js",
-        "test/handoffPolicy.test.js",
-        "test/testLifecycle.test.js",
-        "test/sourceBundleKeyAutomation.test.js",
         "src/aiHandoffContinuation.js",
-        "test/aiHandoffContinuation.test.js",
-        ".github/workflows/hosted-source-bootstrap.yml",
-        "test/rawCustodyRebuildWorkflow.test.js",
-        "README.md",
-        ".github/workflows/raw-custody-publisher.yml",
-        "test/rawCustodyPublisher.test.js",
-        ".github/workflows/r8-executable-canary-publisher.yml",
-        "src/safeInformationRetrieval.js",
-        "test/safeInformationRetrieval.test.js",
-        "src/r8ExecutableCanaryPublisher.js",
-        "test/r8ExecutableCanaryPublisher.test.js",
-        "src/rawCustodyPublisher.js"
+        "src/circulationLinkage.js",
+        "src/continuityAudit.js",
+        "src/handoffPolicy.js",
+        "src/sourceBundleKeyDashboard.js",
+        "src/sourceBundleKeyManager.js",
+        "src/testCadenceCore.js",
+        "src/testCadenceCoreLegacy.js",
+        "src/testLifecycle.js",
+        "templates/source-bundle-key-dashboard.html",
+        "test/_testCadenceCore.js",
+        "test/continuityAudit.test.js",
+        "test/continuityEnforcement.test.js",
+        "test/keyManagerFailClosedRegression.test.js",
+        "test/testLifecycle.test.js",
+        "AI-HANDOFF.json",
+        "DEVLOG.md"
       ],
-      "rule": "Owner-directed explicit native handoff. Exact host session identity required; alias and chat title cannot establish identity. Predecessor must re-read live claims before mutation.",
-      "originalTaskId": "owner-file-transport-20261008",
-      "originalAcquiredAt": "2026-10-08T04:06:58.715Z",
-      "currentAuthorizedExecution": "01a15f5f-9f1a-71eb-bf6d-31d0462920e7",
-      "previousAuthorizedExecution": "codex-work-7c11b0701d1a",
-      "ownerOrderAt": "2026-10-22T00:18:07.409Z"
+      "rule": "Exact temporary bounded owner decision; unaffected scopes remain held by original worker; no restart or promotion.",
+      "currentAuthorizedExecution": "char-8ba442d2aafb54ada5f52f8b",
+      "previousAuthorizedExecution": "01a15f5f-9f1a-71eb-bf6d-31d0462920e7",
+      "ownerOrderAt": "2026-12-28T09:25:56.088Z"
     },
     "trustedBoundary": {
       "commit": "259cf60ce2fc9127a2a8277df172dff39d3b59a0",
@@ -329,7 +305,7 @@
       "handedOverAt": "2026-09-15T09:20:00Z",
       "note": "Codex advanced development from 259cf60 to d21be9a. No claim was held by either agent across that handover."
     },
-    "verificationStatus": "Testing Organ integration ebf609a verified by9/9hosted Self-Test and CodeQL/handoff/conflict. Key containment native1281/1281 and126focused pass; exact source-tip hosted outcome authority is existing issue49checkpoint6246082002. Real provider-backed versioned keys and independent historical recovery remain BLOCKED.",
+    "verificationStatus": "Original source/archive and isolated patch verified; native hosted integration and independent acceptance remain open. Testing Organ integration ebf609a verified by9/9hosted Self-Test and CodeQL/handoff/conflict. Key containment native1281/1281 and126focused pass; exact source-tip hosted outcome authority is existing issue49checkpoint6246082002. Real provider-backed versioned keys and independent historical recovery remain BLOCKED.",
     "historicalBlockers": [
       {
         "id": "oversight-refusal-was-not-honoured",
@@ -454,7 +430,7 @@
         "detail": "No distinct security principal has restored the live corpus and signed its exact state. No independent gate is set passed."
       }
     ],
-    "nextAction": "FIRST: provision and independently verify protected versioned escrow for all available original RAW/VETTED key generations and exact ciphertext mappings; verify retention, deletion denial and a recovery drill under distinct custody. Then historical authentication, full-history protected cold restoration and Oversight/owner acceptance. Keep native R1 intake and normal architecture work held.",
+    "nextAction": "Apply only the 15 exact source paths under bounded claim, run native governance and CI, preserve original escrow-first blockers and obtain independent Oversight. FIRST: provision and independently verify protected versioned escrow for all available original RAW/VETTED key generations and exact ciphertext mappings; verify retention, deletion denial and a recovery drill under distinct custody. Then historical authentication, full-history protected cold restoration and Oversight/owner acceptance. Keep native R1 intake and normal architecture work held.",
     "evidenceReferences": {
       "plan": "Owner-supplied ChatGPT share 6aa654ab-27f4-83ea-857d-a81324160ea6, title 'Work Refresh Probe 6:04', 726 messages spanning 2026-09-07 to 2026-09-13.",
       "mergedPromotion": "Pull request 19 merged 2026-09-15T09:29Z; main is 8162707."
@@ -478,7 +454,8 @@
         "P0f686ee6 all9hosted platform jobs plus CodeQL/handoff/conflict passed. Coverage audit of subsequent hosted logs exposed Code-only+selected proof behind historical commented npmtest marker;1meaningful contract regression failed before unconditional full Orchestrator baseline.53focused/1186native passed; stronger hosted full-suite follow-up required.",
         "2026-10-18 owner-authorized existing-claim takeover and Testing Organ workshop integration:20predecessor scopes preserved, integration ebf609a full9platform/CodeQL/governance pass; emergency key-publication stop and lineage-preservation repair implemented with1281native/126focused passes. No real key mutation or recovery acceptance.",
         "Owner-directed existing OversightPR5 compatibility repair merged ascc2f242e;37Node/2Python tests pass; independent main39205734250verifies hashed chunks and migrated identity, then correctly refuses current-ciphertext AES-GCM authentication. No recovery acceptance or vetted publication.",
-        "Owner-requested research-as-we-work and escrow-first instructions integrated in AGENTS and existing handoff validation;38focused checks pass after5original red cases. Real escrow and independent recovery remain unverified;0native admissions/ACKs."
+        "Owner-requested research-as-we-work and escrow-first instructions integrated in AGENTS and existing handoff validation;38focused checks pass after5original red cases. Real escrow and independent recovery remain unverified;0native admissions/ACKs.",
+        "Exact GitHub source baseline and original archived DEVLOG verified; scoped owner permission and existing mutation ownership boundaries reconciled."
       ],
       "remaining": [
         "Provision complete authenticated live corpus/root/native-lock inventory without resetting or recreating tracked stores.",
@@ -489,7 +466,8 @@
         "Issue49: historical independent cold restoration, protected retention/key custody under distinct principal, Oversight publisher adoption, actual provider physical measurement and owner-authorized cleanup remain blocked; original P0 pipeline-backup continuation preserved.",
         "Existing issue49 acceptance remains blocked by independent protected retention/key custody, complete historical cold restoration/signed receipt, Oversight-owned publisher adoption and actual physical storage/owner-authorized cleanup. Preserve original ledger, October7live-intake age, P0 hold, excluded owner-file API contract and no R2/main resumption. Canonical Oversight repository access is resolved (trailing period).",
         "Native ACK retention and atomic parent+all-child outbox are integrated under original pipeline-backup ownership; verify hosted full-suite receipts and preserve independent external-effects limitations. All-history independent recovery/key retention and physical storage acceptance remain blocked. Preserve original oldest owner-file intake and research obligations; new architecture/crosswalk remains inactive until compatibility and independent tests pass.",
-        "P0 real external dependencies: approved protected versioned-key vault/CAS/escrow contract, independently authorized custodian and original all-history RAW/VETTED keys/ciphertext/population, independent cold restore/Oversight receipts and explicit owner recovery acceptance. Recovery-only remains mandatory."
+        "P0 real external dependencies: approved protected versioned-key vault/CAS/escrow contract, independently authorized custodian and original all-history RAW/VETTED keys/ciphertext/population, independent cold restore/Oversight receipts and explicit owner recovery acceptance. Recovery-only remains mandatory.",
+        "Integrate exact bounded source repair and verify native CI. Retain all 75 original work records, P0 escrow-first, historical key recovery and independent Oversight holds."
       ]
     },
     "filesTouched": [
@@ -7578,11 +7556,11 @@
       }
     },
     "executionResearch": {
-      "observedAt": "2026-10-22T00:18:07.409Z",
+      "observedAt": "2026-12-28T09:25:56.088Z",
       "sourceRefs": [],
-      "noNewResearchReason": "Recovery ownership repair uses exact current repository native handoff, coordination and claim code plus owner instruction; no external technical facts needed.",
-      "decision": "Use native handOffClaim to preserve predecessors and transfer the same scopes after explicit owner authorization; keep detector isolated until host integration and independent review.",
-      "limitations": "Old host liveness, private work, session-to-chat mapping, host attestation and hard fencing unavailable. Full governing inventory not re-read under bounded preflight; no operational gate release.",
+      "noNewResearchReason": "Original first-party source and authentic prior evidence were already verified; only exact scoped recovery workflow integration, no new dependency or external research.",
+      "decision": "Narrow atomic release/reacquire of exact affected paths; preserve complete original predecessor records and transfer no unrelated scope.",
+      "limitations": "Isolated fixture is not native CI, original worker cannot accept messages, production rights and independent recovery remain held; no live key action.",
       "nextPrerequisite": "versioned-escrow"
     },
     "escrowFirstPreviousNextAction": "Independent key custodian must authenticate retained original RAW generations using the retained Oversight key and authorized versioned keys; preserve all failures. Protected full RAW/VETTED historical custody and distinct-principal cold restoration, signed Oversight/owner acceptance precede signed no-op and reversible physical reduction. All78intake pointers remain held.",
@@ -7734,6 +7712,227 @@
       "heartbeatEndpoint": null,
       "canonicalChatBindingVerified": false,
       "hostFencingEnforced": false
+    },
+    "scopedNativeHandoff20261228": {
+      "recordedAt": "2026-12-28T09:25:56.088Z",
+      "authority": "Explicit owner-selected Approve scoped native handoff to Char; existing temporary executor only",
+      "actor": {
+        "provider": "openai",
+        "agent": "char-8ba442d2aafb54ada5f52f8b",
+        "sessionId": "char-8ba442d2aafb54ada5f52f8bb532bfb1"
+      },
+      "executionBindingSha256": "8ba442d2aafb54ada5f52f8bb532bfb12e009015fec99365fe9a1088287fe395",
+      "predecessor": {
+        "provider": "openai",
+        "agent": "01a15f5f-9f1a-71eb-bf6d-31d0462920e7",
+        "sessionId": "01a15f5f-9f1a-71eb-bf6d-31d0462920e7"
+      },
+      "nativeBase": "8aac4ad2d6360d7d1f97f1446eee7b734cf86436",
+      "splitClaims": [
+        {
+          "predecessor": "owner-transfer-20261022-05b1731fd439",
+          "originalAcquiredAt": "2026-10-22T00:18:07.409Z",
+          "originalOwner": {
+            "provider": "openai",
+            "agent": "01a15f5f-9f1a-71eb-bf6d-31d0462920e7",
+            "sessionId": "01a15f5f-9f1a-71eb-bf6d-31d0462920e7"
+          },
+          "transferredPaths": [
+            "AI-HANDOFF.json",
+            "DEVLOG.md",
+            "src/circulationLinkage.js",
+            "src/testCadenceCoreLegacy.js",
+            "test/_testCadenceCore.js",
+            "src/handoffPolicy.js",
+            "src/testLifecycle.js",
+            "test/testLifecycle.test.js",
+            "src/aiHandoffContinuation.js"
+          ],
+          "retainedPaths": [
+            "src/ownerFileTransport.js",
+            "test/ownerFileTransport.test.js",
+            ".github/workflows/owner-file-intake.yml",
+            "governingDocuments/owner-file-transport.md",
+            "test/workflow.test.js",
+            "governingDocuments/known-bugs/KNOWN-BUGS.json",
+            "governingDocuments/owner-file-intake-release.json",
+            "governingDocuments/owner-file-intake-main-compatibility.patch",
+            "src/hostedSourceBundle.js",
+            "test/hostedSourceBundle.test.js",
+            ".github/workflows/self-test.yml",
+            "src/claimExtractionWorker.js",
+            "test/claimExtractionWorker.test.js",
+            "test/pdfTextExtraction.test.js",
+            "src/ciDiagnosticOrgan.js",
+            "test/ciDiagnosticOrgan.test.js",
+            ".github/workflows/hosted-learning-proof.yml",
+            "test/handoffPolicy.test.js",
+            "test/sourceBundleKeyAutomation.test.js",
+            "test/aiHandoffContinuation.test.js",
+            ".github/workflows/hosted-source-bootstrap.yml",
+            "test/rawCustodyRebuildWorkflow.test.js",
+            "README.md",
+            ".github/workflows/raw-custody-publisher.yml",
+            "test/rawCustodyPublisher.test.js",
+            ".github/workflows/r8-executable-canary-publisher.yml",
+            "src/safeInformationRetrieval.js",
+            "test/safeInformationRetrieval.test.js",
+            "src/r8ExecutableCanaryPublisher.js",
+            "test/r8ExecutableCanaryPublisher.test.js",
+            "src/rawCustodyPublisher.js"
+          ],
+          "retainedClaim": "owner-transfer-20261022-05b1731fd439-retained-20261228"
+        },
+        {
+          "predecessor": "owner-transfer-20261022-04a030155133",
+          "originalAcquiredAt": "2026-10-22T00:18:07.409Z",
+          "originalOwner": {
+            "provider": "openai",
+            "agent": "01a15f5f-9f1a-71eb-bf6d-31d0462920e7",
+            "sessionId": "01a15f5f-9f1a-71eb-bf6d-31d0462920e7"
+          },
+          "transferredPaths": [
+            "src/testCadenceCore.js"
+          ],
+          "retainedPaths": [
+            "test/testCadence.test.js"
+          ],
+          "retainedClaim": "owner-transfer-20261022-04a030155133-retained-20261228"
+        }
+      ],
+      "scope": [
+        "src/aiHandoffContinuation.js",
+        "src/circulationLinkage.js",
+        "src/continuityAudit.js",
+        "src/handoffPolicy.js",
+        "src/sourceBundleKeyDashboard.js",
+        "src/sourceBundleKeyManager.js",
+        "src/testCadenceCore.js",
+        "src/testCadenceCoreLegacy.js",
+        "src/testLifecycle.js",
+        "templates/source-bundle-key-dashboard.html",
+        "test/_testCadenceCore.js",
+        "test/continuityAudit.test.js",
+        "test/continuityEnforcement.test.js",
+        "test/keyManagerFailClosedRegression.test.js",
+        "test/testLifecycle.test.js",
+        "AI-HANDOFF.json",
+        "DEVLOG.md"
+      ],
+      "claimId": "char-scoped-native-repair-20261228",
+      "previousControl": {
+        "agent": "01a15f5f-9f1a-71eb-bf6d-31d0462920e7",
+        "objective": "P0 recovery system only: preserve all committed knowledge and source custody across interruption, with independently verified restoration before restart authorization.",
+        "currentPrompt": "Write it and find the worker or take it over",
+        "taskRouting": {
+          "category": "crucible-core",
+          "repositoryId": 1344890806,
+          "repository": "6076446993/The-Crucible",
+          "branch": "development",
+          "reason": "Explicit repository and branch instruction selected 6076446993/The-Crucible:development.",
+          "explicitOverride": true,
+          "selectedAt": "2026-10-22T00:18:07.409Z",
+          "promptSha256": "72617f8af699b0ada3ad229bc2f09cb667060b96ae5c2751f351d6cfffdf14b5",
+          "affectedPathsSha256": "122ac49dded2d006a253d6b9eb0f391edb3f5448e100c73baf1abd85e30959fa"
+        },
+        "executionMode": {
+          "mode": "work",
+          "agent": "01a15f5f-9f1a-71eb-bf6d-31d0462920e7",
+          "purpose": "Owner-directed recovery continuation claim transfer and exact runner identity candidate",
+          "reason": "Multi-file durability changes and restoration proof require sustained execution.",
+          "distinction": "Execution mode is separate from agent identity and workflow name.",
+          "selectionReason": "Explicit request to write detection and locate or take over existing execution; preserve existing P0 hold."
+        },
+        "status": "handoff-ready",
+        "startedAt": "2026-10-15T19:04:36.000Z",
+        "lastUpdatedAt": "2026-10-22T00:18:07.409Z",
+        "currentStep": "Production acceptance externally blocked: preserve independent retention/restoration/publication/physical-reduction gates and original task order; permitted P0 backup/diagnostics implementation and restoration evidence recorded.",
+        "nextAction": "FIRST: provision and independently verify protected versioned escrow for all available original RAW/VETTED key generations and exact ciphertext mappings; verify retention, deletion denial and a recovery drill under distinct custody. Then historical authentication, full-history protected cold restoration and Oversight/owner acceptance. Keep native R1 intake and normal architecture work held.",
+        "ownership": {
+          "currentClaim": "owner-transfer-20261022-05b1731fd439",
+          "owner": {
+            "provider": "openai",
+            "agent": "codex-work-e6f97bc625e2"
+          },
+          "mutationScope": [
+            "AI-HANDOFF.json",
+            "DEVLOG.md",
+            "src/ownerFileTransport.js",
+            "test/ownerFileTransport.test.js",
+            ".github/workflows/owner-file-intake.yml",
+            "src/circulationLinkage.js",
+            "src/testCadenceCoreLegacy.js",
+            "test/_testCadenceCore.js",
+            "governingDocuments/owner-file-transport.md",
+            "test/workflow.test.js",
+            "governingDocuments/known-bugs/KNOWN-BUGS.json",
+            "governingDocuments/owner-file-intake-release.json",
+            "governingDocuments/owner-file-intake-main-compatibility.patch",
+            "src/hostedSourceBundle.js",
+            "test/hostedSourceBundle.test.js",
+            ".github/workflows/self-test.yml",
+            "src/claimExtractionWorker.js",
+            "test/claimExtractionWorker.test.js",
+            "test/pdfTextExtraction.test.js",
+            "src/ciDiagnosticOrgan.js",
+            "test/ciDiagnosticOrgan.test.js",
+            ".github/workflows/hosted-learning-proof.yml",
+            "src/handoffPolicy.js",
+            "src/testLifecycle.js",
+            "test/handoffPolicy.test.js",
+            "test/testLifecycle.test.js",
+            "test/sourceBundleKeyAutomation.test.js",
+            "src/aiHandoffContinuation.js",
+            "test/aiHandoffContinuation.test.js",
+            ".github/workflows/hosted-source-bootstrap.yml",
+            "test/rawCustodyRebuildWorkflow.test.js",
+            "README.md",
+            ".github/workflows/raw-custody-publisher.yml",
+            "test/rawCustodyPublisher.test.js",
+            ".github/workflows/r8-executable-canary-publisher.yml",
+            "src/safeInformationRetrieval.js",
+            "test/safeInformationRetrieval.test.js",
+            "src/r8ExecutableCanaryPublisher.js",
+            "test/r8ExecutableCanaryPublisher.test.js",
+            "src/rawCustodyPublisher.js"
+          ],
+          "rule": "Owner-directed explicit native handoff. Exact host session identity required; alias and chat title cannot establish identity. Predecessor must re-read live claims before mutation.",
+          "originalTaskId": "owner-file-transport-20261008",
+          "originalAcquiredAt": "2026-10-08T04:06:58.715Z",
+          "currentAuthorizedExecution": "01a15f5f-9f1a-71eb-bf6d-31d0462920e7",
+          "previousAuthorizedExecution": "codex-work-7c11b0701d1a",
+          "ownerOrderAt": "2026-10-22T00:18:07.409Z"
+        },
+        "verificationStatus": "Testing Organ integration ebf609a verified by9/9hosted Self-Test and CodeQL/handoff/conflict. Key containment native1281/1281 and126focused pass; exact source-tip hosted outcome authority is existing issue49checkpoint6246082002. Real provider-backed versioned keys and independent historical recovery remain BLOCKED.",
+        "executionResearch": {
+          "observedAt": "2026-10-22T00:18:07.409Z",
+          "sourceRefs": [],
+          "noNewResearchReason": "Recovery ownership repair uses exact current repository native handoff, coordination and claim code plus owner instruction; no external technical facts needed.",
+          "decision": "Use native handOffClaim to preserve predecessors and transfer the same scopes after explicit owner authorization; keep detector isolated until host integration and independent review.",
+          "limitations": "Old host liveness, private work, session-to-chat mapping, host attestation and hard fencing unavailable. Full governing inventory not re-read under bounded preflight; no operational gate release.",
+          "nextPrerequisite": "versioned-escrow"
+        }
+      },
+      "restrictions": [
+        "No live secrets or credential/key updates",
+        "No promotion, main, release, new branches, workers, or hold release",
+        "Independent acceptance and exact hosted CI remain open",
+        "All 75 historical work ledger IDs and their owners, evidence and statuses unchanged"
+      ],
+      "status": "governance-authorized/source-integration-pending",
+      "fixtureProof": "Previous isolated tests 1347/1353, same 6 JDK errors as baseline, +64 passes, no new failures; not native CI",
+      "archiveBlob": "ec78bb74554ec81e1dbea91f08fc040d084156e0",
+      "patchSha256": "9c45be17aef68bf7b7677d64564a4314c1a8fe94fe9d030582d88d26dc1d9a56",
+      "prewriteLocal": {
+        "governanceTests": "1289/1289 pass",
+        "compiler": "OpenJDK javac 21.0.13.1 from official checksum-verified package, isolated only",
+        "lockedDependencies": 11,
+        "workflowLint": "36/36",
+        "docsCheck": "pass",
+        "privacyClutterSecurityValidation": "pass",
+        "coordination": "142 claims, 25 active, 117 material accounted, no overlap",
+        "oversight": "still held"
+      }
     }
   },
   "handoffNotes": {
@@ -11222,10 +11421,10 @@
         "regions": []
       },
       "purpose": "Return original custody scope to its actual holder after bounded NVIDIA integration; no new authority or automatic activation",
-      "status": "active",
+      "status": "released",
       "acquiredAt": "2026-10-22T00:18:07.409Z",
       "handedOffTo": null,
-      "releasedAt": null
+      "releasedAt": "2026-12-28T09:25:56.088Z"
     },
     {
       "taskId": "owner-transfer-20261022-22e615042c34",
@@ -11599,10 +11798,10 @@
         "regions": []
       },
       "purpose": "Reproduce and fix existing AUD-03 zero-execution false success within original pipeline-diagnostics; retain existing test/classification and cadence policy.",
-      "status": "active",
+      "status": "released",
       "acquiredAt": "2026-10-22T00:18:07.409Z",
       "handedOffTo": null,
-      "releasedAt": null
+      "releasedAt": "2026-12-28T09:25:56.088Z"
     },
     {
       "taskId": "owner-transfer-20261022-ee7e61c25964",
@@ -11730,6 +11929,109 @@
       "acquiredAt": "2026-10-22T00:18:07.409Z",
       "handedOffTo": null,
       "releasedAt": null
+    },
+    {
+      "taskId": "owner-transfer-20261022-05b1731fd439-retained-20261228",
+      "owner": {
+        "provider": "openai",
+        "agent": "01a15f5f-9f1a-71eb-bf6d-31d0462920e7",
+        "sessionId": "01a15f5f-9f1a-71eb-bf6d-31d0462920e7"
+      },
+      "scope": {
+        "paths": [
+          "src/ownerFileTransport.js",
+          "test/ownerFileTransport.test.js",
+          ".github/workflows/owner-file-intake.yml",
+          "governingDocuments/owner-file-transport.md",
+          "test/workflow.test.js",
+          "governingDocuments/known-bugs/KNOWN-BUGS.json",
+          "governingDocuments/owner-file-intake-release.json",
+          "governingDocuments/owner-file-intake-main-compatibility.patch",
+          "src/hostedSourceBundle.js",
+          "test/hostedSourceBundle.test.js",
+          ".github/workflows/self-test.yml",
+          "src/claimExtractionWorker.js",
+          "test/claimExtractionWorker.test.js",
+          "test/pdfTextExtraction.test.js",
+          "src/ciDiagnosticOrgan.js",
+          "test/ciDiagnosticOrgan.test.js",
+          ".github/workflows/hosted-learning-proof.yml",
+          "test/handoffPolicy.test.js",
+          "test/sourceBundleKeyAutomation.test.js",
+          "test/aiHandoffContinuation.test.js",
+          ".github/workflows/hosted-source-bootstrap.yml",
+          "test/rawCustodyRebuildWorkflow.test.js",
+          "README.md",
+          ".github/workflows/raw-custody-publisher.yml",
+          "test/rawCustodyPublisher.test.js",
+          ".github/workflows/r8-executable-canary-publisher.yml",
+          "src/safeInformationRetrieval.js",
+          "test/safeInformationRetrieval.test.js",
+          "src/r8ExecutableCanaryPublisher.js",
+          "test/r8ExecutableCanaryPublisher.test.js",
+          "src/rawCustodyPublisher.js"
+        ],
+        "regions": []
+      },
+      "purpose": "Return original custody scope to its actual holder after bounded NVIDIA integration; no new authority or automatic activation; original owner retained outside explicitly scoped temporary handoff",
+      "status": "active",
+      "acquiredAt": "2026-12-28T09:25:56.088Z",
+      "handedOffTo": null,
+      "releasedAt": null
+    },
+    {
+      "taskId": "owner-transfer-20261022-04a030155133-retained-20261228",
+      "owner": {
+        "provider": "openai",
+        "agent": "01a15f5f-9f1a-71eb-bf6d-31d0462920e7",
+        "sessionId": "01a15f5f-9f1a-71eb-bf6d-31d0462920e7"
+      },
+      "scope": {
+        "paths": [
+          "test/testCadence.test.js"
+        ],
+        "regions": []
+      },
+      "purpose": "Reproduce and fix existing AUD-03 zero-execution false success within original pipeline-diagnostics; retain existing test/classification and cadence policy.; original owner retained outside explicitly scoped temporary handoff",
+      "status": "active",
+      "acquiredAt": "2026-12-28T09:25:56.088Z",
+      "handedOffTo": null,
+      "releasedAt": null
+    },
+    {
+      "taskId": "char-scoped-native-repair-20261228",
+      "owner": {
+        "provider": "openai",
+        "agent": "char-8ba442d2aafb54ada5f52f8b",
+        "sessionId": "char-8ba442d2aafb54ada5f52f8bb532bfb1"
+      },
+      "scope": {
+        "paths": [
+          "src/aiHandoffContinuation.js",
+          "src/circulationLinkage.js",
+          "src/continuityAudit.js",
+          "src/handoffPolicy.js",
+          "src/sourceBundleKeyDashboard.js",
+          "src/sourceBundleKeyManager.js",
+          "src/testCadenceCore.js",
+          "src/testCadenceCoreLegacy.js",
+          "src/testLifecycle.js",
+          "templates/source-bundle-key-dashboard.html",
+          "test/_testCadenceCore.js",
+          "test/continuityAudit.test.js",
+          "test/continuityEnforcement.test.js",
+          "test/keyManagerFailClosedRegression.test.js",
+          "test/testLifecycle.test.js",
+          "AI-HANDOFF.json",
+          "DEVLOG.md"
+        ],
+        "regions": []
+      },
+      "purpose": "Owner approved bounded temporary native recovery-continuity source integration only; no promotion, key mutation, or recovery hold release.",
+      "status": "active",
+      "acquiredAt": "2026-12-28T09:25:56.088Z",
+      "handedOffTo": null,
+      "releasedAt": null
     }
   ],
   "ownerDecisions": [
@@ -11757,6 +12059,32 @@
       "decision": "Look at the corpus material directly whenever that is what it takes to get the pipeline right.",
       "ownerWords": "if looking at the material makes getting the pipeline line do it always",
       "scope": "Read access to jonathanblunt1214-lgtm/Crucible-Vetted-Learning-State from the working session. The source bundle stays encrypted and was not decrypted here - no bundle key reaches this session - so only the plaintext custody report was read. Matched document content is never quoted into a public run log.",
+      "authorizesPromotion": false
+    },
+    {
+      "recordedAt": "2026-12-28T09:25:56.088Z",
+      "mandate": "Owner-approved temporary Char native development handoff",
+      "decision": "Approve a bounded native claim for exactly 15 tested source paths plus two governance files; original owner retains every other path. No replacement worker or production authority.",
+      "ownerWords": "Approve scoped native handoff to Char",
+      "scope": [
+        "src/aiHandoffContinuation.js",
+        "src/circulationLinkage.js",
+        "src/continuityAudit.js",
+        "src/handoffPolicy.js",
+        "src/sourceBundleKeyDashboard.js",
+        "src/sourceBundleKeyManager.js",
+        "src/testCadenceCore.js",
+        "src/testCadenceCoreLegacy.js",
+        "src/testLifecycle.js",
+        "templates/source-bundle-key-dashboard.html",
+        "test/_testCadenceCore.js",
+        "test/continuityAudit.test.js",
+        "test/continuityEnforcement.test.js",
+        "test/keyManagerFailClosedRegression.test.js",
+        "test/testLifecycle.test.js",
+        "AI-HANDOFF.json",
+        "DEVLOG.md"
+      ],
       "authorizesPromotion": false
     }
   ],
