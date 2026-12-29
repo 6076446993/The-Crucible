@@ -39,12 +39,20 @@ jobs:
       CRUCIBLE_FAILURE_LOG: "1"
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        env:
+          # Per-step override: preserve exact Git blob bytes on Windows as
+          # well as Linux/macOS, without changing the user's Git settings.
+          GIT_CONFIG_COUNT: '1'
+          GIT_CONFIG_KEY_0: core.autocrlf
+          GIT_CONFIG_VALUE_0: 'false'
         with:
           fetch-depth: 0
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: ${{ matrix.node }}
           cache: npm
+      - name: Verify exact source and test checkout bytes
+        run: node -e "const r=require('./src/testMeasurementReporter').verifyCheckoutSourceBytes(); console.log(JSON.stringify(r)); if(!r.verified) process.exitCode=1"
       - name: Install locked dependencies
         id: install
         run: node src/ciDiagnosticOrgan.js capture-npm-ci

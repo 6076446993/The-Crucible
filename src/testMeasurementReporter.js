@@ -3,12 +3,35 @@
 // prose claim. Claim-level numeric measurements are reported separately; a
 // passing legacy test without a measured hypothesis is not presented as proof.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
-const {MEASUREMENT_PREFIX,validateMeasurement,evaluateTestQuality}=require('./testLifecycle');
+const {MEASUREMENT_PREFIX,validateMeasurement,evaluateTestQuality,isTestSourcePath}=require('./testLifecycle');
 const sha=value=>crypto.createHash('sha256').update(value).digest('hex');
 function safeTestFile(file,root=process.cwd()) {
  if(typeof file!=='string'||!file)return null;
  const full=path.resolve(root,file),relative=path.relative(root,full).split(path.sep).join('/');
- return /^test\/[A-Za-z0-9_.\/-]+\.test\.(?:js|cjs)$/.test(relative)&&!relative.split('/').includes('..')?relative:null;
+ return isTestSourcePath(relative)?relative:null;
+}
+// Verify the actual checked-out bytes against the exact commit's source/test
+// blobs. Git's normal diff can conceal line-ending transformations; the raw
+// Git blob digest makes platform checkout differences visible.
+function verifyCheckoutSourceBytes(root=process.cwd()) {
+ const {execFileSync}=require('node:child_process');
+ const entries=execFileSync('git',['ls-tree','-r','-z','HEAD','--','src','test'],{cwd:root,encoding:'utf8',maxBuffer:8*1024*1024}).split('\0').filter(Boolean);
+ if(!entries.length)throw Error('No tracked source/test files found in exact commit.');
+ const mismatches=[];let checked=0;
+ for(const entry of entries){
+  const match=/^(100644|100755) blob ([a-f0-9]{40})\t((?:src|test)\/[^\0]+)$/.exec(entry);
+  if(!match)throw Error('Unsupported source/test tree entry.');
+  const [,mode,expected,relative]=match;
+  if(relative.split('/').some(p=>p==='..'||p==='.'||!p)||path.isAbsolute(relative))throw Error('Unsafe source/test tree path.');
+  const filename=path.join(root,relative);checked++;
+  try{
+   if(!fs.lstatSync(filename).isFile())throw Error('not a regular file');
+   const bytes=fs.readFileSync(filename);
+   const actual=crypto.createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
+   if(actual!==expected)mismatches.push(relative);
+  }catch{mismatches.push(relative)}
+ }
+ return {verified:mismatches.length===0,checked,mismatches};
 }
 function sourceCoverage(summary,root) {
  const inventory=fs.readdirSync(path.join(root,'src'),{recursive:true}).filter(x=>typeof x==='string'&&/\.(?:js|cjs|mjs)$/.test(x)).map(x=>'src/'+x.split(path.sep).join('/')).sort();
@@ -17,7 +40,7 @@ function sourceCoverage(summary,root) {
  const keys=['coveredLineCount','totalLineCount','coveredBranchCount','totalBranchCount','coveredFunctionCount','totalFunctionCount'];
  const counts=Object.fromEntries(keys.map(k=>[k,files.reduce((a,b)=>a+(Number.isSafeInteger(b[k])?b[k]:0),0)]));
  const perFile=files.map(f=>({path:f.path,sourceSha256:sha(fs.readFileSync(path.join(root,f.path))),...Object.fromEntries(keys.map(k=>[k,f[k]])),uncoveredLines:(f.lines||[]).filter(x=>x.count===0&&Number.isSafeInteger(x.line)).map(x=>x.line)})).sort((a,b)=>a.path.localeCompare(b.path));
- return {...counts,complete:inventory.length>0&&missingFiles.length===0&&files.length===seen.size,inventoryFiles:inventory.length,measuredFiles:seen.size,missingFiles,perFile};
+ return {...counts,complete:inventory.length>0&&missingFiles.length===0&&files.length===seen.size&&files.every(f=>['Line','Branch','Function'].every(k=>Number.isSafeInteger(f['covered'+k+'Count'])&&Number.isSafeInteger(f['total'+k+'Count'])&&f['covered'+k+'Count']>=0&&f['covered'+k+'Count']<=f['total'+k+'Count'])),inventoryFiles:inventory.length,measuredFiles:seen.size,missingFiles,perFile};
 }
 function safeLabel(value) {
  const text=typeof value==='string'?value:'unattributed';
@@ -66,10 +89,11 @@ async function* testMeasurementReporter(events) {
   const status=good?'measured-claim':evidence.length?'unverified-claim-measurement':'execution-only';
   if(good)measured++;else if(evidence.length)ambiguous++;else executionOnly++;
   const {rawKey,...row}=r,caseId='test-case-'+sha(JSON.stringify([r.file,r.line,r.nesting,r.name]));
-  qualityRows.push({runId,sourceCommit,status:r.status,measurementStatus:status,measurements:evidence});
+  qualityRows.push({runId,sourceCommit,caseId,file:r.file,fileSha256:r.fileSha256,status:r.status,measurementStatus:status,measurements:evidence});
   yield JSON.stringify({schemaVersion:1,type:'test-outcome',runId,sourceCommit,caseId,...row,measurementStatus:status,measurements:evidence,independentAcceptance:false})+'\n';
  }
  const unused=[...diagnostics.keys()].filter(k=>!occurrences.has(k)).length;
- yield JSON.stringify({schemaVersion:1,type:'run-summary',runId,sourceCommit,testOutcomes:caseRows.length,measuredClaims:measured,executionOnly,unverifiedClaimMeasurements:ambiguous,unattributedMeasurements:unattributedDiagnostics+unused,summary,coverage,quality:evaluateTestQuality({coverage,outcomes:qualityRows}),independentAcceptance:false})+'\n';
+ yield JSON.stringify({schemaVersion:1,type:'run-summary',runId,sourceCommit,testOutcomes:caseRows.length,measuredClaims:measured,executionOnly,unverifiedClaimMeasurements:ambiguous,unattributedMeasurements:unattributedDiagnostics+unused,unboundOutcomeSources:caseRows.filter(r=>!r.file||!r.fileSha256).length,summary,coverage,quality:evaluateTestQuality({coverage,outcomes:qualityRows}),independentAcceptance:false})+'\n';
 }
 module.exports=testMeasurementReporter;
+module.exports.verifyCheckoutSourceBytes=verifyCheckoutSourceBytes;

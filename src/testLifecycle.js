@@ -128,10 +128,16 @@ const MEASUREMENT_PREFIX='CRUCIBLE_TEST_MEASUREMENT:';
 const COMPARATORS=Object.freeze({eq:(a,b)=>a===b,gte:(a,b)=>a>=b,lte:(a,b)=>a<=b});
 function finite(value,label) { if(typeof value!=='number'||!Number.isFinite(value)) throw new Error(label+' must be finite numeric evidence.'); return value; }
 function identifier(value,label) { const x=text(value,label); if(x.length>200||/[\r\n\x00-\x1f]/.test(x)) throw new Error(label+' is not a bounded identifier.'); return x; }
+// The one imported cadence test module is registered in the existing test
+// entry point, but is not a second independently discovered test file.
+function isTestSourcePath(value) {
+  return typeof value==='string'&&!value.split('/').includes('..')&&
+    (value==='test/_testCadenceCore.js'||/^test\/[A-Za-z0-9_.\/-]+\.test\.(?:js|cjs)$/.test(value));
+}
 function validateMeasurement(m) {
   if(!m||m.schemaVersion!==1) throw new Error('Test measurement schema invalid.');
   const r={schemaVersion:1,testFile:identifier(m.testFile,'testFile'),testName:identifier(m.testName,'testName'),hypothesisId:identifier(m.hypothesisId,'hypothesisId'),caseId:identifier(m.caseId,'caseId'),metric:identifier(m.metric,'metric'),unit:identifier(m.unit,'unit'),operator:m.operator,expected:finite(m.expected,'expected'),observed:finite(m.observed,'observed'),controlObserved:finite(m.controlObserved,'controlObserved'),durationMs:finite(m.durationMs,'durationMs')};
-  if(!/^test\/[A-Za-z0-9_.\/-]+\.test\.(?:js|cjs)$/.test(r.testFile)||r.testFile.split('/').includes('..'))throw new Error('Measurement must bind an existing repository test path.');
+  if(!isTestSourcePath(r.testFile))throw new Error('Measurement must bind an existing repository test path.');
   if(!Object.hasOwn(COMPARATORS,r.operator)||r.durationMs<0)throw new Error('Measurement comparison or duration invalid.');
   r.passed=COMPARATORS[r.operator](r.observed,r.expected);r.controlFailed=!COMPARATORS[r.operator](r.controlObserved,r.expected);
   if(m.passed!==r.passed||m.controlFailed!==r.controlFailed)throw new Error('Measurement outcome must be derived, not asserted.');
@@ -208,7 +214,52 @@ if (require.main === module) console.log(JSON.stringify(lifecycleAudit(), null, 
 // "Efficiency" is useful nonduplicate measured test executions / all executions;
 // duration and resource cost must also be measured against the predecessor before
 // claiming a performance improvement. Negative controls are not a mutation score.
-function evaluateTestQuality({coverage, outcomes, faultTrials, resourceReceipt, independentRecord, authenticateEvidence}={}) {
+// Repeat qualification checks two real, distinct run receipts against the same
+// source. It never pools coverage across runtimes: a varying instrumentation
+// denominator is retained, and the lower observed percentage is the floor.
+function compareTestVerificationRuns(first,second) {
+  const fail=reason=>({verified:false,reason,coverageFloor:null});
+  const kinds=['Line','Branch','Function'];
+  function inspect(run) {
+    const summary=run?.summary,rows=run?.outcomes,coverage=summary?.coverage,counts=summary?.summary?.counts;
+    if(!summary||!/^[a-f0-9]{40}$/.test(summary.sourceCommit||'')||typeof summary.runId!=='string'||!summary.runId||!Array.isArray(rows)||!rows.length||
+        summary.testOutcomes!==rows.length||counts?.tests!==rows.length||counts.passed!==rows.length||summary.summary.success!==true||
+        summary.unattributedMeasurements!==0||summary.unverifiedClaimMeasurements!==0)throw Error('incomplete outcome receipt');
+    if(coverage?.complete!==true||!Array.isArray(coverage.perFile)||coverage.perFile.length!==coverage.inventoryFiles||coverage.measuredFiles!==coverage.inventoryFiles||coverage.missingFiles?.length!==0)throw Error('incomplete source inventory');
+    const source=new Map(),countsByKind={};
+    for(const kind of kinds)countsByKind[kind]=[0,0];
+    for(const f of coverage.perFile){
+      if(typeof f.path!=='string'||!f.path.startsWith('src/')||f.path.split('/').includes('..')||source.has(f.path)||!/^[a-f0-9]{64}$/.test(f.sourceSha256||''))throw Error('invalid source identity');
+      source.set(f.path,[f.sourceSha256,f.totalLineCount]);
+      for(const kind of kinds){const n=f['covered'+kind+'Count'],d=f['total'+kind+'Count'];if(!Number.isSafeInteger(n)||!Number.isSafeInteger(d)||n<0||n>d)throw Error('invalid coverage denominator');countsByKind[kind][0]+=n;countsByKind[kind][1]+=d;}
+    }
+    const percentages={};
+    for(const kind of kinds){const [n,d]=countsByKind[kind];if(d<=0||n!==coverage['covered'+kind+'Count']||d!==coverage['total'+kind+'Count'])throw Error('coverage total mismatch');percentages[kind==='Branch'?'branches':kind.toLowerCase()+'s']=100*n/d;}
+    const cases=new Map();let measured=0;
+    for(const row of rows){
+      if(row.runId!==summary.runId||row.sourceCommit!==summary.sourceCommit||typeof row.caseId!=='string'||!row.caseId||cases.has(row.caseId)||!isTestSourcePath(row.file)||!/^[a-f0-9]{64}$/.test(row.fileSha256||'')||row.status!=='passed'||!Array.isArray(row.measurements))throw Error('unbound, duplicate or nonpassing case');
+      let boundaries=[];
+      if(row.measurementStatus==='measured-claim'){
+        measured++;
+        if(!row.measurements.length)throw Error('missing controlled claim');
+        boundaries=row.measurements.map(validateMeasurement).map(m=>{if(!m.passed||!m.controlFailed||m.testFile!==row.file)throw Error('unproven or unrelated controlled claim');return JSON.stringify([m.hypothesisId,m.caseId,m.metric,m.unit,m.operator,m.expected]);}).sort();
+        if(new Set(boundaries).size!==boundaries.length)throw Error('duplicate controlled claim');
+      }else if(row.measurementStatus!=='execution-only'||row.measurements.length)throw Error('unverified controlled claim');
+      cases.set(row.caseId,JSON.stringify([row.file,row.fileSha256,row.status,row.measurementStatus,boundaries]));
+    }
+    if(measured!==summary.measuredClaims||rows.length-measured!==summary.executionOnly)throw Error('measurement counts mismatch');
+    return {summary,source,cases,percentages};
+  }
+  const equalMap=(a,b)=>a.size===b.size&&[...a].every(([k,v])=>b.has(k)&&JSON.stringify(v)===JSON.stringify(b.get(k)));
+  try {
+    const a=inspect(first),b=inspect(second);
+    if(a.summary.runId===b.summary.runId)return fail('repeat must have distinct actual run identity');
+    if(a.summary.sourceCommit!==b.summary.sourceCommit||!equalMap(a.source,b.source))return fail('repeat source inventory differs');
+    if(!equalMap(a.cases,b.cases))return fail('repeat case identity, outcome or measured boundary differs');
+    return {verified:true,sourceCommit:a.summary.sourceCommit,runIds:[a.summary.runId,b.summary.runId],testOutcomes:a.cases.size,measuredClaims:a.summary.measuredClaims,coverageFloor:Object.fromEntries(Object.keys(a.percentages).map(k=>[k,Math.min(a.percentages[k],b.percentages[k])]))};
+  } catch(error){return fail(error.message);}
+}
+function evaluateTestQuality({coverage, outcomes, faultTrials, resourceReceipt, repeatRuns, independentRecord, authenticateEvidence}={}) {
   const threshold=99;
   function ratio(n,d) {
     return Number.isSafeInteger(n)&&Number.isSafeInteger(d)&&d>0&&n>=0&&n<=d?100*n/d:null;
@@ -248,10 +299,18 @@ function evaluateTestQuality({coverage, outcomes, faultTrials, resourceReceipt, 
        /^[a-f0-9]{64}$/.test(f.baselineSha256||'')&&/^[a-f0-9]{64}$/.test(f.faultSha256||'')&&f.baselineSha256!==f.faultSha256)detected++;
   }
   const faultDetection=ratio(detected,trials.length);
+  const repeat=compareTestVerificationRuns(repeatRuns?.first,repeatRuns?.second);
+  // The pair must include the exact primary evidence used by this evaluator;
+  // a green pair from a different run cannot authorize the current run.
+  const primary=repeatRuns?.first;
+  const repeatedEvidenceMatches=repeat.verified&&primary.outcomes===outcomes&&primary.summary.coverage===coverage;
   const metrics=[...Object.values(coveragePercent),measuredRelevance,resourceEfficiency,faultDetection];
+  const repeatTargetsMet=repeatedEvidenceMatches&&Object.values(repeat.coverageFloor).every(v=>v>=threshold);
   return {threshold,coveragePercent,measuredRelevance,resourceEfficiency,efficiency:resourceEfficiency,faultDetection,useful,duplicate,
-    coverageComplete:coverage?.complete===true,
-    measuredTargetsMet:coverage?.complete===true&&metrics.every(v=>v!==null&&v>=threshold),
-    accepted:coverage?.complete===true&&metrics.every(v=>v!==null&&v>=threshold)&&!!independentRecord&&typeof authenticateEvidence==='function'&&authenticateEvidence(independentRecord,{coverage,outcomes,faultTrials,resourceReceipt})===true};
+    coverageComplete:coverage?.complete===true,repeatVerified:repeatedEvidenceMatches,repeatCoverageFloor:repeatedEvidenceMatches?repeat.coverageFloor:null,
+    measuredTargetsMet:coverage?.complete===true&&repeatTargetsMet&&metrics.every(v=>v!==null&&v>=threshold),
+    accepted:coverage?.complete===true&&repeatTargetsMet&&metrics.every(v=>v!==null&&v>=threshold)&&!!independentRecord&&typeof authenticateEvidence==='function'&&authenticateEvidence(independentRecord,{coverage,outcomes,faultTrials,resourceReceipt,repeatRuns})===true};
 }
 module.exports.evaluateTestQuality=evaluateTestQuality;
+module.exports.isTestSourcePath=isTestSourcePath;
+module.exports.compareTestVerificationRuns=compareTestVerificationRuns;
