@@ -182,12 +182,22 @@ test('measurement reporter distinguishes valid claim data, invalid controls and 
 test('99 percent quality acceptance rejects missing, duplicate, subthreshold and unverified evidence',t=>{
   const {evaluateTestQuality}=require('../src/testLifecycle');
   const measurement=i=>({schemaVersion:1,testFile:'test/testLifecycle.test.js',testName:'synthetic',hypothesisId:'synthetic quality gate',caseId:'case-'+i,metric:'count',unit:'count',operator:'eq',expected:1,observed:1,controlObserved:0,passed:true,controlFailed:true,durationMs:1});
-  const outcomes=Array.from({length:100},(_,i)=>({runId:'synthetic-quality-run',sourceCommit:'c'.repeat(40),status:'passed',measurementStatus:i===99?'execution-only':'measured-claim',measurements:[measurement(i)]}));
-  const coverage={complete:true,totalLineCount:100,coveredLineCount:99,totalBranchCount:100,coveredBranchCount:99,totalFunctionCount:100,coveredFunctionCount:99};
+  const outcomes=Array.from({length:100},(_,i)=>({runId:'synthetic-quality-run',sourceCommit:'c'.repeat(40),caseId:'receipt-case-'+i,file:'test/testLifecycle.test.js',fileSha256:'a'.repeat(64),status:'passed',measurementStatus:i===99?'execution-only':'measured-claim',measurements:i===99?[]:[measurement(i)]}));
+  const totals={totalLineCount:100,coveredLineCount:99,totalBranchCount:100,coveredBranchCount:99,totalFunctionCount:100,coveredFunctionCount:99};
+  const coverage={complete:true,inventoryFiles:1,measuredFiles:1,missingFiles:[],...totals,perFile:[{path:'src/testLifecycle.js',sourceSha256:'b'.repeat(64),...totals}]};
+  const summaryFor=(runId,cov=coverage)=>({runId,sourceCommit:'c'.repeat(40),testOutcomes:100,measuredClaims:99,executionOnly:1,unattributedMeasurements:0,unverifiedClaimMeasurements:0,summary:{counts:{tests:100,passed:100},success:true},coverage:cov});
+  const secondOutcomes=outcomes.map(x=>({...x,runId:'synthetic-repeat-run'}));
+  const repeatRuns={first:{summary:summaryFor('synthetic-quality-run'),outcomes},second:{summary:summaryFor('synthetic-repeat-run'),outcomes:secondOutcomes}};
+  const {compareTestVerificationRuns}=require('../src/testLifecycle');
+  assert.equal(compareTestVerificationRuns(repeatRuns.first,repeatRuns.second).verified,true);
+  const weaker={...coverage,coveredBranchCount:98,perFile:[{...coverage.perFile[0],coveredBranchCount:98}]};
+  const varying={...coverage,totalBranchCount:200,coveredBranchCount:198,perFile:[{...coverage.perFile[0],totalBranchCount:200,coveredBranchCount:198}]};
+  const varied=compareTestVerificationRuns(repeatRuns.first,{...repeatRuns.second,summary:summaryFor('synthetic-repeat-run',varying)});
+  assert.equal(varied.verified,true);assert.equal(varied.coverageFloor.branches,99);
   const faultTrials=Array.from({length:100},(_,i)=>({id:'fault-'+i,baselinePassed:true,faultExecuted:true,faultDetected:i!==99,baselineSha256:'a'.repeat(64),faultSha256:'b'.repeat(64)}));
   const record={id:"synthetic independently checked fixture"};
   const resourceReceipt={method:'isolated-cpu-attribution-v1',runId:'synthetic-quality-run',sourceCommit:'c'.repeat(40),receiptSha256:'d'.repeat(64),totalCpuMicros:100000,usefulCpuMicros:99000};
-  const proof={coverage,outcomes,faultTrials,resourceReceipt,independentRecord:record,authenticateEvidence:(r,e)=>r===record&&e.resourceReceipt===resourceReceipt};
+  const proof={coverage,outcomes,faultTrials,resourceReceipt,repeatRuns,independentRecord:record,authenticateEvidence:(r,e)=>r===record&&e.resourceReceipt===resourceReceipt&&e.repeatRuns===repeatRuns};
   const badControl={t,testFile:'test/testLifecycle.test.js',hypothesisId:'QUALITY-99-FAIL-CLOSED',caseId:'bad-control-fixture',metric:'refusals',unit:'count',operator:'eq',expected:1,observe:()=>1,negativeControl:()=>1};
   // A passing negative control must make the measurement fail. Use a fixture
   // diagnostic sink: an intentionally refused fixture is not positive evidence.
@@ -209,6 +219,39 @@ test('99 percent quality acceptance rejects missing, duplicate, subthreshold and
     ['invalid-cost-denominator',{...proof,resourceReceipt:{...resourceReceipt,totalCpuMicros:0},authenticateEvidence:()=>true}],
     ['useful-cost-exceeds-total',{...proof,resourceReceipt:{...resourceReceipt,usefulCpuMicros:100001},authenticateEvidence:()=>true}],
     ['invalid-method',{...proof,resourceReceipt:{...resourceReceipt,method:'test-count'},authenticateEvidence:()=>true}],
+    ['single-run-only',{...proof,repeatRuns:undefined,authenticateEvidence:()=>true}],
+    ['same-run-replay',{...proof,repeatRuns:{first:repeatRuns.first,second:repeatRuns.first},authenticateEvidence:()=>true}],
+    ['repeat-coverage-below-threshold',{...proof,repeatRuns:{...repeatRuns,second:{...repeatRuns.second,summary:summaryFor('synthetic-repeat-run',weaker)}},authenticateEvidence:()=>true}],
+    ['repeat-wrong-source',{...proof,repeatRuns:{...repeatRuns,second:{...repeatRuns.second,summary:{...repeatRuns.second.summary,sourceCommit:'e'.repeat(40)}}},authenticateEvidence:()=>true}],
+    ['repeat-unbound-test',{...proof,repeatRuns:{...repeatRuns,second:{...repeatRuns.second,outcomes:secondOutcomes.map((x,i)=>i===0?{...x,file:null}:x)}},authenticateEvidence:()=>true}],
+    ['repeat-missing-case',{...proof,repeatRuns:{...repeatRuns,second:{...repeatRuns.second,outcomes:secondOutcomes.slice(1)}},authenticateEvidence:()=>true}],
   ];
   for(const [caseId,bad] of cases)measureTestCase({t,testFile:'test/testLifecycle.test.js',hypothesisId:'QUALITY-99-FAIL-CLOSED',caseId,metric:'quality acceptance',unit:'count',operator:'eq',expected:1,observe:()=>Number(evaluateTestQuality(proof).accepted),negativeControl:()=>Number(evaluateTestQuality(bad).accepted)});
+});
+
+test('measurement reporter binds the existing imported cadence test source but rejects unrelated support and spoofed files',async t=>{
+ const reporter=require('../src/testMeasurementReporter');
+ const helper='test/_testCadenceCore.js',name='registered imported cadence case',base={schemaVersion:1,testFile:helper,testName:name,hypothesisId:'CADENCE-SOURCE-IDENTITY',caseId:'imported-real-path',metric:'count',unit:'count',operator:'eq',expected:1,observed:1,controlObserved:0,durationMs:1,passed:true,controlFailed:true};
+ const event=(type,file)=>({type,data:{file:path.resolve(file),name,line:11,nesting:0,details:{duration_ms:1},...(type==='test:diagnostic'?{message:'CRUCIBLE_TEST_MEASUREMENT:'+JSON.stringify(base)}:{})}});
+ async function run(eventFile,diagnosticFile){
+  const rows=[];for await(const line of reporter([event('test:diagnostic',diagnosticFile),event('test:pass',eventFile),{type:'test:summary',data:{counts:{tests:1,passed:1,failed:0,cancelled:0,skipped:0,todo:0},success:true,duration_ms:1}}]))rows.push(JSON.parse(line));return rows;
+ }
+ const actual=await run(helper,helper),spoofed=await run('test/testCadence.test.js',helper),arbitrary=await run('src/testCadence.js',helper);
+ assert.equal(actual[0].file,helper);assert.equal(actual[0].fileSha256,require('node:crypto').createHash('sha256').update(fs.readFileSync(helper)).digest('hex'));
+ assert.equal(spoofed[0].measurementStatus,'execution-only');assert.equal(arbitrary[0].file,null);
+ bound(t,'registered-helper-attribution',()=>Number(actual[0].measurementStatus==='measured-claim'),()=>Number(spoofed[0].measurementStatus==='measured-claim'),'source-bound claim count');
+});
+
+test('actual Git checkout detects CRLF drift and exact scoped override restores native blob bytes',t=>{
+ const {execFileSync}=require('node:child_process'),{verifyCheckoutSourceBytes}=require('../src/testMeasurementReporter');
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'crucible-byte-identity-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ const git=(args,env=process.env)=>execFileSync('git',args,{cwd:root,env,stdio:['ignore','pipe','pipe']});
+ git(['init','-q']);git(['config','user.name','Synthetic fixture']);git(['config','user.email','[REDACTED_EMAIL]']);git(['config','core.autocrlf','false']);
+ fs.mkdirSync(path.join(root,'src'));fs.mkdirSync(path.join(root,'test'));const src='src/example.js',testFile='test/example.test.js';
+ for(const p of [src,testFile])fs.writeFileSync(path.join(root,p),'first\nsecond\n');
+ git(['add','src','test']);git(['commit','-qm','original bytes']);
+ const checkout=autocrlf=>{for(const p of [src,testFile])fs.rmSync(path.join(root,p));git(['checkout','HEAD','--',src,testFile],{...process.env,GIT_CONFIG_COUNT:'1',GIT_CONFIG_KEY_0:'core.autocrlf',GIT_CONFIG_VALUE_0:autocrlf});return verifyCheckoutSourceBytes(root)};
+ const drift=checkout('true');assert.equal(drift.checked,2);assert.deepEqual(drift.mismatches,[src,testFile]);assert.equal(drift.verified,false);
+ const fixed=checkout('false');assert.equal(fixed.checked,2);assert.deepEqual(fixed.mismatches,[]);
+ bound(t,'exact-checkout-bytes',()=>Number(fixed.verified),()=>Number(drift.verified),'raw Git blob identity');
 });
