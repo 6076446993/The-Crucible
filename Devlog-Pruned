@@ -2,6 +2,603 @@
 
 Append-only ledger, on the reference-only `Archive` branch, of the *entire* DEVLOG.md content exactly as it stood immediately before each prune of its Command log archive on `development` (see AGENTS.md) - the full file, not just the session(s) the prune removed. Newest first. Retention floor: at least 365 days of pruned history is always kept - a snapshot is trimmed only once it is older than that. Capacity starts at 50 snapshots and doubles automatically (100, 200, ...) whenever more than that many snapshots fall within the 365-day floor, so the count never forces a trim on its own. Anything trimmed remains retrievable via `git log -p Devlog-Pruned` on `Archive`.
 
+## Snapshot: 2026-12-30T19:07:59.000Z — pruned by commit 159c75e
+
+Plain-language summary: Addressed the remaining claimed unmeasured tests with actual controlled Perplexity and Git index evidence, preserving every original test boundary and prior recovery hold.
+
+Session(s) this prune removed from DEVLOG.md:
+- char-test-refinement-gap-20261228 — 2026-12-28T15:44:16.452Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
+
+Full DEVLOG.md content immediately before this prune:
+
+```markdown
+### Session: key-manager-scope-correction-20261009 — 2026-10-09T22:45:00-04:00 — Codex — mode:regular
+
+Plain-language summary: Corrected the key-manager scope after owner clarification. The manager governs only Crucible project encryption keys (raw intake and oversight-vetted custody); it does not govern Nexus coding credentials, OIDC runners, coding commands, or unrelated project access. The temporary Nexus gateway integration was removed. R8, raw/vetted custody, Archive, and `main` were not changed.
+
+- `route:prewrite` — completed 2026-10-09T22:37:23-04:00, exit 0; selected `crucible-core` → `6076446993/The-Crucible` → `development`.
+- `scope correction` — removed the Nexus runner integration from the manager, dashboard, registry, package scripts, security document, and tests.
+- `verification boundary` — the cleanup is local development work; no Nexus credential was read or changed, and no hosted coding or R8 evidence is claimed.
+
+### Session: shared-monitor-app-key-manager-20261009 — 2026-10-09T22:55:00-04:00 — Codex — mode:regular
+
+Plain-language summary: Wired the existing monitor GitHub App installation as an optional identity source for the Crucible key-manager workflow, while preserving separate authority. The monitor still receives only a read-only installation token; only the manual development key-manager workflow receives the App identity and may write Crucible Actions secrets and development registry fingerprints. The monitor token itself is never passed to key management.
+
+- `route:prewrite` — completed 2026-10-09T22:54:32-04:00, exit 0; selected `crucible-core` → `6076446993/The-Crucible` → `development`.
+- `workflow wiring` — key manager now accepts dedicated App secrets first, then the existing monitor App client ID/private key as a same-installation fallback; no new App installation is required.
+- `authority checks` — monitor permissions remain checks/pull-requests/metadata read; key-manager workflow remains manual, development-only, and `contents: write` for registry publication.
+- `remaining external action` — the installed App must actually have Actions-secrets write and development Contents write permissions; no credential value was read or exposed by this change.
+
+### Session: authoritative-security-research-mapping-20261009 — 2026-10-09T20:00:00-04:00 — Codex — mode:regular
+
+Plain-language summary: Reviewed authoritative key-management, identity, secrets, API, and GitHub Actions guidance and mapped it to Crucible's existing candidate-only controls and development tests. No credentials, durable learning state, R8 behavior, pipeline name, Archive, or `main` changed.
+
+- `route:prewrite` — completed 2026-10-09T19:54:36-04:00, exit 0; selected `crucible-core` for the four governing paths.
+- `web research` — completed 2026-10-09T19:56:00-04:00, exit 0; reviewed NIST SP 800-57/SP 800-63-4, OWASP Secrets Management, GitHub Secure Use/Secrets/OIDC, and IETF OAuth references.
+- `Coursera syllabus inspection` — completed 2026-10-09T19:52:00-04:00, exit 0; inspected Vault, Azure DevOps secrets, API security, and Johns Hopkins DevSecOps course pages as non-authoritative candidate material.
+- `documentation update` — completed 2026-10-09T20:00:00-04:00, exit 0; added source observations, control mappings, and falsifiable development-only tests.
+- `focused verification` — completed 2026-10-09T20:05:00-04:00, exit 0; 39/39 focused tests, JSON parse, `npm run validate`, `npm run audit:security`, `npm run audit:circulation`, and `git diff --check` passed. `audit:handoff` remains blocked by its pre-existing exact-range boundary requirement.
+
+### Session: key-manager-least-privilege-hardening-20261009 — 2026-10-09T16:50:00-04:00 — Codex — mode:regular
+
+Plain-language summary: Corrected the custody key-manager workflow to retain the write capability required for registry publication while keeping checkout credentials disabled and App-token authentication explicit.
+
+- Retained `contents: write` because the key manager must publish non-secret registry fingerprints; the workflow remains manual and development-only.
+- Disabled checkout credential persistence and configured the App token for the intentional registry push.
+- Preserved the existing pipeline name, manual development-only boundary, ciphertext/key cleanup, and explicit R8 exclusion.
+- Local workflow lint and key-manager/security tests pass; hosted App-authority execution remains required for final proof.
+- No credentials, raw/vetted state, R8, Archive, or `main` changed.
+- Added an explicit preflight that fails closed on missing `CRUCIBLE_KEY_MANAGER_APP_ID` or `CRUCIBLE_KEY_MANAGER_PRIVATE_KEY` before key generation; values are never printed.
+
+### Session: cybersecurity-research-progression-20261009 — 2026-10-09T16:40:00-04:00 — Codex — mode:regular
+
+Plain-language summary: Started a staged cybersecurity research progression from university foundations through advanced engineering and current standards, while preserving Crucible’s existing pipeline name and candidate-only gates.
+
+- Recorded MIT OpenCourseWare and Stanford CS155 foundations, then NIST Zero Trust and SSDF advanced material, followed by NIST CSF 2.0, CIS Controls v8.1, OWASP ASVS, RFC 9700, and the NIST SSDF 1.2 draft status.
+- Added twelve bounded security technique candidates spanning threat modeling, least privilege, secure supply chain, audit/incident readiness, vulnerability feedback, authorization-flow verification, and the previously implemented custody controls.
+- Added `governingDocuments/cybersecurity-research-program.json`; no policy activation, durable learning promotion, raw/vetted state, R8, Archive, or `main` change occurred.
+
+### Session: security-hardening-release-plan-20261009 — 2026-10-09T16:20:00-04:00 — Codex — mode:regular
+
+Plain-language summary: Added the owner-approved security-hardening model to the existing scientific-learning release plan without renaming or splitting the Crucible pipeline.
+
+- Documented zero-trust authorization, custody micro-segmentation, one-way evidence flow, encrypted recovery/key management, endpoint/media controls, and continuous fail-closed verification as existing pipeline boundaries and candidate-learning controls.
+- Preserved the candidate-only boundary: these controls do not become active policy or promoted knowledge without durable custody, controlled testing, negative/regression evidence, contradiction analysis, distinct verification, exact-tip hosted proof, and owner authorization.
+- Recorded that the bounded `Cybersecurity` discovery topic uses the existing research providers and 50-topic ceiling.
+- No raw/vetted state, R8, Archive, or `main` changed.
+
+### Session: cybersecurity-research-topic-20261009 — 2026-10-09T16:00:00-04:00 — Codex — mode:regular
+
+Plain-language summary: Added Cybersecurity as a bounded Crucible research topic so security/process improvements can be discovered through the existing governed research paths.
+
+- Added `Cybersecurity` to the model-pointer and Perplexity topic lists.
+- The topic remains candidate-only: daily scheduling, the existing 50-topic ceiling, trusted-domain/source admission, retrieval, corroboration, controlled verification, contradiction handling, and promotion gates are unchanged.
+- No raw/vetted state, R8, Archive, or `main` changed; this is research-scope registration only.
+
+### Session: security-learning-pipeline-20261009 — 2026-10-09T15:30:00-04:00 — Codex — mode:regular
+
+Plain-language summary: Submitted six owner-provided security/process techniques to Crucible’s governed learning path as candidate-only evidence and wired pipeline controls that enforce zero trust, segmentation, one-way evidence, encrypted recovery, endpoint protection, and continuous inhibition.
+
+- Added `src/securityLearning.js`, `src/securityLearningCli.js`, `governingDocuments/security-learning-techniques.json`, and `governingDocuments/security-learning-pipeline.md`; registered the adapter in circulation and security test cadence, plus `npm run learning:security-techniques`.
+- The manifest is explicitly `candidate-only`; missing durable learning custody returns without writing and promotion is always false.
+- Verification: focused security-learning tests 3/3; full `npm run test:all` 1030/1030; workflow lint, validation, and circulation audit passed.
+- No raw/vetted state, R8, Archive, or `main` changed. Durable hosted submission remains pending until the project-bound learning root/key is configured.
+
+### Session: key-manager-zero-trust-hardening-20261009 — 2026-10-09T15:15:00-04:00 — Codex — mode:regular
+
+Plain-language summary: Hardened the automated key manager against wrong-repository, wrong-branch, push-trigger, and unreviewed external-KMS execution while retaining only redacted recovery metadata.
+
+- Commit `a096eae` adds exact `6076446993/The-Crucible` + `development` + manual-dispatch enforcement, with external KMS explicitly refusing until a reviewed broker/OIDC contract exists.
+- The workflow retains a redacted 90-day lifecycle artifact containing key ids, fingerprints, context, and `r8: excluded`; it never uploads key material or plaintext custody.
+- Verification: focused key-manager/policy/dashboard tests 7/7; full `npm run test:all` 1027/1027; workflow lint, validation, security, and circulation audits passed.
+- No raw/vetted state, R8 canary, Archive, or `main` changed. Hosted App/OIDC capability is still pending configuration and exact-run proof.
+
+### Session: automated-source-bundle-key-manager-20261009 — 2026-10-09T15:00:00-04:00 — Codex — mode:regular
+
+Plain-language summary: Added the development-only automated custody-key manager so raw and vetted keys can be bootstrapped or rotated without a human copying key values through chat; the workflow fails closed until its narrowly scoped GitHub App authority exists, and R8 remains explicitly separate.
+
+- Implemented `src/sourceBundleKeyAutomation.js` in commit `101d467`: generates fresh 32-byte raw/vetted keys in runner memory/temp storage, retains prior values only during governed rotation, and emits only redacted key ids/fingerprints.
+- Added `.github/workflows/source-bundle-key-manager.yml`, manual and development-only, using a narrowly scoped GitHub App token plus `gh secret set`; it commits only non-secret registry fingerprints and always destroys runner key material.
+- Added governing documentation and focused tests; no key values, raw/vetted state, Archive, R8 canary, or `main` were touched.
+- Verification: focused key-manager/dashboard tests 6/6; `npm run test:all` 1024/1024; `npm run lint:workflows`, `npm run validate`, and `npm run audit:circulation` passed.
+- Remaining capability blocker: the repository still needs the GitHub App installation and repository secrets `CRUCIBLE_KEY_MANAGER_APP_ID` and `CRUCIBLE_KEY_MANAGER_PRIVATE_KEY`; hosted bootstrap/rotation evidence has not yet run.
+
+### Session: source-bundle-key-manager-20261009 — 2026-10-09T00:00:00.000Z — Codex — mode:regular
+
+Plain-language summary: Added a fail-closed, non-secret key identity and rotation preflight so raw custody and R8 cannot start with an absent, malformed, or silently replaced encryption key.
+
+- Implemented `src/sourceBundleKeyManager.js`; it validates 32-byte base64 secrets and compares their SHA-256 fingerprints with checked-in metadata, without persisting or printing secret values.
+- Added `governingDocuments/source-bundle-key-registry.json` as the non-secret registry. It intentionally remains owner-registration blocked until the real current key ID and fingerprint are supplied; placeholders are not accepted by preflight.
+- Wired the preflight before clone/decrypt in `.github/workflows/raw-custody-publisher.yml` and `.github/workflows/r8-executable-canary-publisher.yml`, preventing another run from touching custody when the key is missing or mismatched.
+- Added focused tests. `node --test test/sourceBundleKeyManager.test.js test/hostedSourceBundle.test.js test/rawCustodyPublisher.test.js` passed 19/19 locally.
+- No raw/vetted state, Archive, main, or historical ciphertext was changed. R8 remains blocked because the original key/plaintext source-of-truth is unavailable; this prevention layer does not fabricate recovery evidence.
+- Next safe action: owner registers the real raw-intake key ID/fingerprint and creates `CRUCIBLE_SOURCE_BUNDLE_KEY` in GitHub repository secrets, then an exact-tip hosted preflight/R8 run can proceed if an approved plaintext rebuild is available.
+
+### Session: java-constructor-verifier-normalization-20260928 — 2026-09-28T19:20:19.755Z — Codex — mode:work
+
+Plain-language summary: The hosted semantic proof was still failing on Windows because Java compiler symbol names differ across JDK generations. The verifier now normalizes the constructor identity before evaluating the same independent source-tree proof.
+- Corrected Java hosted-proof compilation/verifier portability across the Windows JDK and modern JDK runners — started 2026-09-28T19:24:01.592Z, finished 2026-09-28T19:24:01.592Z, exit 0 correction. The remaining CRU-0006 is the owner-scoped GitHub security-settings credential returning HTTP 401.
+
+- Updated the Java hosted-proof verifier to normalize constructor identities across JDK versions — started 2026-09-28T19:20:19.755Z, finished 2026-09-28T19:20:19.755Z, exit 0.
+- The runtime experiment remains real and independent; no test was weakened or skipped.
+ - Synchronized the stable four-bucket test-classification snapshot to the exact explicit Code registry after the imported learning/test-lifecycle tests were registered; no category was changed — started 2026-09-30T01:54:00.000Z, finished 2026-09-30T01:54:00.000Z, exit 0.
+
+### Session: java-semantic-and-accountability-correction-20260928 — 2026-09-28T19:17:16.871Z — Codex — mode:work
+
+Plain-language summary: Hosted verification exposed two real issues: the Java semantic test was invoking java instead of javac, and historical released mutation claims disappeared from the ten-session DEVLOG window. The Java test now uses the compiler explicitly, and accountability remains discoverable through the retained archive/index.
+
+- Corrected the Java semantic test to pass the actual javac executable separately from java — started 2026-09-28T19:17:16.871Z, finished 2026-09-28T19:17:16.871Z, exit 0 correction.
+- Completed Java 8 compatibility in the semantic helper so hosted Windows JDK 8 can compile the real analyzer — started 2026-09-28T19:17:16.871Z, finished 2026-09-28T19:17:16.871Z, exit 0 correction.
+- Preserved released mutation-claim accountability across DEVLOG pruning without retiring historical evidence — started 2026-09-28T19:17:16.871Z, finished 2026-09-28T19:17:16.871Z, exit 0 correction.
+
+### Session: historical-accountability-index-20260928 — 2026-09-28T18:57:42.851Z — Codex — mode:work
+
+Plain-language summary: Restored durable discoverability for released mutation claims after the inline DEVLOG archive was pruned. Historical claims remain indexed in the current DEVLOG, while full pre-prune snapshots remain on Archive.
+
+- Corrected AI-HANDOFF.json and DEVLOG.md timestamps to the actual execution time — started 2026-09-28T18:57:42.851Z, finished 2026-09-28T18:57:42.851Z, exit 0.
+- Kept the affected-path digest bound to exactly AI-HANDOFF.json and DEVLOG.md — started 2026-09-28T18:59:40.327Z, finished 2026-09-28T18:59:40.327Z, exit 0.
+- No runtime gate or test was weakened — started 2026-09-28T18:59:40.327Z, finished 2026-09-28T18:59:40.327Z, exit 0.
+- Corrected the authorized-repair commit identity from a non-allow-listed email to the privacy-approved `git@github.com` identity so Auto Repair cannot trigger its own privacy gate — started 2026-09-28T19:09:11.948Z, finished 2026-09-28T19:09:11.948Z, exit 0.
+- Made the Java semantic helper source-compatible with the JDK 8 runner by replacing Java 9+ APIs (`Path.of`, `HexFormat`, `List.of`, Stream `toList`) with Java 8-compatible equivalents while retaining the same compiler-tree measurement — started 2026-09-28T19:11:38.955Z, finished 2026-09-28T19:11:38.955Z, exit 0.
+- Recorded the released mutation claim `resolve-additive-diagnostics-conflict` (openai) in DEVLOG.md as required by AI conflict governance — started 2026-09-28T19:01:12.326Z, finished 2026-09-28T19:01:12.326Z, exit 0.
+
+### Session: hosted-handoff-digest-rebind-20260928191000 — 2026-09-28T19:10:00.000Z — Codex — mode:work
+
+Plain-language summary: The hosted AI handoff gate correctly rejected a stale affected-path digest after the preceding cadence/Windows correction. The correction changed exactly AI-HANDOFF.json, DEVLOG.md, src/semanticAnalysis.js, and test/toolchainCirculation.test.js; the handoff record is now rebound to that exact four-file scope without weakening the handoff gate.
+
+- Confirmed the hosted failure was CRU-0045 path-custody mismatch, not a runtime test failure.
+- Rebound the route record to the exact four-file commit scope.
+- No tests or security gates were weakened.
+
+### Session: crucible-pr-monitor-required-gate-20260928190000 — 2026-09-28T19:00:00.000Z — Codex — mode:work
+
+Plain-language summary: The Crucible PR monitor is now the aggregate PR gate without a recursive monitor loop. It waits for the other PR checks to finish, ignores its own check and the required block check, and the required block check waits for the monitor's result on the exact PR head.
+
+- Diagnosed the repository ruleset: block is the required status check for main.
+- Added bounded monitor settling and excluded the monitor and block checks from the aggregate.
+- Changed block-pr-7.yml to wait for the monitor result; locked monitoring PRs still fail immediately.
+- Removed the duplicate push trigger from the PR monitor.
+- Added regression tests for monitor settling and the monitor-to-block dependency.
+- No secret values were read or written. CRUCIBLE_MONITOR_READ_TOKEN remains required for cross-repository monitoring.
+
+# Development log
+
+## Shared AI handoff
+
+- 2026-12-28T15:52:23.826Z, char-8ba442d2aafb54ada5f52f8b: See dev plan AI-HANDOFF.json.activePlan.testRefinement9920261228.currentCheckpoint. Actual Windows catalog failure, incorrect test attribution and cross-file measurement claim reproduced and repaired locally; Node20/24 full 1363/1363. 99% remains OPEN.
+
+- 2026-12-28T15:44:16.452Z, char-8ba442d2aafb54ada5f52f8b: See dev plan AI-HANDOFF.json.activePlan.testRefinement9920261228.currentCheckpoint. Node20/24 full local 1362/1362; six source gaps now exercised, 12 measured cases, 99% NOT achieved. Hosted verification needed. Existing P0 and independent holds unchanged.
+
+- 2026-12-28T15:25:04.956Z, char-8ba442d2aafb54ada5f52f8b: See dev plan AI-HANDOFF.json.activePlan.testRefinement9920261228. Owner approved two-path handoff; 1359/1359 local, measurement and mutation controls confirmed; 99% target not achieved, all original work and holds preserved. Native matrix pending.
+
+- 2026-12-28T14:11:49.469Z, char-8ba442d2aafb54ada5f52f8b: Owner-approved scoped #49-03/07 transfer and containment. See dev plan AI-HANDOFF.json.activePlan.scopedRepairContinuation49030720261228. Prior exact 9/9 native Self-Test and scheduled diagnostics passed; active unsafe Auto-Repair disabled. Other ownership, 75 historical work IDs and all P0/Oversight holds unchanged. Source integration pending.
+
+
+- 2026-12-28T09:25:56.088Z, char-8ba442d2aafb54ada5f52f8b: Owner authorized the scoped native handoff. See dev plan AI-HANDOFF.json.activePlan.scopedNativeHandoff20261228. Existing original owner retained all out-of-scope paths; historical work and P0/independent holds unchanged. Native integration pending.
+
+
+- 2026-10-22T00:18:07.409Z, 01a15f5f-9f1a-71eb-bf6d-31d0462920e7: Owner-directed transfer of24existing claims recorded through native handOffClaim. See dev plan AI-HANDOFF.json.activePlan.ownerDirectedRunnerTakeover20261022. Exact session differs from original. Old process/private state and canonical chat attachment remain unverified; all recovery/escrow-first holds retained. Detector isolated,30tests passed,not activated. Transferred predecessor task IDs: owner-transfer-20261019-c64271426470, owner-transfer-20261019-b7fd20483cff, owner-transfer-20261019-733af0096c98, owner-transfer-20261019-ffe0dd25bb54, owner-transfer-20261019-bb7b10d8ac7b, owner-transfer-20261019-434458a72af3, owner-transfer-20261019-1c041d2a362a, owner-transfer-20261019-af3d6114a6cd, owner-transfer-20261019-1a2c3126f2d7, owner-transfer-20261019-3b85ad4946d8, owner-transfer-20261019-a99e38efbc29, owner-transfer-20261019-22f3289b8ce5, owner-transfer-20261019-95ba712a76a7, owner-transfer-20261019-741d3f77ef3f, owner-transfer-20261019-caf4755999da, owner-transfer-20261019-9f23636205f4, owner-transfer-20261019-85ac88a7a5c4, owner-transfer-20261019-8d01ee050da9, owner-transfer-20261019-79a788c96d1a, owner-transfer-20261019-5228e04adb85, owner-transfer-20261019-093f798c7242, owner-transfer-20261019-3a323cb84076, p0-raw-history-authentication-20261019, execution-research-escrow-first-20261019.
+
+- 2026-10-19T06:00:40.983Z, codex-work-7c11b0701d1a: Owner instruction now places protected versioned escrow FIRST before normal resumption. Existing handoff check requires dated research traceability, original resource references or a no-new-research reason, decision/limitations and escrow-first hold continuity. See dev plan AI-HANDOFF.json.activePlan.ownerTakeover20261019.researchAndEscrowFirst.38focused pass after5red regressions; hosted pending. Real escrow not provisioned;78pointers remain0submissions/0ACKs.
+
+- 2026-10-19T05:42:27.459Z, codex-work-7c11b0701d1a: Owner repair order integrated existing OversightPR5 ascc2f242e after7red custody cases/37Node+2Python passing tests. Independent main39205734250now verifies current hashed chunks/exact migrated identity, then fails actual AES-GCM authentication with its retained key; no vetted publication. See dev plan AI-HANDOFF.json.activePlan.ownerTakeover20261019.oversightCompatibilityRepair. Historical-key/cold-restore acceptance and78source intake remain held.
+
+- 2026-10-19T05:20:41.290Z, codex-work-7c11b0701d1a: Exact179f8e2 RAW history scan39203552123verified both existing slots(3c38a04e/918e00cb), only1of6ciphertext populations; all7commits10manifest occurrences and failed evidence preserved. See dev plan AI-HANDOFF.json.activePlan.ownerTakeover20261019.historicalRawAudit and authoritative exact-SHA execution checkpoint https://github.com/6076446993/The-Crucible/issues/49#issuecomment-6260263873. Oldest ae53key, full-history/independent recovery and all78pointer admissions remain held. No storage savings or release claimed.
+
+- 2026-10-19T05:14:19.910Z, codex-work-7c11b0701d1a: ad476e9actual historical RAW scan39203243529authenticated1of6versions,5failed,7commits10manifest occurrences; ciphertext hashes verified and cleanup completed. Current authenticated population29799candidates/541source records/425original files. macOS fixture failure and non-secret key-slot follow-up recorded in dev plan AI-HANDOFF.json.activePlan.ownerTakeover20261019.historicalRawAudit. Independent recovery and78source intake remain held.
+
+- 2026-10-19T05:10:05.196Z, codex-work-7c11b0701d1a: Existing hostedRecovery/retained-custody inventory now authenticates advertised RAW historical and alternate manifests with existing key slots;8focused/1283full native passed. See dev plan AI-HANDOFF.json.activePlan.ownerTakeover20261019.historicalRawAudit for red tests, limitations and hosted-pending status. Recovery-only, original P0 order and78source hold retained.
+
+- 2026-10-19T05:04:39.606Z, codex-work-7c11b0701d1a: Owner-directed native handoff transferred22existing scopes with predecessor records and all75work-ledger items unchanged. See dev plan AI-HANDOFF.json.activePlan.ownerTakeover20261019. Existing containment598ffab4 software/CI already verified; recovery-only and independent custody holds retained.
+
+- 2026-10-18T05:37:03.555Z, codex-work-e6f97bc625e2: Native workshop/Testing Organ integration ebf609a passed all9Self-Test jobs39100386339,CodeQL39100386336 and handoff/conflict. Key containment source is now prepared for exact-tip publication with1281native/126focused passes and synthetic-fixture cleanup. See activePlan.ownerTransfer20261018 plus existing issue49checkpoint6246082002 for exact containment hosted outcomes. Actual protected versioned backend/custodian/history/Oversight acceptance remain blocked; no key/ciphertext mutations or recovery release.
+
+- 2026-10-18T05:28:48.068Z, codex-work-e6f97bc625e2: Original ordered P0 continuation now locally applies reviewed key-publication stop before generation/secret/metadata writes and native key-lineage preservation.126focused/1281full native0fail0skip; guard all3modes exit2 and malformed-config diagnostics redact contents. See dev plan AI-HANDOFF.json.activePlan.ownerTransfer20261018.keyContainment/independentRecoveryBlockers. Publication held behind preceding exact-tip integration checks; real provider-backed versioned escrow, original historical keys/ciphertext and independent cold restore/Oversight remain blocked.
+
+- 2026-10-18T05:22:55.544Z, codex-work-e6f97bc625e2: Exact b9a4be7CodeQL/handoff/conflict passed; Windows39100105661/117594462208 correctly refused CRLF-converted pinned bytes. Added only directory-local LF attributes for exact pinned tools/tests, no hash normalization. Actual Git autocrlf regression fails before/passes after;1259/1259native0fail0skip,20focused pass. See activePlan.ownerTransfer20261018.integration.checkoutByteRepair; final hosted verification pending.
+
+- 2026-10-18T05:17:53.117Z, codex-work-e6f97bc625e2: Existing workshop/Testing Organ integration now1258/1258native pass,0fail0skip after real installed JDK compiler-module launcher resolved missing javac. No compiler/test substitution; no host installation. Fixture bytes retained in exact-hash encoded test/fixtures. See activePlan.ownerTransfer20261018.integration for initial refusals, native evidence and pending exact-tip hosted acceptance.
+
+- 2026-10-18T05:15:36.791Z, codex-work-e6f97bc625e2: Published owner transfer274a88a; native Testing Organ workshop adapter now128focused pass and1252/1258full native (same6missing-Java baseline failures), circulation57unchanged. See dev plan AI-HANDOFF.json.activePlan.ownerTransfer20261018.integration; exact-tip hosted integration pending. Recovery-only and independent key/cold-restore holds unchanged.
+
+- 2026-10-18T05:10:20.095Z, codex-work-e6f97bc625e2: Owner-authorized claim handoff recorded; see dev plan AI-HANDOFF.json.activePlan.ownerTransfer20261018 and unchanged original work ledger. Actual ZIP hash and isolated167Node/4Python checks verified. Existing scopes transferred through native handOffClaim; no old-process termination, private-work recovery or independent custody acceptance claimed.
+
+- 2026-10-17T08:30:18.658Z, codex-work-42efe8889a64: Same P0 identity containment published772d4d0;1190native/77focused/429prepush pass, CodeQL passed, full hosted matrix39017340489authoritative.453-file source/plan/history restore exact. Existing recoveryResearch.sources now preserves22underlying provided citations,2official API references and synthetic compression experiment6231755075:28cases/196exact roundtrips/56negative controls, raw truncated zstd partial-output finding retained. No live corpus/key changes, physical savings, research admissions or independent restoration acceptance. Original study digests remain qualified; see continuousCheckpoint and candidateIdentityCollisionRefusal.
+
+- 2026-10-17T08:23:58.600Z, codex-work-42efe8889a64: Resumed original actor after local snapshot rollback; verified old-history bundle and restored publishedf6b2858, whose full9platform matrix/CodeQL pass. Same issue49 P0 identity repair now3real baseline failures/77focused/1190full native pass; exact hosted follow-up required. Extended existing recoveryResearch.sources with4separate study/matrix records and linked references, preserving2unresolved source-digest qualifications. No authenticated research ACK/admission, historical replay, independent live recovery or physical savings. See activePlan.storageReductionIssue49.candidateIdentityCollisionRefusal and recoveryResearch.continuousCheckpoint.
+
+- 2026-10-17T03:52:25.935Z, codex-work-42efe8889a64: Reconciled implementation status back into existing plan/status and unchanged original ledger after ACK/outbox, timeout, empty-proof and full-suite CI repairs. See activePlan.planReconciliation and diagnosticImprovements.fullHostedRepositoryProof plus issue49comment6229273804 for authoritative hosted receipts. Native1186passes;453-file source/plan/history restoration exact, npm audit0. Independent all-history live restoration, distinct custody and physical reduction remain blocked; no normal resumption/R2/main.
+
+- 2026-10-17T03:48:58.835Z, codex-work-42efe8889a64: Same original diagnostics continuation reproduced CRLF-only workflow-contract false refusal and corrected terminator recognition; both checkout forms exercised. See activePlan.diagnosticImprovements.fullHostedRepositoryProof. ed3cd94 restored all453source/plan/history files exactly; no independent live-corpus or physical storage proof. Hosted follow-up remains required.
+
+- 2026-10-17T03:43:41.330Z, codex-work-42efe8889a64: Original diagnostics now restores required unconditional full repository Orchestrator baseline after hosted logs proved narrower cadence/selection coverage. See activePlan.diagnosticImprovements.fullHostedRepositoryProof;53focused/1186native passed, stronger hosted follow-up pending. P0f686ee6 all9platform jobs passed; no independent live recovery/storage acceptance. Original case-fold collision confirmed read-only in issue49comment6229163062; no historic IDs changed.
+
+- 2026-10-17T03:35:58.592Z, codex-work-42efe8889a64: Original pipeline-diagnostics AUD-03 zero-execution success fixed after2native red cases;55focused/1185native pass, no lifecycle/cadence relaxation. See activePlan.diagnosticImprovements.emptyProofRefusal. Published P0 f686ee6 has453file exact source/plan/Git-history restoration; hosted matrix still authoritative. Additional4primary storage/recovery references logged in issue49comment6229112493; physical metrics/independent live restore still blocked.
+
+- 2026-10-17T03:30:44.067Z, codex-work-42efe8889a64: Original pipeline-backup native ACK retention/atomic outbox/writer-lock continuation now passes44focused/1183full tests, including actualSIGKILL at3native journal stages and fresh-process exact child replay. See activePlan.recoverySystem.nativeSignalContinuity. Plan reconciliation publishedaeb8f34; hosted source/rollback verification next. Independent live recovery, all-key-history custody and physical storage remain blocked; no R2/main/normal resumption.
+
+- 2026-10-17T03:22:30.276Z, codex-work-42efe8889a64: Execution transport restored; preserved local9fb4c5f timeout fix. ALL-plan/open8issue/permanentPR11 reconciliation now synchronized into activePlan.planReconciliation and existing release/status records; all75ledger entries unchanged. Approved four-gate/two-store/managed-pack target remains inactive. See existing source41comment6228942588. Publish synchronized plan then continue original pipeline-backup ACK/outbox P0; independent historic restore/keys/physical storage remain blocked, no normal resumption/R2/main.
+
+- 2026-10-16T22:31:10.964Z, codex-work-42efe8889a64: Original pipeline-diagnostics follow-up closes graceful timeout exit0 acceptance. See activePlan.diagnosticImprovements.compilerInterruption.gracefulDeadlineFollowup;14semantic/1170native pass, hosted follow-up pending. Prior7bb5a49 all9Self-Test jobs passed. Production issue49/recovery external gates and original ordering remain unchanged.
+
+- 2026-10-16T22:21:33.903Z, codex-work-42efe8889a64: Production acceptance remains blocked; see activePlan.storageReductionIssue49.softwareVerification, remainingAcceptanceGates and unchanged workLedger. Latest executable source7bb5a49 passes1169native and13/13dedicated native analyzers on both Windows/Linux; CodeQL/handoff/conflict passed. Main matrix live38974519596 is authoritative. Exact453-file source/plan/Git-history restoration passed; no independent full-corpus restore, physical reduction, cleanup, R2 or main promotion. Original backup and diagnostics were resumed without changing priorities.
+
+- 2026-10-16T22:12:42.181Z, codex-work-42efe8889a64: Windows native Roslyn follow-up still requires NuGet machine settings roots; primary NuGet source and real child regression identify missing PROGRAMFILES fallback. See activePlan.diagnosticImprovements.compilerInterruption.dotnetIsolation.machineRootFollowup. Private machine/profile/cache paths now pass13semantic/1169native; hosted follow-up remains required, no acceptance fabricated.
+
+- 2026-10-16T22:07:59.492Z, codex-work-42efe8889a64: Corrected Oversight lookup through installed-repository discovery: exact repository ends in a period, accessible at78764a0. See activePlan.storageReductionIssue49.readOnlyPublisherReview; access is resolved, independent publisher authority remains separate. No Oversight mutations. Native .NET follow-up1169passed, hosted verification pending.
+
+- 2026-10-16T22:06:04.702Z, codex-work-42efe8889a64: Existing diagnostics continuation now supplies explicit private .NET/NuGet child paths after actual Windows native analyzer failure; see activePlan.diagnosticImprovements.compilerInterruption.dotnetIsolation.13semantic/1169native tests pass, exact hosted Windows follow-up pending. Storage target, independent retention/restore and original P0 recovery hold remain unaccepted.
+
+- 2026-10-16T22:00:53.337Z, codex-work-42efe8889a64: Original pipeline-diagnostics continuation reproduced and fixed compiler timeout accepted as exit0; see activePlan.diagnosticImprovements.compilerInterruption and unchanged task IDs/ages/priorities.12semantic and1168full native tests pass; hosted follow-up pending. Existing issue49/pipeline-backup external gates and owner recovery hold remain unchanged.
+
+- 2026-10-16T21:48:27.987Z, codex-work-42efe8889a64: Returned to existing pipeline-backup/P0 recovery continuation while issue49 independent retention, complete historical restore and physical reduction are externally blocked. See activePlan.recoverySystem.retainedProposalContinuation and unchanged workLedger. Native1167/1167 and45focused tests pass; exact-tip hosted verification pending; owner-file API/snapshot contract remains unresolved, no live intake/R2/main.
+
+- 2026-10-16T21:40:44.138Z, codex-work-42efe8889a64: Existing issue49 native integration adds optional queue-contained LEE registry/journal, authenticated encrypted objects, pinned signature checks and complete-current-population reconciliation. See activePlan.storageReductionIssue49; eight focused tests pass, final native/hosted checks pending. Production migration, historical independent restore and physical reduction remain unaccepted.
+
+- 2026-10-16T21:30:31.152Z, codex-work-42efe8889a64: Resumed existing issue49 storage task at cac6b938;30concurrent commits preserved. See activePlan.storageReductionIssue49 and handoffNotes for integration, actual baseline failures and external independent-custody dependencies. Current GitHub size59517884KiB; physical reduction and independent restoration unverified.
+
+- 2026-10-16T10:07:02.152Z, codex-work-42efe8889a64: Thirty-minute USER inactivity checkpoint/disconnect implemented locally in existing runtime and production host boundary; sixteen focused tests pass. See activePlan.attendedWorkerInactivity and handoffNotes for unavailable ChatGPT host integration and pending exact-tip verification. Recovery hold and original work retained.
+
+- 2026-10-16T10:00:45.532Z, codex-work-42efe8889a64: Owner-directed claim transfer recorded; see AI-HANDOFF.json.activePlan.ownerAuthorizedTakeover, attendedWorkerInactivity and handoffNotes. Thirty-minute USER inactivity disconnect selected. P0 recovery remains first; private predecessor work and process stop are unverified.
+
+
+- 2026-10-16T02:15:08.010744Z, Codex: Recovery-only continuation now integrates authenticated hosted custody capture and separate-runner restore using existing credentials; local tests are not live acceptance. Owner resources logged in recovery-verification and activePlan.recoverySystem; wider ideas remain preserved and deferred. R2 and normal activity remain held.
+
+- 2026-10-15T20:22:35.915Z, Codex: Final recovery source e34c052 software verification is complete: native1127/1127,22recovery cases and all9hosted OS/Node jobs passed. CodeQL/handoff/conflict passed. Captured433-file restoration matched exactly. Actual protected independent live recovery remains blocked, zero knowledge loss NOT VERIFIED; keep recovery-only hold and use only the recorded recovery continuation.
+
+- 2026-10-15T20:06:03.078Z, Codex: Recovery-only source e34c052c17c37e0aeef93ad7614a56fa66796658 is published; native1127/1127 and22recovery cases pass; clean433-file restoration matched digest6ddbdb38a202e4b446c2440f42c7215a0c04e427fc0f6fc56ce3ec273103e695. Final hosted matrix38798675616 pending; CodeQL/handoff/conflict passed. Normal activity held; independent live recovery/zero knowledge loss NOT VERIFIED. Exact blockers and recovery-only continuation are in AI-HANDOFF.json and recovery-verification.
+
+- 2026-10-15T19:38:05.219Z, Codex: P0 recovery remains active. First implementation0c651b4 and exact history appendf077292 are published. CodeQL/handoff/conflict/ciphertext checks passed; Self-Test measured macOS OS-temp alias refusal and Windows directory-flush EPERM. Local follow-up1125/1125 fixes exact temp alias handling and holds normal Crucible activity; Windows write-capable directory handle is an unverified attempt, with fail-closed behavior retained. See structured recoverySystem and recovery-verification records; zero knowledge loss is NOT VERIFIED.
+
+- 2026-10-15T19:27:00.760Z, Codex: P0 recovery only. See AI-HANDOFF.json.activePlan.currentPrompt, recoverySystem and handoffNotes.completed/remaining plus governingDocuments/recovery-verification-20261015.json. Native journals and autonomous existing-orchestrator recovery routes are local-tested;431-file isolated restoration preserved all captured plans and unfinished ledger records. Independent live-corpus storage, signer and universal deployment enforcement remain unverified. No R2 restart, queue reset, candidate discard, main promotion or unrelated development.
+
+- 2026-10-13T04:12:49.754Z, Codex: resumed returned custody claim; see activePlan.r8Repair for exact d92890c hosted R8 failure, owner-approved default-off receiver transfer, protected dirty preimages and separate D-drive encrypted backup progress. No live custody, key or independent review changed.
+
+- 2026-10-12T03:25:43.005Z, Codex: reconciled activePlan.ownership.currentClaim to the sole active returned claim owner-file-transport-20261008-resumed-after-nvidia-20261011. Original task owner-file-transport-20261008 and original acquisition time 2026-10-08T04:06:58.715Z remain unchanged. See activePlan.nvidiaPriorPlan for the preserved custody/R8 continuation; this correction does not dispatch or complete R8/Oversight work.
+
+
+- 2026-10-12T02:05:00.735Z: see dev plan AI-HANDOFF.json.activePlan.nvidiaIntegration and nvidiaHandoff. NVIDIA-only implementation and owner-approved native wiring pass all 1101 tests. Exact-tip hosted checks and independent live acceptance remain pending; automatic policy manual. Original custody/R3/R8 continuation and pending dirty R8 edits preserved.
+
+- 2026-10-11T21:51:43.911Z, Codex: see `AI-HANDOFF.json.activePlan.currentPrompt` and `activePlan.r8Repair` for the owner-requested R8 executable-refusal repair. Local live HTTPS retrieval refused the pinned official executable without source-byte persistence; hosted publication, independent Oversight and exact-tip R8 proof remain pending.
+
+- 2026-10-11T21:04:48.669Z, Codex: dev plan `AI-HANDOFF.json.activePlan.currentPrompt`, `activePlan.archiveReplacementAuthorization`, and `handoffNotes.completed/remaining` govern the owner-authorized raw archive replacement. Existing GitHub custody key is retained. Verified local replacement preserves 29,799 candidates, all 2,162 historical candidate IDs and all 403 historical source hashes. Completed existing-key archive replacement and isolated restore in run 38176876189; independently authenticated the published ciphertext in run 38176984983. R8 remains separately pending.
+
+- Oldest-intake prerequisite, 2026-10-11T16:50:00Z, Codex: expanded existing encrypted custody verification to authenticate retained raw ciphertext using only configured current/previous raw keys. Successful authentication produces metadata only; temporary plaintext and credentials are always deleted and never uploaded. No queue, key, private custody push or active knowledge mutation is added. 50 workflow/source-bundle tests pass; actual hosted result remains pending.
+
+- Oldest-first continuation, 2026-10-11T16:46:00Z, Codex: oldest tracked unfinished intake request dated 2026-10-07 remains first. Added original request dates and executable continuation ordering; status refreshes do not reset age, blocked older work retains priority, unknown ages require triage. The default owner-file workflow is readable, replacing its historical registration blocker; complete live custody backup and raw-key compatibility remain unverified. CodeQL passed at dfa1863. No live intake receipt, flush or restart is claimed.
+
+- Refresh 2026-10-11T16:39:30Z, Codex: published 53090052, exact-tree pre-push checks passed. Hosted diagnose-proof succeeded, decrypt/hash verification passed, R4–R7 satisfied and R8 pending. Publisher 38110712781 is cancelled with zero jobs. Verified SARIF localized two incomplete regex escaping alerts to pre-existing key-leak tests; changed only those assertions to literal containment. Hosted follow-up verification remains pending.
+
+- Current continuation, 2026-10-11T16:34:00Z, Codex: stable unfinished deliverables and all 62 research concepts are now individually tracked in `AI-HANDOFF.json.workLedger`. Previous prose remains historical. Research is not implementation; local verification is not hosted deployment.
+- Evidence freshness: every tracked item carries its original observation time, maximum evidence age and an explicit historical label. Updating prose does not refresh its evidence. Exact-range handoff validation rejects removed IDs, unexplained deferral/rejection and unsupported completion.
+- Test relevance finding: 1,058 assertions span 130 test files. The lifecycle registry is absent, so no measured retirement decisions exist. Full-suite execution previously skipped reduced-cadence tests; corrected locally. `node src/testLifecycle.js` now exposes missing/stale reviews and exact duplicate candidates without deleting tests.
+- Verification: 70 focused handoff/lifecycle/workflow tests pass; exact-range handoff passed. Native Git publication lacks authentication; connector publication remains pending equivalent pre-push checks. Prior extraction/diagnostic commit fba42baa passed 1,058 tests with the real Java compiler. Both remain local pending publication. Full backup and R8 canary readiness remain unfinished tracked work.
+
+- **2026-10-11 diagnostic improvement continuation:** See `AI-HANDOFF.json` activePlan.diagnosticImprovements and intakeHardening. Local read-only exact-run stage diagnosis and earlier extraction hardening remain uncommitted. Real hosted evidence replay identifies scientific-proof failure after successful vetted decrypt; no live state or key changed. Full local suite now 1058/1058 passed with the actual OpenJDK compiler module. Hosted diagnosis wiring, private recovery inventory and ciphertext-copy verification are locally validated; publication and full backup remain pending.
+
+- **2026-10-10T14:50:00-04:00 Secret storage passed; registry push isolated:** Hosted run 38044001482 successfully stored the replacement custody secret with `CRUCIBLE_KEY_MANAGER_TOKEN`. Its registry fingerprint commit failed only because the PAT was also used for Git and lacked Contents write. The workflow now uses the scoped `GITHUB_TOKEN` for the non-secret registry push; no raw/vetted custody or R8 state changed.
+
+- **2026-10-10T14:40:00-04:00 PAT backend validation repair:** Hosted run 38043831347 confirmed the organization PAT reached the runner, but the application rejected the new `github-pat` backend before key generation. The policy and focused test now accept the PAT backend; no key or custody state changed.
+
+- **2026-10-10T14:30:00-04:00 Key-manager PAT fallback:** Hosted bootstrap run 38042987213 generated a valid replacement but the App token received HTTP 403 while writing the repository secret. The manual development workflow now prefers `CRUCIBLE_KEY_MANAGER_TOKEN` (fine-grained PAT with repository Secrets and Contents write) and keeps the App path as fallback; no key or custody state persisted and R8 remains pending.
+
+- **2026-10-10T09:25:00-04:00 Key-manager existing-secret registration:** Added a manual-only `register` mode to the development key-manager workflow. It fingerprints an existing `CRUCIBLE_SOURCE_BUNDLE_KEY` or vetted key in runner memory, persists only non-secret ID/SHA-256 metadata, never replaces or exports the secret, and fails closed when the selected secret is absent. Local automation tests passed 6/6 and workflow lint passed; this is not hosted until committed/pushed to development. R8 remains pending and no custody changed.
+
+- **2026-10-09T22:10:00-04:00 Language curriculum implementation:** Added candidate-only curriculum metadata and verification focus to `src/languageCatalog.js` for all 15 Crucible language profiles. Research scopes now carry source links, priority, verification focus, `candidateOnly: true`, and `promotionAuthorized: false`; added catalog tests for complete coverage and fail-closed authority. No durable learning state, raw/vetted custody, R8, `main`, or `Archive` changed.
+
+- **2026-10-09T22:05:00-04:00 Language curriculum research registration:** Added a candidate-only Crucible language curriculum subject covering JavaScript, TypeScript, Python, Java, C, C++, C#, PowerShell, shell, HTML, CSS, JSON, React, React Native, and Django. Registered Coursera, Microsoft Learn, Django, and React Native sources plus language-specific fixture, scanner, and verifier tests. No policy activation, durable learning promotion, raw/vetted custody change, R8 change, `main` change, or `Archive` change occurred.
+
+- **2026-10-09T19:45:00-04:00 Password-manager and API-key research registration:** Added two candidate-only security techniques, two further-research subjects, and a non-secret password-manager item specification. No external vault write was claimed because no password-manager connector is available; no credential value was added, and raw/vetted custody, R8, `main`, and `Archive` remain unchanged. See `AI-HANDOFF.json.activePlan`.
+
+- **Pipeline submission checkpoint:** `node src/securityLearningCli.js queue` was attempted twice and failed closed on the existing durable-learning lock with `EPERM` while opening the pending lock file. No candidate records were written; the lock was not deleted or bypassed.
+
+- **2026-10-08T04:08:22.129Z Owner-file transport takeover:** Owner explicitly authorized the repair takeover and narrow owner-file workflow deployment through release to main. See AI-HANDOFF.json.activePlan; previous plan is preserved in ownerFileTransportPriorPlan. Local focused transport tests passed 6/6; no live queue mutation or source submission.
+
+- **2026-10-07T04:47:46.761Z Narrow SI promotion and credential repair:** Owner authorized the two manual workflow definitions through the governed release path and security/monitor credential repair. See AI-HANDOFF.json.activePlan.promotionAuthorization. Full development promotion is not authorized; GitHub reauthentication completed, and organization-scoped credential generation/secret entry is handed to the owner.
+
+- **2026-10-07T04:11:06.782Z SI durable continuation:** Codex acquired `si-durable-custody-20261007` for the bounded general raw publisher and its tests. The exact owner request and dependency plan are in `AI-HANDOFF.json.activePlan`. Existing live queues and learned state remain untouched; current work is development implementation only.
+
+- **2026-10-06 R2 no-restart failover proof:** Hosted run 37561452928 job 112599419837 passed. The R2 runner had no production queue/store path; primary PID 2382 persisted attempt 1 and was interrupted, the already-running standby reclaimed that owner after 30132ms and completed attempt 2, two unique deterministic candidates were emitted, and repeat processing was zero. Artifact 11457281245 is retained for 90 days. R2 is passed; R3/R8 remain pending and R9 remains held.
+
+
+- **2026-10-06 Synthetic Intelligence logging:** SI is retained as a dedicated Crucible research subject, distinct from generic AGI, with 29 concept hypotheses and nine academic source seeds logged as candidate-only evidence. Scope is logging only: no SI discovery topics, automation, proof, release-gate change, or promotion authority.
+
+- **2026-10-05 scientific-learning release review:** Exact development SHA `ce2c5529919d80cb71fa4f7ba974fcb077ed608f` now has durable evidence for R4-R7. R2 still lacks real restart/resume proof, R3 produced zero admitted URLs after 16 provider aborts, and R8 lacks the executable-content live refusal; R9 has not started, exact-tip CI is red, and no promotion is authorized. The 14-source rescan found 8 hashes in current vetted custody and 6 absent, so it remains pending without re-extraction or duplicate custody.
+
+- **2026-10-04 governed ancestry reconciliation:** Recorded protected `main` as the second parent of the exact tested development tree without changing file content, then rebound task routing to this exact two-file governance follow-up after hosted Self-Test correctly rejected the ancestry-only commit’s stale affected-path digest. Fresh exact-head gates remain mandatory; the required PR monitor is still fail-closed on private `AI-collaboration-` visibility and must not be bypassed.
+
+- **2026-10-04 security-read compatibility:** Direct Crucible workflows now prefer the canonical GitHub Actions secret `CRUCIBLE_SECURITY_READ_TOKEN` and fall back to legacy `SECURITY_READ_TOKEN`. This repairs secret-name drift only; CRU-0006 remains fail-closed until hosted evidence proves Administration-read visibility. No credential value was read, copied, logged, or broadened.
+
+- **Agent:** Codex, bounded SI raw custody implementation; existing scientific-learning release evidence remains separately governed.
+- **Execution mode:** `work`.
+- **Dev plan:** Follow the canonical dev plan in `AI-HANDOFF.json`: `activePlan.currentPrompt` is the exact request driving current work, and `activePlan.handoffNotes.completed` / `activePlan.handoffNotes.remaining` are the authoritative finished/remaining boundaries. This DEVLOG records evidence and status rather than restating that plan.
+- **Actual current step:** See `AI-HANDOFF.json.activePlan.currentStep`; the bounded manual publisher is locally verified and awaiting development publication and exact-tip CI.
+- **Task route:** category `crucible-core`; stable repository ID `1344890806`; repository `6076446993/The-Crucible`; branch `development`.
+- **Verification state:** Full local proof passed 1008/1008, zero skipped; focused custody passed 8/8. No live custody changes or new learning proof occurred. R3/R8 remain pending and R9 remains held.
+- **Continuation boundary:** Owner authorized bounded nine-seed intake through ordinary governed gates. Live execution requires the manual workflow deployment and raw credentials; new owner authorization permits only the narrow manual workflow deployment through release -> main; broad discovery and direct vetted-state writes remain unauthorized.
+
+## Released mutation claim accountability
+
+This section is intentionally outside the bounded Command log archive. Released ownership records remain auditable after their original session is pruned; pruning a session does not retire or delete the mutation-claim record.
+
+- `multi-ai-coordination` — anthropic — released 2026-09-03T18:05:00Z.
+- `resolve-additive-diagnostics-conflict` — openai — released 2026-09-04T16:18:55Z.
+- `crucible-rolling-learning-release-review-20260906` — openai — released 2026-09-07T02:47:14Z.
+- `daily-google-research-and-lock-recovery-20260908` — openai — released 2026-09-08T18:28:00Z.
+- `crucible-rolling-learning-release-review-20260909` — openai — released 2026-09-09T16:12:14Z.
+- `crucible-rolling-learning-release-review-20260910-1600` — openai — released 2026-09-10T20:09:30.249Z.
+- `crucible-rolling-learning-release-review-20260910-proof-correction` — openai — released 2026-09-10T20:20:27.385Z.
+- `perplexity-r3-discovery-and-self-test-repair-20260910` — openai — released 2026-09-12T19:34:00Z.
+- `canonical-task-routing-20260912` — openai — released 2026-09-13T00:21:00Z.
+- `discovery-first-due-race-20260915` — anthropic — released 2026-09-15T08:33:50.781Z.
+- `orchestrator-continuity-upgrade-20260915` — anthropic — released 2026-09-15T19:11:49.410Z.
+- `crucible-constitution-routing-registration-20260915` — anthropic — released 2026-09-15T19:31:57.672Z.
+- `windows-java-toolchain-detection-20260916` — anthropic — released 2026-09-16T21:53:37.592Z.
+
+## Historical mutation accountability
+
+Released mutation claims remain durable facts even after their detailed session entries leave the ten-session inline command log. The full pre-prune DEVLOG snapshots are retained on Archive for at least 365 days. This compact index keeps every released claim discoverable to the coordination gate without retiring or rewriting the underlying repair/history evidence.
+
+- multi-ai-coordination
+- crucible-rolling-learning-release-review-20260906
+- daily-google-research-and-lock-recovery-20260908
+- crucible-rolling-learning-release-review-20260909
+- crucible-rolling-learning-release-review-20260910-1600
+- crucible-rolling-learning-release-review-20260910-proof-correction
+- perplexity-r3-discovery-and-self-test-repair-20260910
+- canonical-task-routing-20260912
+- discovery-first-due-race-20260915
+- orchestrator-continuity-upgrade-20260915
+- crucible-constitution-routing-registration-20260915
+- windows-java-toolchain-detection-20260916
+- windows-java-verifier-repair-20260929 — full original record retained in pre-prune DEVLOG history/Archive; indexed here for shallow hosted checkouts.
+- windows-workflow-text-repair-20260929 — full original record retained in pre-prune DEVLOG history/Archive; indexed here for shallow hosted checkouts.
+- ci-snapshot-reference-repair-20260929 — full original record retained in pre-prune DEVLOG history/Archive; indexed here for shallow hosted checkouts.
+
+## Command log archive
+
+### Session: char-p0-perplexity-source-repair-20261230 — 2026-12-30T18:54:56.642Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
+
+Plain-language summary: Corrected the Perplexity CLI recovery-only hold before any queue or provider effects, and proved the two new checks independently detect omitted guards.
+
+- Exact scope readback, isolated patch, focus and actual guard mutations — started 2026-12-30T18:54:00Z, finished 2026-12-30T18:54:56.642Z, exit 0.
+- Owner-approved exact two-path scope published natively at 37cb6257289200926e56e8be9ede9f43840c7982 before source edits. Root isolated reproduction showed real canonical P0 hold init succeeded and created empty queue; keyed run denied but wrote queue and missing-key error masked hold. Applied exact two-file candidate patch sha256 ab867ecce2e36593b567aa0322452136c1ac13848227ae073e3320aef62eaca7 only; init and run now require existing recovery-policy normal-activity guard before queue creation, provider setup or key handling. No change to read-only report or unrelated project paths. Isolated synthetic canonical and alias hold, init and run with and without inert key, zero queue/admission/provider effects, actual unrelated-project positive control. Focused 8/8. Two actual separate guard omission mutations detected 0/2 old, 2/2 refined; restored exact source. No real custody/provider access, independent historical restoration or P0 release. Whole exact suite repeat and native hosted confirmation pending.
+- Existing claim and all 75 work ledger IDs/owners/statuses unchanged; no main/promotion or live key changes.
+- Explicit repository and branch instruction selected 6076446993/The-Crucible:development. category=crucible-core; repositoryId=1344890806; repository=6076446993/The-Crucible; branch=development.
+
+### Session: char-p0-perplexity-scope-20261230 — 2026-12-30T18:52:34.727Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
+
+Plain-language summary: Recorded the owner's exact two-file permission to repair the Perplexity P0 hold boundary before applying any source change.
+
+- Exact baseline and claim audit — started 2026-12-30T18:52:34.727Z, finished 2026-12-30T18:52:34.727Z, exit 0.
+- Owner explicitly approved exact two-file P0 repair scope at 2026-12-30 13:51:36 EST. Existing Char claim extended by exactly src/automatedPerplexityResearchCli.js and test/automatedPerplexityResearch.test.js; original prior scope retained in checkpoint, released historical claim records retained. Other claimant controls, all 75 work ledger records, original ages and owners, P0 recovery-only restrictions, rights, independent Oversight and production authority unchanged. Scope-only publication must precede isolated source repair; no source, provider, key, queue or workflow effects in this commit.
+- Explicit repository and branch instruction selected 6076446993/The-Crucible:development. category=crucible-core; repositoryId=1344890806; repository=6076446993/The-Crucible; branch=development.
+
+### Session: char-followup-controls-20261230 — 2026-12-30T18:40:26.573Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
+
+Plain-language summary: Consolidated isolated documentation, owner intake, advisory and repair-learning verification with actual controlled outcomes and proved that refined tests detect an omitted schema guard.
+
+- Exact checkout, focused tests, deliberately altered source guard comparison and alternating cost trials — started 2026-12-30T18:38:00Z, finished 2026-12-30T18:40:26.573Z, exit 0.
+- Exact native predecessor 24bb8dd5cfa4ce62eb4584b1217d44777ce9fb47. Existing scoped doc synchronization, owner intake, diagnostic council and repair learning tests consolidated from 22 to 12 focused cases; all original behavior assertions retained, 9 newly measured groups/cases, 19 fewer execution-only tests in scope. Controlled actual inputs exercise documentation drift/missing markers, isolated deduplication and refusal/queue lock, advisory authority denial, repair activity hold and prevention mapping schema. Deliberately removed actual preventionCandidateCli schema-version guard in isolated local source: old test suite passes, new test suite detects fault, source restored exactly. Repair workflow textual controls are static policy proof, not hosted runtime. Five paired scope timings median CPU 4013.798 to 4552.485 ms and wall 1669.543 to 1821.897 ms, higher cost; no resource efficiency improvement claimed. Global 99% targets remain open. No live custody mutation or rights, P0 or production permission change.
+- Independent review caught strict directive displacement; restored directive prologue, and reused already observed owner admission/refusal and advisory results rather than repeating those operations, preserving original assertions. Original first candidate full 1238/1238 with 90 measured, 363 controls is historical only; interrupted second run. Corrected five alternating pairs against exact native predecessor median CPU 3859.973 to 4075.338 ms (+5.58%), wall 1651.305 to 1665.633 ms (+0.87%), so no efficiency gain. Corrected exact whole suite must run twice.
+- All 75 owner identities and statuses, recovery holds and independent governance preserved.
+- Explicit repository and branch instruction selected 6076446993/The-Crucible:development. category=crucible-core; repositoryId=1344890806; repository=6076446993/The-Crucible; branch=development.
+
+### Session: char-large-controlled-groups-20261230 — 2026-12-30T12:13:24.382Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
+
+Plain-language summary: Refined larger existing test groups with controlled actual API and static source variations. Found and corrected an exact remote repository identity error without changing any hosted workflow or custody.
+
+- Local exact checkout, controlled scope review, regression reproduction, route and readiness grouping, workflow static controls, focused test and three real source mutation runs — started 2026-12-30T12:05:00Z, finished 2026-12-30T12:13:24.382Z, exit 0.
+- Exact native predecessor 8b77e86bf846754edf1b9ae18c341507cd20df4d current; its local and actual hosted repeat receipts verified and Windows exact checkout gates passed. Remaining hosted terminal matrix/Windows artifact must be checked before native successor publication. Scoped regression reproduced permissive non-GitHub remote admission and fixed exact host/HTTPS+SSH endpoint and repository syntax without exposing rejected input; actual baseline red, all documented supported forms green, three independent deliberately weakened real-source parser variants old tests 0/3 detected vs new 3/3. Consolidated prior 116 scoped executable cases (14 measured, 84 controls) to 41/41 focused pass with 40 measured, 189 controlled boundaries, 75 fewer invocations and 101 fewer execution-only. All original assertions retained. 38 source-fixture static workflow/policy controls separately identified; these prove static source-contract sensitivity, not hosted runtime. Other controlled groups use actual routing, cadence and readiness API outcomes; no live custody, promotion, keys or workflow activation. Five candidate paths of tests, one existing claimed source path. Independent actual resource timing and whole-suite 99% targets remain open; exact final full repeat evidence pending.
+- Prior 75 IDs, claim, independent custody gates, owner and production restrictions unchanged. No new worker or schedule.
+- Explicit repository and branch instruction selected 6076446993/The-Crucible:development. category=crucible-core; repositoryId=1344890806; repository=6076446993/The-Crucible; branch=development.
+
+### Session: char-cadence-exact-coverage-20261230 — 2026-12-30T11:59:27.350Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
+
+Plain-language summary: Reproduced missing-test false assurance and tightened the cadence verifier while preserving scheduled and bounded test execution. Consolidated three redundant invocations, measured exact controls, and compared old/new fault detection and resource timing.
+
+- Scoped exact source checkout, routing, red-green regression, three guard mutations and five alternating timing pairs — started 2026-12-30T11:55:04Z, finished 2026-12-30T11:59:27.350Z, exit 0.
+- Native predecessor c36032b42367be9c3f8bb8bfddab83aee7b7c848 run 52414120717 all 9 original artifact ZIPs verified; exact checkout source bytes and eight repeat comparisons match. Scoped cadence proof: real candidate regression red on predecessor because omitted due individual Code file was certified, green 45/45 after exact discovered-file check. Retain category coverage, unresolved-classification overall failure, exact original Orchestrator test execution and escalation. New verifier rejects omitted due file, duplicate, non-due or undiscovered file; three isolated deliberately bypassed source guards missed by old 48-case focused suite (0/3 detected) and caught by refined 45-case suite (3/3 detected), no global fault representativeness claim. 8 focused measured cases including one incumbent, 22 numeric controlled boundaries (7 more measured cases, 21 new controls), 3 fewer test executions. Five alternating Node24 same-host focused runs each: median CPU 2913.526 to 2934.313 ms (+0.71%); wall 1535.520 to 1554.498 ms (+1.24%). No efficiency improvement asserted. Exact final full double-run receipt and native hosted proof pending; resource efficiency and global 99% coverage remain open.
+- Existing claim and all 75 original work ledger IDs and owners unchanged; no new worker, schedule, native promotion, live key mutation or independent acceptance.
+- Explicit repository and branch instruction selected 6076446993/The-Crucible:development. category=crucible-core; repositoryId=1344890806; repository=6076446993/The-Crucible; branch=development.
+
+### Session: char-double-verification-20261229 — 2026-12-29T00:04:50.766Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
+
+Plain-language summary: Inspected actual independent hosted proof ZIPs, reproduced missing test source attribution and Windows checkout byte drift, and corrected both before qualifying repeated test evidence.
+
+- Hosted artifact receipt comparison and actual checkout red-green test started 2026-12-28T23:57:10Z, finished 2026-12-29T00:04:50.766Z, exit 0.
+- Owner requires independent repeat verification and corrections before next batch. Predecessor exact 3d9e1b29e9bce3cc65fa7f7856bbcfdd940b1539 Self-Test 52411642615 at 19:04 EST eight legs passed, macOS22 queued before allocation. Downloaded actual Ubuntu24, Ubuntu20, macOS24 and Windows24 measurement ZIPs; all four exact artifact checksum matches. Three independent Linux/macOS runs 1324/1324, 46 measured/1278 execution-only, all 216 numeric controls identical, all 183 source SHA and 150 bound test source hashes match native. Actual repeated validator found 24 imported cadence support tests with null source/hash; explicit allowlist of existing imported test/_testCadenceCore.js only, actual old reporter red/new green. Local governed candidate with helper fix 1325/1325, 47 measured, 1278 execution-only and zero unbound sources. Windows24 source comparison 0/183 native exact; all 183 exact LF→CRLF transform, test hashes 6/150 native exact, 144/150 exact LF→CRLF transform, zero other byte changes. Real isolated Git fixture reproduced two files changed under autocrlf true and exact raw Git blobs under false; scoped checkout env now disables conversion and CI verifies raw Git blob identity of every tracked src/test file before tests. No Git global config or production changes. New quality gate requires two distinct exact-source run receipts with matching test case/hash/measurement boundaries, reconciled coverage sums, no unbound sources, and takes lower actual per-run coverage instead of pooling changing runtime denominators. Real predecessor pair refused because 24 unbound, synthetic gate positive and negative cases and actual workflow tests 52/52 pass, awaiting double full exact-tree local proof and native hosted verification. Independent resource attribution and global fault representativeness remain open; no hold release.
+- Existing claim char-test-refinement-proof-20261228 unchanged; all 75 work ledger IDs and original owners preserved. All independent gates and production restrictions unchanged.
+- Explicit repository and branch instruction selected 6076446993/The-Crucible:development. category=crucible-core; repositoryId=1344890806; repository=6076446993/The-Crucible; branch=development.
+
+### Session: char-test-continuity-cost-proof-20261228 — 2026-12-28T23:48:28.922Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
+
+Plain-language summary: Consolidated overlapping continuity and synthetic key regression tests, proved actual new fault detection, and stopped counting relevance as resource efficiency.
+
+- Actual targeted control, mutation, alternating cost comparisons and scoped full proof started 2026-12-28T23:40:55Z, finished 2026-12-28T23:48:28.922Z, exit 0.
+- Exact predecessor e22cda22c0189a0de4bad1a74ee01b7211173841 Self-Test 52407984002 all nine Ubuntu/Windows/macOS Node20/22/24 passed, all 9 security checks, 9 artifact entries; prior macOS allocation gap resolved. Scoped continuity audit/enforcement and key-manager regressions consolidated 63 original into 22 measured tests, 41 fewer executable cases, 81 continuity and 21 synthetic key controls. Ten lifecycle cases now measured (37 diagnostics); changed quality gate previously mistook measured-case share for efficiency, real old-source red/corrected-source green. Now distinct measuredRelevance and resourceEfficiency: require exact run/source-bound independently authenticated isolated CPU attribution receipt, otherwise resource efficiency null and no acceptance. Synthetic receipts are test fixtures, no actual resource proof. Full local governed proof 1324/1324 pass, 46 measured/1278 execution-only, 0 skips/unverified=3.474%, prior 17/1365=1.245%. All 183 source modules; 22193/24193 lines 91.733%, 8414/10749 branches 78.277%, 2518/2787 functions 90.348%. Scoped continuity audit 86.53→89.20% focused branches; handoffPolicy 31.67→39.71%; key manager lines 96.04→100%, branches 84.31→88.24%. 19 actual isolated guard alterations: predecessor 9/19, successor initially 18/19, escaped incorrect-work-mapping diagnostic (coverage continued fail-closed) strengthened and retested as detected. All source guards restored; 19/19 bounded sample not system-wide proof. Seven alternating same Node24 focused trials median CPU 3665.981→2820.8 ms (23.05% less); wall 1176.574→1277.027 ms (8.54% slower); not whole-suite 99%. Full receipt SHA256 631e0c3fe76bfaae28af53c48edf5aa81eae21d36d10d928cda7b4f1fc50136b. Existing P0 recovery and independent rights/Oversight holds unchanged.
+- Existing claim char-test-refinement-proof-20261228 unchanged; all 75 work ledger IDs and original owners preserved. All independent gates and production restrictions unchanged.
+- Explicit repository and branch instruction selected 6076446993/The-Crucible:development. category=crucible-core; repositoryId=1344890806; repository=6076446993/The-Crucible; branch=development.
+
+### Session: char-test-routing-measurement-20261228 — 2026-12-28T23:24:08.748Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
+
+Plain-language summary: Measured actual task-routing failure detection before and after refinement; consolidated related routing checks and added structural, record and access controls. All original ownership and P0 holds unchanged.
+
+- Actual scoped test execution and fault comparison started 2026-12-28T23:19:43Z, finished 2026-12-28T23:24:08.748Z, exit 0.
+- Actual predecessor 1065ffe40706ed485dc18102e0e6f409d494d9fa hosted Self-Test 52330549898: Linux and Windows 20/22/24 six passes and measurement artifacts; all three macOS legs cancelled before runner allocation, no test execution. Scoped task-routing test refinement consolidated 2 route tests into one with 10 controlled scenarios, added 30 distinct registry/record/access controls. Local Node24 full 1365/1365, 17 measured cases (40 new diagnostic controls within 4 measured test cases), 1348 execution-only, no skips/unverified. Useful case ratio 17/1365=1.245%; previous 13/1363=0.954%. All 183 source modules covered by inventory measurement; 22182/24184 lines (91.722%), 8391/10727 branches (78.223%), 2517/2786 funcs (90.345%). Same unchanged taskRouting.js SHA: 244/247→247/247 lines, 120/167→183/204 branches (71.86→89.71%; instrumented denominator increased), 48/51→50/51 funcs. Eight deliberately altered independent source guards: predecessor focused tests caught 0/8, successor caught 8/8, source restored exact; not a global mutation score. Seven alternating focused trials each median wall 200.31→254.33 ms; CPU 234.97→295.13 ms. Higher cost, no resource efficiency claim. First local run without origin/Archive had 2 real coordination audit failures; authentic Archive blob 47f53ff1312bc674aaea888446b65294a80d6694 restored in local-only remote ref; full retest 1365/1365. Full receipt SHA256 32cdabd328189944ae839f153435bca54a8b7f1d024bb188fa5bbe52cbe8483f. 99% goals unresolved; independent acceptance and P0 holds preserved.
+- Existing claim char-test-refinement-proof-20261228 unchanged; all 75 work ledger IDs preserved. All independent gates and production restrictions unchanged.
+- Explicit repository and branch instruction selected 6076446993/The-Crucible:development. category=crucible-core; repositoryId=1344890806; repository=6076446993/The-Crucible; branch=development.
+
+### Session: char-test-refinement-proof-20261228 — 2026-12-28T15:52:23.826Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
+
+Plain-language summary: The newly meaningful tests exposed incorrect cross-directory failure attribution and cross-file measurement claims; both now fail closed. Hosted Windows catalog failures reproduced using actual CRLF checkout and fixed by preserving exact source bytes.
+
+- Source and hosted job audit, actual isolated negative and positive executions, exact scoped claim and local full proof; started 2026-12-28T15:46:30Z, finished 2026-12-28T15:52:23.826Z, exit 0.
+- Verified source-bound red→green: actual governed child pass and fail from separate cwd wrongly implicated both selected tests; now 1 exact failing test/2 selected and receipts 1+2 cases. Reporter originally accepted another file diagnostic claim; exact event file, line and nesting now required. All three hosted Windows failures in run 52329125348 reproduced by actual autocrlf checkout (1044 CRLF, catalog check exit1); only catalog path eol=lf retained exact bytes and check exit0, zero CRLF. Node20 and Node24 full 1363/1363, 13 measured claims, 1350 execution-only, 0 unverified/unattributed/skip; exact per-file coverage 183/183. Node24 22179/24184 lines 91.709%, 8328/10690 branches 77.905%, 2515/2786 functions 90.273%; testRunGovernance 199/298→295/298 lines, 40→55 covered branches, 22→32 covered functions. 13/1363=0.954% useful cases. Broad fault score and independent proof remain unknown; prior 11 controlled faults preserved. Receipt sha256 cfc1805bb6042332d6047b8fe38ac4bf47ac1cf877015398826490df5de6b074 Node24, 9ed61b96af3c3231e20770a4b84bccca9ac6b1df34b7a12ff5e098357f71c3d0 Node20.
+- Claim char-test-refinement-gap-20261228 retained in predecessor history; current char-test-refinement-proof-20261228; all 75 original work items preserved.
+- Explicit repository and branch instruction selected 6076446993/The-Crucible:development. category=crucible-core; repositoryId=1344890806; repository=6076446993/The-Crucible; branch=development.
+
+
+### Session: char-test-refinement-gap-20261228 — 2026-12-28T15:44:16.452Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
+
+Plain-language summary: Tested previously unexercised source modules and verified that six deliberately faulty variants were rejected. Reproduced and corrected the Node20 measurement receipt incompatibility on the same runtime. The quality goal is still open.
+
+- Verified exact source, two previously green hosted jobs and two Node20 receipt failures, isolated official Node20 version and native addon build, focused and full proofs; started 2026-12-28T15:29:00Z, finished 2026-12-28T15:44:16.452Z, exit 0.
+- Full actual governed 1362/1362 pass on Node20.20.2 and Node24.24.0, 12 measured cases, 1350 execution-only, no skips or unknown receipts. All 183/183 source modules now measured vs 177/183. Node24 22083/24183 lines 91.316%, 8311/10652 branches 78.023%, 2505/2780 functions 90.108%; 237 lines/104 branches/11 functions more covered vs first candidate; useful 12/1362=0.881%, broad fault detection unknown. Six source-gap fault trials detected 6/6, five lifecycle faults initially 4/5 and escaped fault caught on actual retest. Sample not system-wide effectiveness; exact Node20 receipt f4 predecessor replaced by 6134fcbdd9987b08118059ffe56a1ac5166b13165b05d1265c794242c5ef071c; Node24 receipt 5968f11331dfe950bc30b41d574c1acebbddfd43e44e908442a0204a536aff86.
+- Preserve predecessor char-test-refinement-99-20261228, all old owners and 75 ledger items; current char-test-refinement-gap-20261228.
+- Explicit repository and branch instruction selected 6076446993/The-Crucible:development. category=crucible-core; repositoryId=1344890806; repository=6076446993/The-Crucible; branch=development.
+
+
+
+## Historical mutation accountability
+
+Released claims `scheduled-cadence-repair-20261002` and `monitor-token-diagnostics-20261002` remain preserved in AI-HANDOFF.json. This reference repairs discoverability after session pruning; it does not change their results or custody.
+### Session: coursera-engineering-research-20261009 — 2026-10-09T20:10:00-04:00 — Codex — mode:regular
+
+Plain-language summary: Inspected Coursera syllabi for coding assistants, debugging, optimization, testing, and application-security work, then mapped the useful practices to Crucible's candidate-only engineering controls. No pipeline rename, policy activation, custody, R8, Archive, or `main` change occurred.
+
+- `route:prewrite` — completed 2026-10-09T20:01:58-04:00, exit 0; selected `crucible-core` for the research-program and pipeline documentation paths.
+- `Coursera browser syllabus inspection` — completed 2026-10-09T20:08:00-04:00, exit 0; inspected coding-assistant, systematic debugging, performance optimization, and application-security testing outlines; the requested testing page was unavailable at its guessed URL and was retained only from the catalog result.
+- `standards follow-up research` — completed 2026-10-09T20:09:00-04:00, exit 0; reviewed SLSA provenance/verification, OpenTelemetry observability, OWASP ASVS, and NIST SSDF references.
+- `documentation mapping` — completed 2026-10-09T20:10:00-04:00, exit 0; added candidate-only course observations, Crucible-wide findings, and development-only test ideas.
+### Session: evidence-packet-gate-across-crucible-20261009 — 2026-10-10T00:35:00Z — Codex — mode:work
+
+Plain-language summary: Added one candidate-only evidence packet contract across Crucible's main intake, retrieval, extraction, repair, and diagnostic boundaries so improvements carry provenance, tests, security status, verification, rollback, and observability without weakening existing promotion gates.
+
+- `route:prewrite` — completed 2026-10-09T20:10:48-04:00, exit 0; selected `crucible-core`, repository `6076446993/The-Crucible`, branch `development`.
+- `implementation` — completed 2026-10-09T20:30:00-04:00, exit 0; added `src/evidencePacket.js`, candidate schema support, and attachments at owner intake, retrieval, extraction, repair, and pipeline diagnostics.
+- `focused tests` — completed 2026-10-09T20:31:00-04:00, exit 0; 71/71 affected tests passed, zero skipped.
+- `component expansion` — completed 2026-10-10T00:42:00Z, exit 0; added packet propagation to security-repair feedback and monthly-refresh candidate claims, and synchronized the cadence registry and bounded DEVLOG archive.
+- `full verification` — completed 2026-10-10T00:44:00Z, exit 0; orchestrated full suite 1033/1033 passed, zero skipped; validation, security, circulation, workflow lint, documentation, route binding, handoff, and diff checks passed.
+- `custody boundary` — completed 2026-10-09T20:35:00-04:00, exit 0; no credentials, raw/vetted state, R8, `main`, or `Archive` changed.
+
+### Session: candidate-research-subjects-and-accountability-20261009 — 2026-10-09T21:43:40-04:00 — Codex — mode:regular
+
+Plain-language summary: Registered additional Coursera-derived engineering subjects and the knowledge/power accountability principle as candidate-only Crucible evidence; no policy, custody, R8, pipeline name, `main`, or `Archive` change occurred.
+- `route:prewrite` — completed 2026-10-09T21:43:40-04:00, exit 0; selected `crucible-core` for the three governing paths.
+- `candidate manifests` — added runtime observability, distributed/concurrent resilience, property/contract/mutation testing, supply-chain provenance, and accountable automation subjects with Coursera/standards references.
+- `philosophy mapping` — recorded `Knowledge may inform action; it may not authorize itself` with provenance, uncertainty, independent verification, owner authorization, kill-switch, and rollback requirements.
+- `queue submission` — attempted through `src/securityLearningCli.js queue`; failed closed on the existing durable-learning lock (`EPERM` pending lock), so no durable learning state changed and no submission is claimed.
+- `focused verification` — JSON parsing, security-learning/evidence-packet tests 6/6, and governance audit passed; existing generated known-bug ledger remains preserved and uncommitted.
+
+### Session: architecture-quality-evidence-packet-20261009 — 2026-10-09T21:48:31-04:00 — Codex — mode:regular
+
+Plain-language summary: Implemented optional architecture-quality evidence on the shared Crucible packet and registered related systems-architecture and engineering-ethics research as candidate-only; no promotion, custody, R8, `main`, or `Archive` change occurred.
+- `implementation` — added quality attributes, trade-offs, threat model, stakeholders, and rollback-impact fields with fail-closed validation when review is required.
+- `research mapping` — added Coursera systems-architecture/software-architecture, CMU SEI quality-attributes, IEEE/ACM ethics, and NIST SSDF references.
+- `focused verification` — evidence-packet and security-learning tests 7/7 passed; both research manifests parse successfully.
+### Session: task-routing-handoff-repair-20261009 — 2026-10-09T22:08:07-04:00 — Codex — mode:regular
+
+Plain-language summary: Rebound the checked-in active handoff's task-routing record to its exact current repair prompt and affected-path digest, fixing the deterministic handoff mismatch without changing curriculum metadata, custody, R8, Archive, or `main`.
+
+- `route:prewrite` — completed 2026-10-09T22:08:07-04:00, exit 0; selected `crucible-core` for `6076446993/The-Crucible` on `development`.
+- `repair scope` — limited to `AI-HANDOFF.json` and `DEVLOG.md`; no source, test, learning-state, credential, workflow, R8, Archive, or `main` mutation.
+- `verification` — task-routing 14/14, language-catalog 6/6, `npm run validate`, `npm run test:all` 1036/1036, and `git diff --check` passed.
+
+### Session: monitor-app-key-manager-permission-update-20261009 — 2026-10-09T19:02:23-04:00 — Codex — mode:work
+
+Plain-language summary: Updated the existing organization-installed Crucible Monitor GitHub App so the manual Crucible key-manager workflow can use its identity for repository secret and development-content writes while the monitor workflow remains read-only; no key value, raw/vetted state, R8, `main`, or `Archive` changed.
+
+- `route:prewrite` — completed 2026-10-09T19:02:07-04:00, exit 0; selected `crucible-core` for `6076446993/The-Crucible:development` with affected paths `AI-HANDOFF.json` and `DEVLOG.md`.
+- `github-app-update` — organization App `crucible-monitor` (App ID 5230024, installation 169035381) accepted the update; installation now visibly reports read-only checks/metadata/pull requests plus read/write code and secrets across its seven selected repositories.
+- `verification` — existing local implementation commit `194368c`; no credentials were read or exposed, and the required hosted key-manager run remains pending until the owner-configured key-manager secrets exist.
+
+### Session: custody-key-manager-dispatch-registration-blocker-20261009 — 2026-10-09T19:13:03-04:00 — Codex — mode:work
+
+Plain-language summary: Published the governed development history through the pre-push gate, but GitHub does not expose the manual key-manager workflow because the workflow is not registered on the repository default branch. No workflow run or key mutation started.
+
+- `push` — `origin/development` advanced to `22d746f84accf728ac8da08804c1a4474c26add5`; pre-push routing, workflow lint, changed tests, validation, clutter, privacy, and security checks passed after replacing the privacy-audit email with a non-email identity.
+- `dispatch` — GitHub Actions returned `This workflow does not exist` for `.github/workflows/source-bundle-key-manager.yml`; the protected default-branch workflow-registration path is the exact remaining capability boundary.
+- `custody` — no repository secret values, raw/vetted state, R8, `main`, or Archive changed; unrelated `KNOWN-BUGS.json` remains unstaged.
+
+### Session: custody-key-manager-publish-route-20261009 — 2026-10-09T19:09:31-04:00 — Codex — mode:work
+
+Plain-language summary: The first development publish attempt failed closed because the recorded route covered only the prior documentation edit. The exact route was regenerated for the complete pending development diff before retrying; no main push or secret operation occurred.
+
+- `route:prewrite` — completed 2026-10-09T23:09:31Z, exit 0; selected `crucible-core` for `6076446993/The-Crucible:development`, prompt `Manage Crucible custody keys`, affected-path digest `90d1765af20ffe120cf0c7cc54b88d8bc1d1bacf3011fb4fb83f0689c7ba28d9`.
+- `verification` — initial push was rejected by OPS-0045 due to the stale route digest; the regenerated route covers the exact pending development paths. Known-bug ledger remains unstaged.
+### Session: development key-manager action-reference repair — 2026-10-09T21:10:00-04:00 — Codex — mode:regular
+
+Plain-language summary: The development-based key-manager workflow failed closed during action resolution because its pinned checkout and App-token references were invalid. Updated only those two immutable references to the verified full SHAs; no credentials, registry values, raw/vetted state, R8, Archive, or `main` changed.
+
+- **Evidence:** development bootstrap run `38011902706` at `cd24b575aceb5b47a526093d13bb9ca184efc119` failed before secret access; GitHub reported both unresolved action references.
+- **Repair:** `.github/workflows/source-bundle-key-manager.yml` now uses the verified checkout and full App-token action SHAs.
+- **Verification:** `git diff --check`, JavaScript syntax checks, and the governed test orchestrator passed locally; hosted verification is required after this development update.
+- **Next:** publish this narrow development repair, then rerun manual `bootstrap` on `development` and inspect only redacted lifecycle evidence.
+
+### Session: hosted key-manager exact-tip verification — 2026-10-09T21:14:00-04:00 — Codex — mode:regular
+
+Plain-language summary: The corrected development workflow reached the real key-manager path and failed closed because the configured raw custody secret is not a valid 32-byte base64 key; no key, registry, raw/vetted state, R8, Archive, or `main` state changed.
+
+- **Hosted evidence:** run `38012262704`, exact `development` head `918ed3ed3bbaecdb82f3081c30986a0d8a1733a7`, validated credentials and minted the narrowly scoped App token, then failed at `Generate or rotate ephemeral custody keys` with `CRUCIBLE_SOURCE_BUNDLE_KEY must decode to exactly 32 bytes.`
+- **Safety:** runner cleanup succeeded; secret values were not read into chat or persisted. The manager correctly skipped secret writes and registry mutation after validation failure.
+- **Blocker:** the repository secret named `CRUCIBLE_SOURCE_BUNDLE_KEY` must be replaced only with the existing authoritative 32-byte base64 raw-custody key (or the owner/custody administrator must authorize a separately governed source-of-truth rebuild). Do not delete or overwrite it blindly: an unknown replacement can make existing ciphertext unrecoverable.
+- **Next:** restore a valid authoritative key, then rerun manual `bootstrap` on `development`; R8 remains a separate pending gate.
+### Session: guarded-key-manager-bootstrap-repair-20261010 — 2026-10-10T09:45:00-04:00 — Codex — mode:regular
+
+Plain-language summary: Repaired the development-only key-manager bootstrap path so malformed existing key material cannot be silently replaced. Bootstrap now fails closed unless the owner explicitly enables invalid-key replacement; the generated replacement remains runner-only until the governed secret-write step, and only non-secret fingerprints enter the registry. R8, raw/vetted custody, `main`, and Archive were not changed.
+
+- `route:prewrite` — completed 2026-10-10T09:47:04-04:00, exit 0; selected `crucible-core` → `6076446993/The-Crucible` → `development` with the exact affected workflow, automation, key-manager policy, tests, handoff, and DEVLOG paths.
+- `hosted evidence` — bootstrap run `38042179085` failed closed at the existing malformed-secret decode check; no secret, registry, decrypt, or custody state changed.
+- `repair` — added `confirm_invalid_replacement` workflow input and matching automation/test coverage; malformed existing material remains blocked unless that explicit owner-controlled confirmation is true.
+- `verification` — focused key-manager automation tests 7/7 passed; workflow lint passed across 30 workflows.
+
+### Session: guarded raw-key bootstrap completion — 2026-10-10T07:33:00-04:00 — Codex — mode:regular
+
+Plain-language summary: Owner-authorized bootstrap completed on `development` and generated a replacement raw custody key through the governed GitHub Actions secret-write path. The key value was never displayed or persisted in repository files.
+
+- **Hosted evidence:** run `38048839977` at exact development commit `1199af5cb36166b997345bb9b0e5c5931713c75e`, status Success; inputs were `mode=bootstrap`, `family=raw`, and explicit malformed-key replacement confirmation.
+- **Custody boundary:** only the GitHub Actions secret and non-secret fingerprint metadata were written; no decrypt, raw/vetted publication, `main`, or Archive mutation occurred.
+- **Remaining R8 work:** rebuild the approved plaintext source-of-truth under the new key, publish ciphertext/manifest only through the real custody path, then obtain genuine executable-content refusal and downstream durable proof.
+
+### Session: R8 post-bootstrap decrypt verification — 2026-10-10T07:37:00-04:00 — Codex — mode:regular
+
+Plain-language summary: The real R8 publisher was dispatched on `development` after raw-key bootstrap and failed closed at decrypt, proving the replacement key does not authenticate the existing ciphertext. No raw custody was modified.
+
+- **Hosted evidence:** run `38048979612`, exact development SHA `b68d1f7e2def760999e5767bd42f4c74873502f0`; preflight and custody restore passed, decrypt failed with the governed authentication error, and cleanup ran.
+- **Blocker:** the existing ciphertext was written under an unavailable prior key. A replacement key cannot decrypt it; a fresh encrypted bundle must be built under the new key from the preserved plaintext source-of-truth through an authorized hosted transfer path.
+### Session: R3 discovery workflow repair — 2026-10-11T04:20:00-04:00 — Codex — mode:work
+
+Plain-language summary: Corrected the live model-pointer and Perplexity discovery workflows to use the current `6076446993/The-Crucible` project identity and a currently documented NVIDIA NIM model default, while preserving candidate-only admission and the development-only boundary. R3 remains pending until a fresh hosted run produces durable candidate evidence.
+
+- `route:prewrite` — completed 2026-10-11T04:17:30-04:00; selected `crucible-core` → `6076446993/The-Crucible` → `development`; exact affected-path digest recorded in `AI-HANDOFF.json`.
+- `workflow correction` — replaced the stale owner identity in `model-pointer-research.yml` and `perplexity-research.yml`; replaced the retired Lightning default with `meta/llama-3.1-8b-instruct`; repository variable override remains supported.
+- `focused verification` — model-pointer tests, workflow tests, workflow lint, and validation passed locally before commit; hosted evidence is still required.
+- `hosted R3 run 38111273190` — exact SHA `b449906c494d2c2828d3adc0d57975f8d1e177bf` reached the runner, but initialization failed closed with `OPS-0042` because the restored cache queue carried the retired project identity. No candidate URLs or learning state were written.
+- `repair continuation` — namespace the cached discovery root by current repository identity (`6076446993`) so stale project-bound cache contents cannot be consumed or overwrite the new queue; preserve the prior cache unchanged and rerun hosted verification.
+- `protected-route reconciliation` — regenerated the task-routing digest for the exact three-file follow-up after the first push attempt correctly failed closed on a scope mismatch; no bypass or remote write was used.
+- `hosted provider correction` — run 38111477854 reached NVIDIA successfully but every topic was blocked by HTTP 410 because `meta/llama-3.1-8b-instruct` is retired. Current NVIDIA API documentation lists `deepseek-ai/deepseek-v4-flash`; the default is being updated to that model, with repository-variable override preserved.
+- `hosted state-window correction` — run 38111654553 verified the new model path but found the prior blocked attempt’s daily state checkpoint, so it safely searched zero topics. The cache key is versioned for the new model window; the previous cache remains retained and untouched.
+- `hosted model availability` — the clean-cache push run 38111822458 executed 17 real topics but NVIDIA returned HTTP 410 for `deepseek-ai/deepseek-v4-flash` (retired 2026-08-07), so no candidate URLs were admitted. NVIDIA’s current API page lists `z-ai/glm-5.3-flash`; the default is being updated for the final hosted attempt.
+- `boundary` — no credentials were read or exposed, no raw/vetted state changed, no R8 action ran, and `main`/Archive were untouched.
+
+### Session: R3 hosted candidate-throughput review — 2026-10-11T00:55:00-04:00 — Codex — mode:work
+
+Plain-language summary: The current provider and clean project-bound cache produced real candidate throughput, but the release gate remains pending because the run was push-triggered and partial rather than scheduled-origin.
+
+- **Hosted evidence:** run `38111994882`, job `114389296000`, exact SHA `ac3c6a37ceebc1257c37f516fa9cd9f81a60037`; provider `z-ai/glm-5.3-flash`; 17 topics searched, 3 completed, 14 blocked, 30 citations, 16 admitted and 16 novel candidate URLs. Artifact `model-pointer-research-38111994882-1`, ID `11692058257`, retained ZIP SHA-256 `94657a336b2592cdaefe3916dea032046eb52bf5ee957a6bf627fe8e3af0d3bf`.
+- **Gate disposition:** this establishes nonzero candidate-only discovery and records the partial provider failures, but does not satisfy R3's scheduled-origin requirement. R3 remains pending; no candidate is promoted or treated as learning proof.
+- **Downstream gates:** R8 still lacks live executable-content refusal; R9 remains held because R2-R8 are not simultaneously green; R10 remains pending on exact-tip hosted/security/monitor evidence; R11 remains owner authorization only.
+- **Boundary:** no credentials were read or exposed, no raw/vetted state changed, no R8 action ran, and `main`/Archive were untouched.
+### Session: exact-tip R10 hosted CI review — 2026-10-11T01:14:00-04:00 — Codex — mode:work
+
+- Development remains at exact SHA `621f9c3ed64a61e35eacd2710c1410cf401d1ec0`; protected local working files from prior test runs remain untouched.
+- Hosted exact-tip Self-Test run `38113258822` completed successfully across all 9 matrix jobs; its repository security summaries report `0 issue(s)`. CodeQL `38113258781`, AI handoff `38113258774`, AI conflict `38113258746`, sync `38113258828`, and locked-monitor block `38113258787` also completed successfully.
+- Hosted durable learning proof `38113258786`, job `114393015392`, failed closed at the real R4-R8 proof: the restored corpus reported R4-R7 satisfied but no live executable-content refusal, so R8 remains pending. No custody or executable bytes changed.
+- R3 remains pending until a scheduled-origin discovery run; R9 remains held because R2-R8 are not simultaneously green; R11 remains owner authorization only. No main or Archive mutation occurred.
+
+- R8 receiver compatibility and authority review at 2026-10-11T21:59:51.069Z: preserved indexed wire format using unused chunk indices; no independent verifier code or receiver secret changed. Owner authorization requested for inbound-key synchronization and existing independent workflow dispatch.
+
+
+## Downstream Nexus implementation review - 2026-10-14
+
+The owner supplied a review describing Nexus desktop orchestration, AI Assist and Ship approval gates, project secrets and service management, audit/repair/test pipelines, Crucible learning-host controls, and exact-commit release/dependency verification. Preserve that review as owner-provided context, not independently verified current source or installed-runtime proof. The associated source-sharing URLs and evidence limits are recorded in `AI-HANDOFF.json.downstreamImplementationReview`.
+
+The requested queue covers exact-tip hosted validation, protected promotion, owner-reviewed security-alert closure, and production learning ingestion only after the independent gates pass. Crucible changes target literal `development`; downstream repository branch policies remain separate. Existing plans, original task ages, mutation claims, work ledger, custody and unfinished work remain authoritative. The review does not establish that all engineering implementation is complete.
+
+Current remediation observations: PR #42 was closed without merging because its main-to-development direction did not implement the requested documentation change. PR #36 was separately rebased by Dependabot to `77d955512d36282424c908418c6f8478cc18c11d`; its fresh checks remain red. PR #34 remains conflicted at development `d6c8257ccbc5c8c5b1a1f57bc75ab08182c7e776`. R8 executable-content proof and independent custody/governance gates remain unresolved. No promotion, intake, credential change or gate clearance is implied.
+```
+
 ## Snapshot: 2026-12-30T18:59:04.000Z — pruned by commit f1e7269
 
 Plain-language summary: Corrected the Perplexity CLI recovery-only hold before any queue or provider effects, and proved the two new checks independently detect omitted guards.
