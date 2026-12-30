@@ -343,6 +343,15 @@ Released mutation claims remain durable facts even after their detailed session 
 
 ## Command log archive
 
+### Session: char-cadence-exact-coverage-20261230 — 2026-12-30T11:59:27.350Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
+
+Plain-language summary: Reproduced missing-test false assurance and tightened the cadence verifier while preserving scheduled and bounded test execution. Consolidated three redundant invocations, measured exact controls, and compared old/new fault detection and resource timing.
+
+- Scoped exact source checkout, routing, red-green regression, three guard mutations and five alternating timing pairs — started 2026-12-30T11:55:04Z, finished 2026-12-30T11:59:27.350Z, exit 0.
+- Native predecessor c36032b42367be9c3f8bb8bfddab83aee7b7c848 run 52414120717 all 9 original artifact ZIPs verified; exact checkout source bytes and eight repeat comparisons match. Scoped cadence proof: real candidate regression red on predecessor because omitted due individual Code file was certified, green 45/45 after exact discovered-file check. Retain category coverage, unresolved-classification overall failure, exact original Orchestrator test execution and escalation. New verifier rejects omitted due file, duplicate, non-due or undiscovered file; three isolated deliberately bypassed source guards missed by old 48-case focused suite (0/3 detected) and caught by refined 45-case suite (3/3 detected), no global fault representativeness claim. 8 focused measured cases including one incumbent, 22 numeric controlled boundaries (7 more measured cases, 21 new controls), 3 fewer test executions. Five alternating Node24 same-host focused runs each: median CPU 2913.526 to 2934.313 ms (+0.71%); wall 1535.520 to 1554.498 ms (+1.24%). No efficiency improvement asserted. Exact final full double-run receipt and native hosted proof pending; resource efficiency and global 99% coverage remain open.
+- Existing claim and all 75 original work ledger IDs and owners unchanged; no new worker, schedule, native promotion, live key mutation or independent acceptance.
+- Explicit repository and branch instruction selected 6076446993/The-Crucible:development. category=crucible-core; repositoryId=1344890806; repository=6076446993/The-Crucible; branch=development.
+
 ### Session: char-double-verification-20261229 — 2026-12-29T00:04:50.766Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
 
 Plain-language summary: Inspected actual independent hosted proof ZIPs, reproduced missing test source attribution and Windows checkout byte drift, and corrected both before qualifying repeated test evidence.
@@ -427,35 +436,6 @@ Plain-language summary: Recorded the owner's transfer of existing work to this d
 - Current remote inspection and native claim/routing review — started 2026-10-22T00:11:13Z, finished 2026-10-22T00:18:07.409Z, exit 0; one clone follow-up initially ran outside its new directory (exit128), then corrected without changing the source checkout.
 - Isolated node --test runnerIdentity.test.js — started 2026-10-22T00:11:13Z, finished 2026-10-22T00:18:07.409Z, exit 0;30pass/0fail. These timestamps bound the activity; exact individual command times were not retained.
 - Native handOffClaim and handoff preparation — started 2026-10-22T00:18:07.409Z, finished 2026-10-22T00:18:07.409Z, exit 0;24scopes transferred in the prepared state, workLedger unchanged. Publication and hosted verification tracked separately.
-
-### Session: owner-directed-transfer-20261019 — 2026-10-19T05:04:39.606Z — codex-work-7c11b0701d1a — mode:work
-
-Plain-language summary: Recorded Jon's explicit takeover order and continued the original recovery stream without changing custody, keys or recovery acceptance.
-
-- Native handOffClaim transferred exactly22scopes; predecessor records retained: `owner-transfer-20261018-6c3643b48a7d`, `owner-transfer-20261018-869edc5de8c7`, `owner-transfer-20261018-921107038cad`, `owner-transfer-20261018-b628b5a21cd5`, `owner-transfer-20261018-7dce59ad3099`, `owner-transfer-20261018-f0c75e2a3f96`, `owner-transfer-20261018-be976ee69c61`, `owner-transfer-20261018-83df5d0e86a1`, `owner-transfer-20261018-a7079c132d2a`, `owner-transfer-20261018-b73ed5867c7b`, `owner-transfer-20261018-39fa34edad5b`, `owner-transfer-20261018-76db3f05e11c`, `owner-transfer-20261018-75e87b36600c`, `owner-transfer-20261018-0a8a28d6b889`, `owner-transfer-20261018-16ae38a9cdc6`, `owner-transfer-20261018-83f87bc7d481`, `owner-transfer-20261018-14e6d6eda588`, `owner-transfer-20261018-8037cfe69246`, `owner-transfer-20261018-1bfa3b607f3b`, `owner-transfer-20261018-d3a95dc823b3`, `testing-workshop-integration-20261018`, `key-publication-containment-20261018` — started 2026-10-19T05:04:39.606Z, finished 2026-10-19T05:04:39.606Z, exit 0.
-- Prewrite selected crucible-core repository1344890806 development for AI-HANDOFF.json, DEVLOG.md and AI-CONFLICTS.json; all75original work-ledger items retained — started 2026-10-19T05:04:39.606Z, finished 2026-10-19T05:04:39.606Z, exit 0.
-- Reconciled598ffab4Self-Test39101210617(all9passed),CodeQL39101210621, latest held proof39184903024/OPS-0049 and Oversight39186379079/pre-decryption manifest refusal. Correct exact Oversight repository has a trailing period; no Oversight mutation or dispatch — started 2026-10-19T05:04:39.606Z, finished 2026-10-19T05:04:39.606Z, exit 0.
-- Existing isolated guard/lineage22tests passed in preceding read-only review; no historical key or complete-population recovery inferred.
-- [task-routing] category=crucible-core; repositoryId=1344890806; repository=6076446993/The-Crucible; branch=development; reason=Explicit repository and branch instruction selected 6076446993/The-Crucible:development.
-- Native missing-history test failed before implementation; symlink/junction isolation red test failed before canonical-ancestor repair; final8focused and1283full native tests0fail0skip. Real installed Java compiler module used through disposable launcher — started 2026-10-19T05:10:05.196Z, finished 2026-10-19T05:10:05.196Z, exit 0.
-- Implemented existing hostedRecovery historical RAW operation and existing inventory workflow with all advertised refs, per-occurrence hashes, original AES-GCM/AAD, source/candidate reconciliation, failure checkpoints and no acceptance authority; circulation57direct edges unchanged — started 2026-10-19T05:10:05.196Z, finished 2026-10-19T05:10:05.196Z, exit 0.
-- Published owner transfer1fdfb53 after full unchanged native pre-push checks(108selected tests); local HTTPS authentication unavailable; connected API tree matched72f9136c7e9d79f1c23a6311b7adf0e4eac71d43exactly. All75work-ledger items retained; claim p0-raw-history-authentication-20261019 covers existing inventory workflow only — started 2026-10-19T05:10:05.196Z, finished 2026-10-19T05:10:05.196Z, exit 0.
-
-- Injected temporary-cleanup refusal reproduced a misleading successful diagnostic state; fixed report to held/cleanupVerified=false with nonzero execution. Final verification repeated after repair — started 2026-10-19T05:10:52.371Z, finished 2026-10-19T05:10:52.371Z, exit 0.
-
-- Read actual historical RAW run39203243529/job117900489399 report and current inventory117900489214; preserved full bounded report in the existing plan. Independently owned Oversight39186379079fails before decrypt because strict numbered-chunk names reject current hashed names. No key lost/recovered verdict inferred — started 2026-10-19T05:14:19.910Z, finished 2026-10-19T05:14:19.910Z, exit 0.
-- macOS run39203243484/job117900489127 exposed cleanup-test path alias mismatch; corrected disposable fixture expected path, retained all assertions. Missing key-slot diagnostic failed natively before follow-up implementation — started 2026-10-19T05:14:19.910Z, finished 2026-10-19T05:14:19.910Z, exit 0.
-
-- Read179f8e2run39203552123/job117901423021 actual slot fingerprints and bounded all-advertised-RAW report; retained exact report in original handoff and updated existing Issue49 checkpoint6260263873. All75work-ledger items unchanged. Checkpoint observation recorded 2026-10-19T05:20:41.290Z.
-- Timing qualification: earlier aggregate verification bullets in this session use checkpoint recording timestamps, not independently captured per-command durations. No duration proof is inferred. Final native governance command below records actual start/finish.
-
-- Final audit:coordination and audit:ai-conflict-governance — started 2026-10-19T05:20:41.353Z, finished 2026-10-19T05:20:41.756Z, exit 0.
-
-- Owner requested exact follow-up: `Can you fix it and then do te research and architecture?`. Reviewed and merged existing OversightPR5 through native expected-head merge under owner maintenance order; no branch, secret, signer or independent acceptance changed. Original main reproduced7failed/8passed custody cases; exact repair37Node/2Python tests passed. HostedPR38270274755passed; mergedcc2f242e independent39205734250regression passed, archive passed, actual custody AES-GCM failed and return publication skipped. Verified chunk/final ciphertext commitments before failure. Connected API Actions-secret metadata unsupported; versioned-key/custodian boundary remains held. Observation recorded 2026-10-19T05:42:27.459Z; per-command elapsed timings not captured and not claimed.
-
-- Native acquireClaim added only previously unclaimed AGENTS.md under execution-research-escrow-first-20261019 for the existing holder; all23prior scopes and75original work items retained. Prewrite routed7paths to development. Official AWS/Google version-retention findings logged immediately in existing recoveryResearch.sources before implementation.5original research/priority regressions failed before extension; final38focused tests pass after correcting an isolated mock path. AGENTS and existing handoff checks now enforce traceability and escrow-first recovery-only continuity. Observation recorded 2026-10-19T06:00:40.983Z; individual earlier command durations not captured and not claimed.
-
-- Full native test:all passed1289/1289,0fail0skip; unchanged real JDK compiler-module launcher used. Final coordination/conflict checks — started 2026-10-19T06:01:29.339Z, finished 2026-10-19T06:01:29.770Z, exit0. Required hosted exact-SHA verification remains pending publication.
 
 
 ## Historical mutation accountability

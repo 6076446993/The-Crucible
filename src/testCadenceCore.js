@@ -111,6 +111,18 @@ function verifyCadenceSelection(obligation, tests) {
   if (missingCategories.length) {
     throw new Error(`Cadence check rejected Orchestrator selection: missing due categor${missingCategories.length === 1 ? 'y' : 'ies'} ${missingCategories.join(', ')} for ${obligation.tier}.`);
   }
+  // Audit the offered selection against the independently discovered inventory.
+  // Category presence alone could certify one test out of an entire due category.
+  // This is verification, not selecting another execution: keep the original
+  // Orchestrator-owned invocation and fail closed on omissions or duplication.
+  const due = new Set(obligation.dueCategories);
+  const expected = new Set(legacy.discoverTests().filter((file) => due.has(mainCategoryForTest(file, { allowUnresolved: true }))));
+  const selected = new Set(tests);
+  if (selected.size !== tests.length) throw new Error('Cadence check rejected Orchestrator selection: duplicate test file.');
+  const missing = [...expected].filter((file) => !selected.has(file));
+  if (missing.length) throw new Error(`Cadence check rejected Orchestrator selection: missing due test file(s) ${missing.join(', ')}.`);
+  const extra = [...selected].filter((file) => !expected.has(file));
+  if (extra.length) throw new Error(`Cadence check rejected Orchestrator selection: non-due or undiscovered test file(s) ${extra.join(', ')}.`);
   return Object.freeze({
     tier: obligation.tier,
     dueCategories: obligation.dueCategories,

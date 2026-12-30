@@ -5,6 +5,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { measureTestCase } = require('../src/testLifecycle');
+const measure = (t,caseId,observe,negativeControl,expected=1) => measureTestCase({t,testFile:'test/testCadence.test.js',hypothesisId:'CADENCE-EXACT-CONTROLLED-BOUNDARIES',caseId,metric:'contract satisfied',unit:'count',operator:'eq',expected,observe:()=>Number(observe()),negativeControl:()=>Number(negativeControl())});
 const { classifyTestByClosestFeature } = require('../src/testFeatureClassifier');
 const {
   TEST_PROGRESS_INTERVAL_MS,
@@ -80,10 +82,19 @@ test('Orchestrator resolves due categories to concrete test paths and cadence ch
   assert.deepEqual(balance.dueCategories, due);
 });
 
-test('cadence rejects an Orchestrator selection that omits a category that is due', () => {
+test('cadence coverage requires every due file exactly once, not merely one test per category', t => {
   const obligation = { tier: 'daily', dueCategories: ['code', 'security'] };
+  const full = [...TEST_MAIN_CATEGORIES.code, ...TEST_MAIN_CATEGORIES.security].sort();
   const codeOnly = orchestratorTestsForCategories(['code']);
+  const accepted = files => { try { return verifyCadenceSelection(obligation,files).ok === true; } catch (_) { return false; } };
   assert.throws(() => verifyCadenceSelection(obligation, codeOnly), /missing due category security/);
+  for (const [caseId,bad] of [
+    ['missing-category',codeOnly],
+    ['missing-individual-code-file',full.filter(f=>f!==TEST_MAIN_CATEGORIES.code[0])],
+    ['missing-individual-security-file',full.filter(f=>f!==TEST_MAIN_CATEGORIES.security[0])],
+    ['duplicate-file',[...full,full[0]]],
+    ['extra-not-due-file',[...full,TEST_MAIN_CATEGORIES.maintenance[0]]],
+  ]) measure(t,caseId,()=>accepted(full),()=>accepted(bad));
 });
 
 test('independent closest-feature classifier proposes a unique category for an unmapped new test', () => {
@@ -191,32 +202,52 @@ test('explicit mappings stay authoritative and do not get reclassified by the in
   assert.equal(result.source, 'explicit-map');
 });
 
-test('scheduled category cadence remains cumulative after independent Orchestrator selection', () => {
-  assert.deepEqual(scheduledTestsForTier('every-push'), [...TEST_MAIN_CATEGORIES.code].sort());
-  assert.deepEqual(scheduledTestsForTier('daily'), [...TEST_MAIN_CATEGORIES.code, ...TEST_MAIN_CATEGORIES.security].sort());
-  assert.deepEqual(scheduledTestsForTier('weekly'), Object.values(TEST_MAIN_CATEGORIES).flat().sort());
+test('scheduled category selection has exact cumulative obligations at each tier', t => {
+  const tiers = [
+    ['every-push',['code']],
+    ['daily',['code','security']],
+    ['twice-weekly',['code','security','utility']],
+    ['weekly',['code','security','utility','maintenance']],
+    ['monthly',['code','security','utility','maintenance']],
+  ];
+  for (const [tier,categories] of tiers) {
+    const expected = categories.flatMap(c=>TEST_MAIN_CATEGORIES[c]).sort();
+    const actual = scheduledTestsForTier(tier);
+    const exact = selection => JSON.stringify(selection) === JSON.stringify(expected);
+    measure(t,'exact-selection-'+tier,()=>exact(actual),()=>exact(actual.slice(1)));
+  }
 });
 
-test('every-push Code baseline runs only the Orchestrator-selected Code tests, not the scheduled audit stack', () => {
+test('scheduled execution issues exactly one canonical test call and preserves command outcomes', t => {
   const calls = [];
-  const result = runScheduledTests('every-push', (executable, args) => { calls.push({ executable, args }); return { status: 0 }; });
-  assert.equal(result.ok, true);
-  assert.equal(result.balance.ok, true);
-  assert.deepEqual(result.categories, ['code']);
-  assert.equal(calls.length, 1);
-  assert.equal(calls[0].args[0], '--test');
-  assert.deepEqual(calls[0].args.slice(1), [...TEST_MAIN_CATEGORIES.code].sort());
+  const result = runScheduledTests('every-push', (executable,args)=>{calls.push({executable,args});return {status:0};});
+  assert.equal(result.balance.ok,true);
+  assert.deepEqual(result.categories,['code']);
+  const expected = ['--test',...TEST_MAIN_CATEGORIES.code.slice().sort()];
+  const valid = (r,c) => r.ok===true && c.length===1 && c[0].executable===process.execPath && JSON.stringify(c[0].args)===JSON.stringify(expected);
+  const badCalls=[];
+  const failed=runScheduledTests('every-push',(executable,args)=>{badCalls.push({executable,args});return {status:1};});
+  measure(t,'runner-failure-visible',()=>valid(result,calls),()=>valid(failed,badCalls));
+  measure(t,'exact-single-child-invocation',()=>valid(result,calls),()=>valid(result,[...calls,...calls]));
+  measure(t,'no-unrelated-code-selection',()=>valid(result,calls),()=>valid(result,[{...calls[0],args:[...calls[0].args,TEST_MAIN_CATEGORIES.utility[0]]}]));
 });
 
-test('runScheduledTier executes one Orchestrator-owned test invocation after cadence balance', () => {
-  const calls = [];
-  const result = runScheduledTier('twice-weekly', (executable, args) => { calls.push({ executable, args }); return { status: 0 }; });
-  assert.equal(result.ok, true);
-  assert.equal(result.balance.ok, true);
-  assert.deepEqual(result.categories, ['code', 'security', 'utility']);
-  const testCalls = calls.filter((call) => call.args[0] === '--test');
-  assert.equal(testCalls.length, 1);
-  assert.deepEqual(testCalls[0].args.slice(1), scheduledTestsForTier('twice-weekly'));
+test('scheduled composite tier preserves test command and failed audit boundaries', t => {
+  const observe = (status,failAudit) => {
+    const calls=[];
+    const result=runScheduledTier('twice-weekly',(executable,args)=>{calls.push({executable,args});return {status:args[0]==='--test'?status:args.includes(failAudit)?1:0};});
+    const testCalls=calls.filter(c=>c.args[0]==='--test');
+    assert.equal(result.balance.ok,true);
+    assert.deepEqual(result.categories,['code','security','utility']);
+    assert.equal(testCalls.length,1);
+    assert.deepEqual(testCalls[0].args.slice(1),scheduledTestsForTier('twice-weekly'));
+    return result;
+  };
+  const passing=observe(0,'');
+  const failedTest=observe(1,'');
+  const failedAudit=observe(0,'validate');
+  measure(t,'test-exit-status',()=>passing.ok,()=>failedTest.ok);
+  measure(t,'audit-exit-status',()=>passing.ok,()=>failedAudit.ok);
 });
 
 test('failed category results are saved by criticality and cannot be checked off before a passing re-test', () => {
