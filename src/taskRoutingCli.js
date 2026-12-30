@@ -40,10 +40,13 @@ function git(args, options = {}) {
 }
 
 function repositoryFromRemote(remoteUrl) {
-  const value = String(remoteUrl || '').trim().replace(/\.git\/?$/, '');
-  const match = value.match(/github\.com[/:]([^/\s]+\/[^/\s]+)$/i);
-  if (!match) fail(`Remote URL does not identify an exact GitHub owner/repository: ${value || '(empty)'}.`);
-  return match[1];
+  const value = String(remoteUrl || '').trim();
+  // Match the complete endpoint, not a host-name suffix or a URL path that
+  // happens to contain github.com. Only the documented HTTPS and SSH forms
+  // carry this repository identity; query/fragment/userinfo cannot widen it.
+  const match = value.match(/^(?:https:\/\/github\.com\/|ssh:\/\/git@github\.com\/|git@github\.com:)([A-Za-z0-9-]+)\/([A-Za-z0-9_.-]+?)(?:\.git)?\/?$/i);
+  if (!match || ['.','..'].includes(match[2])) fail('Remote URL does not identify an exact GitHub owner/repository.');
+  return `${match[1]}/${match[2]}`;
 }
 
 function currentRepository(remote = 'origin') {

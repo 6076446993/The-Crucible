@@ -1,3 +1,4 @@
+const preserved=[];function preserve(group,name,fn){preserved.push({group,name,fn});}
 require('./_testCadenceCore');
 
 const test = require('node:test');
@@ -36,26 +37,26 @@ const {
 } = require('../src/testCadence');
 const { GOVERNING_PRINCIPLES, AUTHORITATIVE_EVIDENCE_ORDER, reconcileDecision } = require('../src/governingDecision');
 
-test('empty test selection never certifies successful verification',()=>{
+preserve('execution','empty test selection never certifies successful verification',()=>{
   const selection={tests:[],categories:[],mainCategories:[],reason:'no executable proof',coverageComplete:true,unresolved:[]};
   let calls=0;const result=runTestSelection(selection,()=>{calls++;return{status:0};});
   assert.equal(calls,0,'must not fall back to unrelated implicit Node test discovery');assert.equal(result.ok,false);assert.equal(result.outcomes[0].ok,false);assert.equal(result.executionState,'not-executed');
 });
-test('unverified lifecycle exclusion triggers execution and preserves the challenge reason',t=>{
+preserve('execution','unverified lifecycle exclusion triggers execution and preserves the challenge reason',t=>{
   const root=fs.mkdtempSync(path.join(os.tmpdir(),'crucible-empty-proof-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));const registryFile=path.join(root,'lifecycle.json'),file='test/organismRuntime.test.js';
   fs.writeFileSync(registryFile,JSON.stringify({schemaVersion:1,tests:[{test:file,state:'archived',hypothesisId:'prior-runtime',evidence:['retained historical fixture'],reason:'retained for historical replay',reviewedAt:'2026-10-16T00:00:00Z'}]}));
   let calls=0;const result=runTestSelection({tests:[file],categories:['code'],mainCategories:['code'],reason:'bounded runtime verification',coverageComplete:true,unresolved:[]},()=>{calls++;return{status:0};},{registryFile});
   assert.equal(result.ok,true);assert.equal(calls,1);assert.equal(result.selection.lifecycleSkipped.length,0);assert.equal(result.selection.lifecycleChallenged[0].reason,'retained for historical replay');
 });
 
-test('Orchestrator progress updates are fixed at one minute and never exceed the one-minute-thirty maximum', () => {
+preserve('policy','Orchestrator progress updates are fixed at one minute and never exceed the one-minute-thirty maximum', () => {
   assert.equal(TEST_PROGRESS_INTERVAL_MS, 60_000);
   assert.equal(TEST_PROGRESS_MAX_INTERVAL_MS, 90_000);
   assert.ok(TEST_PROGRESS_INTERVAL_MS >= 60_000);
   assert.ok(TEST_PROGRESS_INTERVAL_MS <= TEST_PROGRESS_MAX_INTERVAL_MS);
 });
 
-test('known-bug criticality is deterministic and ordered from critical through low', () => {
+preserve('policy','known-bug criticality is deterministic and ordered from critical through low', () => {
   assert.deepEqual(KNOWN_BUG_SEVERITY_ORDER, ['critical', 'high', 'medium', 'low']);
   assert.deepEqual(CATEGORY_CRITICALITY, { security: 'critical', code: 'high', utility: 'medium', maintenance: 'low' });
   assert.equal(severityForMainCategories(['maintenance']), 'low');
@@ -63,7 +64,7 @@ test('known-bug criticality is deterministic and ordered from critical through l
   assert.equal(severityForMainCategories(['code', 'utility']), 'high');
 });
 
-test('cadence independently declares when categories are due without choosing test files', () => {
+preserve('policy','cadence independently declares when categories are due without choosing test files', () => {
   assert.deepEqual(SCHEDULED_CADENCE_TIERS, ['every-push', 'daily', 'twice-weekly', 'weekly', 'monthly']);
   assert.deepEqual(CATEGORY_CADENCE, { code: 'every-push', security: 'daily', utility: 'twice-weekly', maintenance: 'weekly' });
   assert.deepEqual(scheduledCategoriesForTier('every-push'), ['code']);
@@ -72,7 +73,7 @@ test('cadence independently declares when categories are due without choosing te
   assert.deepEqual(scheduledCategoriesForTier('weekly'), ['code', 'security', 'utility', 'maintenance']);
 });
 
-test('Orchestrator resolves due categories to concrete test paths and cadence checks the result', () => {
+preserve('policy','Orchestrator resolves due categories to concrete test paths and cadence checks the result', () => {
   const due = scheduledCategoriesForTier('twice-weekly');
   const selected = orchestratorTestsForCategories(due);
   assert.ok(selected.every((item) => typeof item === 'string' && item.endsWith('.test.js')));
@@ -97,7 +98,7 @@ test('cadence coverage requires every due file exactly once, not merely one test
   ]) measure(t,caseId,()=>accepted(full),()=>accepted(bad));
 });
 
-test('independent closest-feature classifier proposes a unique category for an unmapped new test', () => {
+preserve('classification','independent closest-feature classifier proposes a unique category for an unmapped new test', () => {
   const bodies = {
     'test/newCredentialBoundary.test.js': "credential token authentication permission boundary",
     'test/security.test.js': "credential token authentication permission security",
@@ -111,7 +112,7 @@ test('independent closest-feature classifier proposes a unique category for an u
   assert.equal(result.source, 'closest-feature');
 });
 
-test('independent closest-feature classifier isolates tied evidence instead of guessing a category', () => {
+preserve('classification','independent closest-feature classifier isolates tied evidence instead of guessing a category', () => {
   const bodies = {
     'test/newShared.test.js': 'shared boundary behavior',
     'test/security.test.js': 'shared boundary security',
@@ -126,7 +127,7 @@ test('independent closest-feature classifier isolates tied evidence instead of g
   assert.match(result.reason, /tied|ambiguous/);
 });
 
-test('isolate ambiguity, continue safe tests, never fake complete coverage', () => {
+preserve('execution','isolate ambiguity, continue safe tests, never fake complete coverage', () => {
   const calls = [];
   const selection = {
     tests: ['test/security.test.js'],
@@ -149,7 +150,7 @@ test('isolate ambiguity, continue safe tests, never fake complete coverage', () 
   assert.equal(result.unresolved[0].file, 'test/newShared.test.js');
 });
 
-test('development standards are verified by reconciliation behavior rather than a stale policy fingerprint', async () => {
+preserve('reconciliation','development standards are verified by reconciliation behavior rather than a stale policy fingerprint', async () => {
   assert.deepEqual(AUTHORITATIVE_EVIDENCE_ORDER, ['repository', 'tool', 'configuration', 'upstream']);
   assert.deepEqual(Object.keys(GOVERNING_PRINCIPLES), ['adapt', 'persevere', 'overcome']);
   const attempts = [];
@@ -167,7 +168,7 @@ test('development standards are verified by reconciliation behavior rather than 
   assert.deepEqual(attempts, ['repository', 'configuration'], 'reconciliation stops only after current authoritative evidence resolves the condition');
 });
 
-test('Persevere tries a safe repair and Overcome accepts it only after a passing re-check', async () => {
+preserve('reconciliation','Persevere tries a safe repair and Overcome accepts it only after a passing re-check', async () => {
   let repaired = false;
   const result = await reconcileDecision({
     condition: 'supported tool metadata changed',
@@ -180,7 +181,7 @@ test('Persevere tries a safe repair and Overcome accepts it only after a passing
   assert.equal(result.attempts.at(-1).outcome, 'verified');
 });
 
-test('ambiguous semantic requirements are escalated without invented business logic', async () => {
+preserve('reconciliation','ambiguous semantic requirements are escalated without invented business logic', async () => {
   let recoveryCalled = false;
   const result = await reconcileDecision({
     condition: 'two business rules conflict',
@@ -195,7 +196,7 @@ test('ambiguous semantic requirements are escalated without invented business lo
   assert.equal(recoveryCalled, false);
 });
 
-test('explicit mappings stay authoritative and do not get reclassified by the independent matcher', () => {
+preserve('classification','explicit mappings stay authoritative and do not get reclassified by the independent matcher', () => {
   assert.equal(knownMainCategoryForTest('test/security.test.js'), 'security');
   const result = classificationForTest('test/security.test.js', { readFile: () => 'engine parser code' });
   assert.equal(result.category, 'security');
@@ -250,7 +251,7 @@ test('scheduled composite tier preserves test command and failed audit boundarie
   measure(t,'audit-exit-status',()=>passing.ok,()=>failedAudit.ok);
 });
 
-test('failed category results are saved by criticality and cannot be checked off before a passing re-test', () => {
+preserve('diagnostics','failed category results are saved by criticality and cannot be checked off before a passing re-test', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'crucible-known-bugs-'));
   const ledgerPath = path.join(dir, 'KNOWN-BUGS.json');
   writeKnownBugLedger(emptyKnownBugLedger(), ledgerPath);
@@ -274,7 +275,7 @@ test('failed category results are saved by criticality and cannot be checked off
   assert.equal(resolved.retests.at(-1).ok, true);
 });
 
-test('closest-feature classifier resists misleading filenames and remains unresolved when evidence disappears', () => {
+preserve('classification','closest-feature classifier resists misleading filenames and remains unresolved when evidence disappears', () => {
   const bodies = {
     'test/securityLookingName.test.js': 'workflow governance cadence policy reconciliation handoff branch release audit',
     'test/maintenanceReference.test.js': 'workflow governance cadence policy reconciliation handoff branch release audit maintenance',
@@ -295,7 +296,7 @@ test('closest-feature classifier resists misleading filenames and remains unreso
   assert.match(unresolved.reason, /no matching feature evidence/);
 });
 
-test('standing category cadence cannot drift from the owner-defined frequency thresholds', () => {
+preserve('policy','standing category cadence cannot drift from the owner-defined frequency thresholds', () => {
   const expected = { code:'every-push', security:'daily', utility:'twice-weekly', maintenance:'weekly' };
   assert.deepEqual(CATEGORY_CADENCE, expected);
   const tierIndex = new Map(SCHEDULED_CADENCE_TIERS.map((tier, index) => [tier, index]));
@@ -308,7 +309,7 @@ test('standing category cadence cannot drift from the owner-defined frequency th
   }
 });
 
-test('CI bypass guard keeps required testing on the Orchestrator path and promotion behind release checks', () => {
+preserve('policy','CI bypass guard keeps required testing on the Orchestrator path and promotion behind release checks', () => {
   const root = path.join(__dirname, '..');
   const selfTest = fs.readFileSync(path.join(root, '.github/workflows/self-test.yml'), 'utf8');
   const promote = fs.readFileSync(path.join(root, '.github/workflows/promote-release.yml'), 'utf8');
@@ -324,7 +325,7 @@ test('CI bypass guard keeps required testing on the Orchestrator path and promot
   assert.match(block, /pull_request:/);
 });
 
-test('a known bug records the tests that actually failed, not every test that was selected', () => {
+preserve('diagnostics','a known bug records the tests that actually failed, not every test that was selected', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'crucible-attribution-'));
   const ledgerPath = path.join(dir, 'KNOWN-BUGS.json');
   writeKnownBugLedger(emptyKnownBugLedger(), ledgerPath);
@@ -356,7 +357,7 @@ test('a known bug records the tests that actually failed, not every test that wa
   assert.equal(record.severity, 'low');
 });
 
-test('a file that fails to load is attributed by its path, and an unattributable run is marked as such', () => {
+preserve('diagnostics','a file that fails to load is attributed by its path, and an unattributable run is marked as such', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'crucible-attribution-2-'));
   const ledgerPath = path.join(dir, 'KNOWN-BUGS.json');
   writeKnownBugLedger(emptyKnownBugLedger(), ledgerPath);
@@ -393,4 +394,46 @@ test('real governed runner records measured passing and failing fixture outcomes
   assert.equal(bugs.length,1);assert.equal(bugs[0].attribution,'failing-tests');assert.deepEqual(bugs[0].tests,[failing]);assert.deepEqual(bugs[0].selectedTests.slice().sort(),[passing,failing].sort());
   const receipts=fs.readdirSync(path.join(dir,'crucible-test-measurements')).map(f=>fs.readFileSync(path.join(dir,'crucible-test-measurements',f),'utf8').trim().split('\n').map(JSON.parse));
   assert.deepEqual(receipts.map(x=>x.at(-1).testOutcomes).sort(),[1,2]);assert.equal(receipts.flatMap(x=>x.slice(0,-1)).filter(x=>x.status==='failed').length,1);
+});
+
+for(const group of [...new Set(preserved.map(c=>c.group))])test('controlled cadence main '+group,async t=>{
+  for(const c of preserved.filter(x=>x.group===group))await c.fn(t);
+  if(group==='execution'){
+    const selection={tests:['test/organismRuntime.test.js'],categories:['code'],mainCategories:['code'],reason:'measured execution',coverageComplete:true,unresolved:[]};
+    const result=runTestSelection(selection,()=>({status:0}));
+    const bad=runTestSelection(selection,()=>({status:1}));
+    const empty=runTestSelection({...selection,tests:[]},()=>{throw Error('Must not execute empty');});
+    measure(t,'selected-exit',()=>result.ok,()=>bad.ok);
+    measure(t,'empty-is-not-verification',()=>result.ok,()=>empty.ok);
+    const unresolved=runTestSelection({...selection,coverageComplete:false,unresolved:[{file:'test/future.js'}]},()=>({status:0}));
+    measure(t,'unresolved-is-not-full-proof',()=>result.ok,()=>unresolved.ok);
+  }else if(group==='policy'){
+    const exact=(x)=>JSON.stringify(x)===JSON.stringify(['code','security']);
+    measure(t,'due-tier-exact',()=>exact(scheduledCategoriesForTier('daily')),()=>exact(scheduledCategoriesForTier('every-push')));
+    measure(t,'criticality-order',()=>severityForMainCategories(['code','security'])==='critical',()=>severityForMainCategories(['code','utility'])==='critical');
+    const bounded=(x)=>x>=60_000&&x<=90_000;
+    measure(t,'progress-interval-boundary',()=>bounded(TEST_PROGRESS_INTERVAL_MS),()=>bounded(TEST_PROGRESS_MAX_INTERVAL_MS+1));
+  }else if(group==='classification'){
+    const bodies={'test/newFeature.test.js':'credential token authentication','test/security.test.js':'credential token authentication','test/engine.test.js':'engine runtime workload'};
+    const knownCategoryMap={security:['test/security.test.js'],code:['test/engine.test.js'],utility:[],maintenance:[]};
+    const classify=readFile=>classifyTestByClosestFeature('test/newFeature.test.js',{knownCategoryMap,readFile});
+    const good=classify(f=>bodies[f]),bad=classify(f=>f==='test/newFeature.test.js'?'unmatched':bodies[f]);
+    measure(t,'evidence-required-for-classification',()=>good.category==='security',()=>bad.category==='security');
+    const authority=classificationForTest('test/security.test.js',{readFile:()=>bodies['test/engine.test.js']});
+    measure(t,'registered-map-authority',()=>authority.source==='explicit-map',()=>bad.source==='explicit-map');
+  }else if(group==='reconciliation'){
+    const base={condition:'measured reconciliation',evidence:[{source:'repository',inspect:async()=>({resolved:false})}],recover:async()=>({detail:'candidate repair'})};
+    const good=await reconcileDecision({...base,verify:async()=>({ok:true})});
+    const bad=await reconcileDecision({...base,verify:async()=>({ok:false})});
+    measure(t,'recovery-must-be-verified',()=>good.status==='recovered',()=>bad.status==='recovered');
+    const unknown=await reconcileDecision({condition:'unresolved',semantic:true,evidence:[{source:'repository',inspect:async()=>({resolved:false})}]});
+    measure(t,'semantic-escalation-not-acceptance',()=>good.status==='recovered',()=>unknown.status==='recovered');
+  }else if(group==='diagnostics'){
+    const selected=['test/security.test.js','test/engine.test.js'];
+    const bad=failingTestFilesFromTap(`not ok 1 - failed\n  location: 'file:///tmp/engine.test.js:2:1'\n  ...`,selected);
+    const good=failingTestFilesFromTap('not ok 1 - test/security.test.js\n  ...',selected);
+    measure(t,'failure-attribution-requires-selected-path',()=>good.includes(selected[0]),()=>bad.includes(selected[0]));
+    const severity=severityForMainCategories(['maintenance','security']);
+    measure(t,'criticality-prioritization',()=>severity==='critical',()=>severityForMainCategories(['maintenance'])==='critical');
+  }
 });

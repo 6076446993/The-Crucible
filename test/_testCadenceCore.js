@@ -1,3 +1,4 @@
+const preserved=[];function preserve(group,name,fn){preserved.push({group,name,fn});}
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -10,19 +11,19 @@ const {
   auditsForTier, auditsForError, selectTestsForCategory, selectTestsForChanges, runTier, runError, runCategory, runRequested,
 } = require('../src/testCadence');
 
-test('cadence tiers escalate in the documented order', () => {
+preserve('registry','cadence tiers escalate in the documented order', () => {
   assert.deepEqual(CADENCE_TIERS, ['every-push', 'daily', 'weekly', 'monthly']);
   assert.equal(tierRank('every-push'), 0);
   assert.equal(tierRank('monthly'), 3);
   assert.throws(() => tierRank('yearly'), /Unknown cadence tier "yearly"/);
 });
 
-test('Orchestrator has exactly the four owner-defined main categories', () => {
+preserve('registry','Orchestrator has exactly the four owner-defined main categories', () => {
   assert.deepEqual(MAIN_CATEGORIES, ['code', 'security', 'utility', 'maintenance']);
   assert.deepEqual(Object.keys(TEST_MAIN_CATEGORIES), MAIN_CATEGORIES);
 });
 
-test('every current test belongs to exactly one main category', () => {
+preserve('registry','every current test belongs to exactly one main category', () => {
   const files = discoverTests();
   assert.equal(validateTestClassification(files), true);
   const mapped = MAIN_CATEGORIES.flatMap((category) => TEST_MAIN_CATEGORIES[category]);
@@ -31,7 +32,7 @@ test('every current test belongs to exactly one main category', () => {
   for (const file of files) assert.ok(MAIN_CATEGORIES.includes(mainCategoryForTest(file)));
 });
 
-test('current suite classification is stable across the four governed buckets', () => {
+preserve('registry','current suite classification is stable across the four governed buckets', () => {
   assert.deepEqual(TEST_MAIN_CATEGORIES.code, [
     'test/adaptiveLearning.test.js',
     'test/cruPrevention.test.js',
@@ -192,7 +193,7 @@ test('current suite classification is stable across the four governed buckets', 
   ]);
 });
 
-test('strict classification certification rejects unresolved future tests while execution may isolate them', () => {
+preserve('registry','strict classification certification rejects unresolved future tests while execution may isolate them', () => {
   assert.throws(() => mainCategoryForTest('test/futureSubsystem.test.js'), /Unclassified test "test\/futureSubsystem\.test\.js"/);
   assert.throws(() => validateTestClassification([...discoverTests(), 'test/futureSubsystem.test.js']), /Unclassified test "test\/futureSubsystem\.test\.js"/);
   const report = validateTestClassification([...discoverTests(), 'test/futureSubsystem.test.js'], { allowUnresolved: true });
@@ -201,25 +202,25 @@ test('strict classification certification rejects unresolved future tests while 
   assert.equal(report.unresolved[0].file, 'test/futureSubsystem.test.js');
 });
 
-test('every test file listed in the cadence registry actually exists', () => {
+preserve('registry','every test file listed in the cadence registry actually exists', () => {
   for (const file of Object.keys(TEST_CADENCE)) assert.ok(fs.existsSync(path.join(__dirname, '..', file)), `${file} referenced in TEST_CADENCE does not exist`);
 });
 
-test('every test file listed in the cadence registry has a valid tier', () => {
+preserve('registry','every test file listed in the cadence registry has a valid tier', () => {
   for (const [file, tier] of Object.entries(TEST_CADENCE)) assert.ok(CADENCE_TIERS.includes(tier), `${file} has invalid tier "${tier}"`);
 });
 
-test('every audit script listed in AUDIT_CADENCE is a real package.json script', () => {
+preserve('registry','every audit script listed in AUDIT_CADENCE is a real package.json script', () => {
   const scripts = require('../package.json').scripts;
   for (const tier of CADENCE_TIERS) for (const script of AUDIT_CADENCE[tier] || []) assert.ok(scripts[script], `AUDIT_CADENCE.${tier} references unknown script "${script}"`);
 });
 
-test('every on-error trigger only lists read-only audits, never a mutating fixer', () => {
+preserve('registry','every on-error trigger only lists read-only audits, never a mutating fixer', () => {
   const forbidden = ['repair', 'fix-commit', 'scrub:privacy', 'docs:sync'];
   for (const [trigger, scripts] of Object.entries(ERROR_TRIGGERS)) for (const script of scripts) assert.ok(!forbidden.includes(script), `on-error trigger "${trigger}" must not run mutating script "${script}" unattended`);
 });
 
-test('Orchestrator automatically owns every current test file through discovery plus governed classification', () => {
+preserve('registry','Orchestrator automatically owns every current test file through discovery plus governed classification', () => {
   const files = discoverTests();
   const categorized = categorizedTests();
   assert.equal(categorized.length, files.length);
@@ -234,7 +235,7 @@ test('Orchestrator automatically owns every current test file through discovery 
   }
 });
 
-test('explicit category requests are still selected entirely by the Orchestrator', () => {
+preserve('requests','explicit category requests are still selected entirely by the Orchestrator', () => {
   const all = discoverTests();
   for (const mainCategory of MAIN_CATEGORIES) {
     const selection = selectTestsForCategory(mainCategory);
@@ -246,7 +247,7 @@ test('explicit category requests are still selected entirely by the Orchestrator
   assert.throws(() => selectTestsForCategory('other'), /Unknown main category "other"/);
 });
 
-test('category, all, and random-category requests execute only through Orchestrator-owned selections', () => {
+preserve('requests','category, all, and random-category requests execute only through Orchestrator-owned selections', () => {
   const categoryCalls = [];
   const categoryRun = (executable, args) => { categoryCalls.push({ executable, args }); return { status: 0 }; };
   const categoryResult = runCategory('security', categoryRun);
@@ -305,7 +306,7 @@ test('governance and package metadata select original mandatory test boundaries'
   }
 });
 
-test('testsForTier("every-push") includes every test file the registry does not explicitly move elsewhere', () => {
+preserve('tiers','testsForTier("every-push") includes every test file the registry does not explicitly move elsewhere', () => {
   const allFiles = discoverTests();
   const everyPush = testsForTier('every-push');
   const explicitlyMoved = Object.keys(TEST_CADENCE).filter((file) => TEST_CADENCE[file] !== 'every-push');
@@ -315,7 +316,7 @@ test('testsForTier("every-push") includes every test file the registry does not 
   }
 });
 
-test('testsForTier is cumulative: a slower tier always includes everything a faster tier includes', () => {
+preserve('tiers','testsForTier is cumulative: a slower tier always includes everything a faster tier includes', () => {
   const everyPush = testsForTier('every-push');
   const daily = testsForTier('daily');
   const weekly = testsForTier('weekly');
@@ -329,7 +330,7 @@ test('testsForTier is cumulative: a slower tier always includes everything a fas
   assert.ok(!daily.includes('test/globalRepositoryGovernance.test.js'));
 });
 
-test('auditsForTier is cumulative across escalating tiers', () => {
+preserve('tiers','auditsForTier is cumulative across escalating tiers', () => {
   const everyPush = auditsForTier('every-push');
   const daily = auditsForTier('daily');
   const monthly = auditsForTier('monthly');
@@ -339,7 +340,7 @@ test('auditsForTier is cumulative across escalating tiers', () => {
   assert.ok(monthly.includes('audit:reproducibility'), 'monthly must still include weekly-tier audits');
 });
 
-test('auditsForError returns the mapped read-only diagnostics and rejects an unknown trigger', () => {
+preserve('diagnostics','auditsForError returns the mapped read-only diagnostics and rejects an unknown trigger', () => {
   assert.deepEqual(auditsForError('self-test-failure'), ['audit:core-ref', 'audit:github-security', 'audit:collisions']);
   assert.throws(() => auditsForError('made-up-trigger'), /Unknown on-error trigger "made-up-trigger"/);
 });
@@ -360,7 +361,7 @@ test('legacy tier executes exactly one test invocation and one audit invocation,
   measure(t,'tier-audit-status',()=>pass.result.ok,()=>fail.result.ok);
 });
 
-test('runError runs only the mapped diagnostics and never touches an audit outside the trigger\'s list', () => {
+preserve('diagnostics','runError runs only the mapped diagnostics and never touches an audit outside the trigger\'s list', () => {
   const calls = [];
   const run = (executable, args) => { calls.push(args.join(' ')); return { status: 0 }; };
   const result = runError('handoff-policy-failure', run);
@@ -371,9 +372,40 @@ test('runError runs only the mapped diagnostics and never touches an audit outsi
 });
 
 
-test('auto-repair workflow changes select the executable repair command contract', () => {
+preserve('requests','auto-repair workflow changes select the executable repair command contract', () => {
   const selection = selectTestsForChanges(['.github/workflows/auto-repair-learning.yml']);
   assert.equal(selection.fullSuite,false);
   assert.ok(selection.tests.includes('test/repairLearningCli.test.js'));
   assert.ok(selection.tests.includes('test/workflow.test.js'));
+});
+
+for(const group of [...new Set(preserved.map(c=>c.group))])test('controlled cadence core '+group,t=>{
+  for(const c of preserved.filter(x=>x.group===group))c.fn(t);
+  if(group==='registry'){
+    const all=discoverTests();
+    const valid=files=>{try{return validateTestClassification(files)===true;}catch{return false;}};
+    measure(t,'exact-inventory-completeness',()=>valid(all),()=>valid(all.slice(1)));
+    measure(t,'unresolved-inventory-block',()=>valid(all),()=>valid([...all,'test/futureSubsystem.test.js']));
+    const validTier=tier=>{try{return Number.isInteger(tierRank(tier));}catch{return false;}};
+    measure(t,'registered-tier',()=>validTier('every-push'),()=>validTier('invalid-tier'));
+  }else if(group==='requests'){
+    const good=runCategory('security',()=>({status:0}));
+    const failed=runCategory('security',()=>({status:1}));
+    measure(t,'category-real-exit-status',()=>good.ok,()=>failed.ok);
+    const bounded=selectTestsForChanges(['.github/workflows/auto-repair-learning.yml']);
+    const broader=selectTestsForChanges(['src/future-unmapped-runtime.js']);
+    const exact=r=>!r.fullSuite&&r.tests.includes('test/repairLearningCli.test.js');
+    measure(t,'repair-workflow-contract',()=>exact(bounded),()=>exact(broader));
+  }else if(group==='tiers'){
+    const included=tests=>testsForTier('every-push').every(f=>tests.includes(f));
+    measure(t,'tier-cumulative-obligation',()=>included(testsForTier('monthly')),()=>included(testsForTier('monthly').filter(f=>f!==testsForTier('every-push')[0])));
+    const valid=a=>auditsForTier('every-push').every(x=>a.includes(x));
+    measure(t,'audit-cumulative-obligation',()=>valid(auditsForTier('monthly')),()=>valid(auditsForTier('monthly').filter(x=>x!==auditsForTier('every-push')[0])));
+  }else if(group==='diagnostics'){
+    const good=runError('handoff-policy-failure',()=>({status:0}));
+    const bad=runError('handoff-policy-failure',()=>({status:1}));
+    measure(t,'mapped-diagnostic-exit',()=>good.ok,()=>bad.ok);
+    const known=x=>{try{return auditsForError(x).length>0;}catch{return false;}};
+    measure(t,'unknown-diagnostic-refusal',()=>known('handoff-policy-failure'),()=>known('made-up-trigger'));
+  }
 });

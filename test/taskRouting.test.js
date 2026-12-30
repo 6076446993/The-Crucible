@@ -1,3 +1,4 @@
+const preserved=[];function preserve(group,name,fn){preserved.push({group,name,fn});}
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -21,7 +22,7 @@ const registry = loadTaskRouting();
 const repositoryId = 1344890806;
 const repository = '6076446993/The-Crucible';
 
-test('canonical routing registry is development-owned and uses a stable repository ID', () => {
+preserve('route-evidence','canonical routing registry is development-owned and uses a stable repository ID', () => {
   assert.equal(validateTaskRouting(registry), true);
   assert.deepEqual(registry.canonical, {
     repositoryId,
@@ -120,7 +121,7 @@ test('routing access decision refuses unknown policy or ambiguous destination in
   measureTestCase({t,testFile:'test/taskRouting.test.js',hypothesisId:'ROUTING-FAIL-CLOSED',caseId:'missing-registry',metric:'load acceptance',unit:'count',operator:'eq',expected:1,observe:()=>Number(loadTaskRouting().schemaVersion===1),negativeControl:()=>{try{loadTaskRouting(badRegistryPath);return 1}catch(e){assert.match(e.message,/Cannot read the canonical task-routing registry/);return 0}}});
 });
 
-test('root dependency security patches are registered core work at the push boundary', () => {
+preserve('route-evidence','root dependency security patches are registered core work at the push boundary', () => {
   const paths = ['package-lock.json', 'AI-HANDOFF.json', 'DEVLOG.md'];
   const prompt = 'Repair a locked core dependency advisory';
   const decision = classifyTask({ prompt, paths }, registry);
@@ -130,7 +131,7 @@ test('root dependency security patches are registered core work at the push boun
   assert.throws(() => verifyRecordedDecision({ record, repositoryId, repository, branch: 'Plug-in', prompt, paths }, registry), /does not match routed branch/);
 });
 
-test('explicit registered destination overrides automatic wording but cannot create a branch or write main', () => {
+preserve('authorization','explicit registered destination overrides automatic wording but cannot create a branch or write main', () => {
   const explicit = classifyTask({
     prompt: 'task routing governance',
     paths: ['src/taskRouting.js'],
@@ -153,7 +154,7 @@ test('explicit registered destination overrides automatic wording but cannot cre
   assert.match(main.reason, /through release/);
 });
 
-test('multi-category paths require repository-scoped commits and conflicting signals ask one question', () => {
+preserve('authorization','multi-category paths require repository-scoped commits and conflicting signals ask one question', () => {
   const split = classifyTask({ paths: ['src/scientificLearning.js', 'chatgpt-mcp/server.js'] }, registry);
   assert.equal(split.status, 'split-required');
   assert.deepEqual(split.routes.map((route) => route.branch).sort(), ['Plug-in', 'development']);
@@ -169,7 +170,7 @@ test('multi-category paths require repository-scoped commits and conflicting sig
   assert.match(unknown.question, /Which registered task category/);
 });
 
-test('ci-monitor is automation-only, Archive is read-only by default, and release is workflow-only', () => {
+preserve('authorization','ci-monitor is automation-only, Archive is read-only by default, and release is workflow-only', () => {
   const monitor = classifyTask({ prompt: 'sync CI monitor snapshot', operation: 'snapshot-sync' }, registry);
   assert.equal(monitor.status, 'blocked');
   assert.equal(classifyTask({ prompt: 'sync CI monitor snapshot', operation: 'snapshot-sync', automation: true }, registry).status, 'ready');
@@ -185,7 +186,7 @@ test('ci-monitor is automation-only, Archive is read-only by default, and releas
   assert.equal(release.nextBranch, 'main');
 });
 
-test('routing itself never authorizes branch creation or deletion', () => {
+preserve('authorization','routing itself never authorizes branch creation or deletion', () => {
   for (const operation of ['create-branch', 'delete-branch']) {
     const result = classifyTask({ prompt: 'task routing', project: 'The Crucible', operation }, registry);
     assert.equal(result.status, 'blocked');
@@ -194,7 +195,7 @@ test('routing itself never authorizes branch creation or deletion', () => {
   assert.throws(() => changedPaths('0'.repeat(40), 'a'.repeat(40)), /OPS-0045.*new branch push/i);
 });
 
-test('the Archive exception accepts only the canonical one-file DEVLOG retention ledger', () => {
+preserve('archive','the Archive exception accepts only the canonical one-file DEVLOG retention ledger', () => {
   const accepted = verifyArchiveLedgerPush({ repository, branch: 'Archive', paths: ['Devlog-Pruned'], registry });
   assert.deepEqual(accepted, {
     ok: true,
@@ -214,7 +215,7 @@ test('the Archive exception accepts only the canonical one-file DEVLOG retention
   );
 });
 
-test('a durable route record carries category, stable destination, reason, and prompt/path digests', () => {
+preserve('route-evidence','a durable route record carries category, stable destination, reason, and prompt/path digests', () => {
   const prompt = 'implement task routing';
   const paths = ['src/taskRouting.js', 'test/taskRouting.test.js'];
   const decision = classifyTask({ prompt, paths }, registry);
@@ -229,7 +230,7 @@ test('a durable route record carries category, stable destination, reason, and p
   assert.match(record.affectedPathsSha256, /^[a-f0-9]{64}$/);
 });
 
-test('push verification blocks a wrong stable ID, repository, branch, path category, unknown path, and mixed commit', () => {
+preserve('route-evidence','push verification blocks a wrong stable ID, repository, branch, path category, unknown path, and mixed commit', () => {
   const verifiedPaths = ['src/taskRouting.js', 'AI-HANDOFF.json', 'DEVLOG.md'];
   const record = routingRecord(classifyTask({ prompt: 'task routing', paths: verifiedPaths }, registry), { prompt: 'task routing', paths: verifiedPaths });
   const base = { record, repositoryId, repository, branch: 'development', prompt: 'task routing' };
@@ -244,18 +245,28 @@ test('push verification blocks a wrong stable ID, repository, branch, path categ
   assert.throws(() => verifyRecordedDecision({ ...base, paths: verifiedPaths, prompt: 'different prompt' }, registry), /OPS-0045.*prompt digest/);
 });
 
-test('CLI parsing is shell-free and remote identity parsing accepts HTTPS and SSH only', () => {
-  assert.deepEqual(parseArgs(['--prompt', 'hello; whoami', '--path', 'src/a.js', '--path', 'test/a.test.js', '--owner-authorized']), {
-    paths: ['src/a.js', 'test/a.test.js'],
-    prompt: 'hello; whoami',
-    'owner-authorized': true,
-  });
-  assert.equal(repositoryFromRemote('https://github.com/6076446993/The-Crucible.git'), repository);
-  assert.equal(repositoryFromRemote('git@github.com:6076446993/The-Crucible.git'), repository);
-  assert.throws(() => repositoryFromRemote('https://example.com/owner/repo.git'), /OPS-0045/);
+test('CLI preserves literal arguments and exact HTTPS or SSH remote identity, never an unrelated remote', t => {
+  const {measureTestCase}=require('../src/testLifecycle');
+  const args=['--prompt','hello; whoami','--path','src/a.js','--path','test/a.test.js','--owner-authorized'];
+  const parsed={paths:['src/a.js','test/a.test.js'],prompt:'hello; whoami','owner-authorized':true};
+  assert.deepEqual(parseArgs(args),parsed);
+  const good=['https://github.com/6076446993/The-Crucible.git','git@github.com:6076446993/The-Crucible.git','ssh://git@github.com/6076446993/The-Crucible.git','https://GitHub.com/6076446993/The-Crucible.git/'];
+  const accepts=value=>{try{repositoryFromRemote(value);return 1;}catch(e){assert.match(e.message,/OPS-0045/);return 0;}};
+  for(const value of good) assert.equal(repositoryFromRemote(value),repository);
+  const controls=[
+    ['foreign-host','https://example.invalid/owner/repo.git'],
+    ['lookalike-host','https://notgithub.com/6076446993/The-Crucible.git'],
+    ['github-path-not-host','https://example.invalid/github.com/6076446993/The-Crucible.git'],
+    ['wrong-protocol','ftp://github.com/6076446993/The-Crucible.git'],
+    ['query-not-identity','https://github.com/6076446993/The-Crucible.git?control=yes'],
+    ['malformed-owner','https://github.com/other%2Fowner/The-Crucible.git'],
+    ['fragment-not-identity','https://github.com/6076446993/The-Crucible#control'],
+    ['path-not-repo','https://github.com/6076446993/..'],
+  ];
+  for(const [id,bad] of controls)measureTestCase({t,testFile:'test/taskRouting.test.js',hypothesisId:'ROUTING-ENDPOINT-EXACT-HOST',caseId:id,metric:'remote identity admitted',unit:'count',operator:'eq',expected:1,observe:()=>accepts(good[0]),negativeControl:()=>accepts(bad)});
 });
 
-test('pre-write rerouting finds an attached branch or one unambiguous exact-tip detached worktree', () => {
+preserve('worktree','pre-write rerouting finds an attached branch or one unambiguous exact-tip detached worktree', () => {
   const sha = 'a'.repeat(40);
   const attached = `worktree C:/work/dev\nHEAD ${'b'.repeat(40)}\nbranch refs/heads/development\n\nworktree C:/work/plugin\nHEAD ${sha}\ndetached\n`;
   assert.equal(selectWorktree(attached, 'development', 'b'.repeat(40)), 'C:/work/dev');
@@ -263,7 +274,7 @@ test('pre-write rerouting finds an attached branch or one unambiguous exact-tip 
   assert.equal(selectWorktree(`${attached}\nworktree C:/work/plugin-two\nHEAD ${sha}\ndetached\n`, 'Plug-in', sha), null, 'two exact detached candidates must not be guessed between');
 });
 
-test('the checked-in active handoff records the same canonical route', () => {
+preserve('route-evidence','the checked-in active handoff records the same canonical route', () => {
   const handoff = JSON.parse(fs.readFileSync('AI-HANDOFF.json', 'utf8'));
   const record = handoff.activePlan.taskRouting;
   assert.equal(record.category, 'crucible-core');
@@ -293,7 +304,7 @@ test('the checked-in active handoff records the same canonical route', () => {
   assert.equal(record.promptSha256, createHash('sha256').update(String(handoff.activePlan.currentPrompt || '')).digest('hex'));
 });
 
-test('canonical snapshot is an existing automation-only route, never generic development or promotion',()=>{
+preserve('snapshot','canonical snapshot is an existing automation-only route, never generic development or promotion',()=>{
   const prompt='canonical snapshot';
   assert.equal(classifyTask({prompt,operation:'canonical-snapshot'},registry).status,'blocked');
   const allowed=classifyTask({prompt,operation:'canonical-snapshot',automation:true},registry);
@@ -301,7 +312,7 @@ test('canonical snapshot is an existing automation-only route, never generic dev
   assert.equal(classifyTask({prompt,operation:'write',automation:true},registry).status,'blocked');
 });
 
-test('canonical snapshot pre-push checks exact main source, existing previous ref, and ancestry',()=>{
+preserve('snapshot','canonical snapshot pre-push checks exact main source, existing previous ref, and ancestry',()=>{
   const {verifyCanonicalSnapshotPush}=require('../src/taskRoutingCli');
   const old='1'.repeat(40),main='2'.repeat(40);
   const env={GITHUB_ACTIONS:'true',GITHUB_REPOSITORY:repository,GITHUB_REPOSITORY_ID:String(repositoryId),GITHUB_REF:'refs/heads/main',GITHUB_WORKFLOW_REF:repository+'/.github/workflows/canonical-snapshot.yml@refs/heads/main',GITHUB_EVENT_NAME:'schedule',GITHUB_SHA:main,GITHUB_WORKFLOW_SHA:main};
@@ -315,4 +326,50 @@ test('canonical snapshot pre-push checks exact main source, existing previous re
   assert.throws(()=>verifyCanonicalSnapshotPush({...input,runGit:args=>args[0]==='merge-base'?(()=>{throw Error('diverged')})():runGit(args)}),/diverged/);
   assert.throws(()=>verifyCanonicalSnapshotPush({...input,runGit:args=>args[2]?.includes('origin/main')?'3'.repeat(40):runGit(args)}),/source or previous ref differs/);
   assert.equal(verifyCanonicalSnapshotPush({...input,branch:'development'}),null);
+});
+
+for(const group of [...new Set(preserved.map(c=>c.group))])test('controlled route '+group,t=>{
+  const {measureTestCase}=require('../src/testLifecycle');
+  const measure=(id,observe,negativeControl)=>measureTestCase({t,testFile:'test/taskRouting.test.js',hypothesisId:'ROUTING-CONTROLLED-'+group,caseId:id,metric:'route condition matched',unit:'count',operator:'eq',expected:1,observe:()=>Number(observe()),negativeControl:()=>Number(negativeControl())});
+  for(const c of preserved.filter(x=>x.group===group))c.fn(t);
+  const ok=fn=>{try{return fn()?.ok===true;}catch{return false;}};
+  if(group==='route-evidence'){
+    const prompt='task routing',paths=['src/taskRouting.js','AI-HANDOFF.json','DEVLOG.md'];
+    const record=routingRecord(classifyTask({prompt,paths},registry),{prompt,paths});
+    const input={record,repositoryId,repository,branch:'development',prompt,paths};
+    for(const [id,patch] of [
+      ['mismatched-stable-endpoint',{repositoryId:999}],
+      ['changed-real-paths',{paths:['src/taskRouting.js']}],
+      ['changed-real-prompt',{prompt:prompt+' changed'}],
+      ['mixed-routes',{paths:['src/taskRouting.js','chatgpt-mcp/server.js']}],
+      ['unknown-path',{paths:['unregistered.bin']}],
+    ])measure(id,()=>ok(()=>verifyRecordedDecision(input,registry)),()=>ok(()=>verifyRecordedDecision({...input,...patch},registry)));
+  }else if(group==='authorization'){
+    const ready=input=>classifyTask(input,registry).status==='ready';
+    const paired=[
+      ['snapshot-automation',{prompt:'sync CI monitor snapshot',operation:'snapshot-sync',automation:true},{prompt:'sync CI monitor snapshot',operation:'snapshot-sync'}],
+      ['archive-owner',{prompt:'write historical material',ownerAuthorized:true},{prompt:'write historical material'}],
+      ['release-workflow',{prompt:'release to main',operation:'promotion',ownerAuthorized:true,systemWorkflow:true},{prompt:'release to main',operation:'promotion',ownerAuthorized:true}],
+      ['branch-creation',{prompt:'task routing'},{prompt:'task routing',operation:'create-branch'}],
+      ['branch-deletion',{prompt:'task routing'},{prompt:'task routing',operation:'delete-branch'}],
+      ['ambiguous-route',{prompt:'fix testing'},{prompt:'fix testing and add ChatGPT MCP'}],
+    ];
+    for(const [id,good,bad] of paired)measure(id,()=>ready(good),()=>ready(bad));
+  }else if(group==='archive'){
+    const input={repository,branch:'Archive',paths:['Devlog-Pruned'],registry};
+    for(const [id,patch] of [['extra-file',{paths:['Devlog-Pruned','README.md']}],['noncanonical-repo',{repository:'other/repo'}]])measure(id,()=>ok(()=>verifyArchiveLedgerPush(input)),()=>ok(()=>verifyArchiveLedgerPush({...input,...patch})));
+  }else if(group==='worktree'){
+    const sha='1'.repeat(40);
+    const one=`worktree /fixture/plugin\nHEAD ${sha}\ndetached\n`;
+    const two=one+`\nworktree /fixture/plugin2\nHEAD ${sha}\ndetached\n`;
+    measure('unique-exact-detached-tip',()=>selectWorktree(one,'Plug-in',sha)==='/fixture/plugin',()=>selectWorktree(two,'Plug-in',sha)==='/fixture/plugin');
+    measure('stale-detached-tip',()=>selectWorktree(one,'Plug-in',sha)==='/fixture/plugin',()=>selectWorktree(one,'Plug-in','2'.repeat(40))==='/fixture/plugin');
+  }else if(group==='snapshot'){
+    const {verifyCanonicalSnapshotPush}=require('../src/taskRoutingCli');const old='1'.repeat(40),main='2'.repeat(40);
+    const env={GITHUB_ACTIONS:'true',GITHUB_REPOSITORY:repository,GITHUB_REPOSITORY_ID:String(repositoryId),GITHUB_REF:'refs/heads/main',GITHUB_WORKFLOW_REF:repository+'/.github/workflows/canonical-snapshot.yml@refs/heads/main',GITHUB_EVENT_NAME:'schedule',GITHUB_SHA:main,GITHUB_WORKFLOW_SHA:main};
+    const runGit=args=>args[0]==='merge-base'?'':args[2].includes('crucible-canonical')?old:main;
+    const input={repository,branch:'crucible-canonical',localSha:main,remoteSha:old,registry,environment:env,runGit};
+    const controls=[['actions-required',{environment:{...env,GITHUB_ACTIONS:'false'}}],['wrong-workflow-tip',{environment:{...env,GITHUB_WORKFLOW_SHA:'3'.repeat(40)}}],['existing-ref',{remoteSha:'0'.repeat(40)}],['ancestry',{runGit:args=>{if(args[0]==='merge-base')throw Error('diverged');return runGit(args)}}],['exact-main-source',{runGit:args=>args[2]?.includes('origin/main')?'3'.repeat(40):runGit(args)}]];
+    for(const [id,patch] of controls)measure(id,()=>ok(()=>verifyCanonicalSnapshotPush(input)),()=>ok(()=>verifyCanonicalSnapshotPush({...input,...patch})));
+  }
 });

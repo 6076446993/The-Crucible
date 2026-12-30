@@ -1,3 +1,4 @@
+const preserved=[];function preserve(group,name,fn){preserved.push({group,name,fn});}
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { preSoakReadiness, evaluateR2, evaluateR3, evaluateR4, evaluateR5, evaluateR6, evaluateR7, evaluateR8 } = require('../src/preSoakReadiness');
@@ -20,7 +21,7 @@ const everythingDone = () => ({
   combinedSafetyEvidence: ALL_EIGHT,
 });
 
-test('R2 tracks the live drain and does not claim the restart proof it does not own', () => {
+preserve('drain','R2 tracks the live drain and does not claim the restart proof it does not own', () => {
   assert.equal(evaluateR2({ links: [{ id: 's-1', state: 'claim-extraction-forced-pending' }] }).state, 'pending');
   const done = evaluateR2({ links: [{ id: 's-1', state: 'claim-extraction-complete', contentSha256: sha }] });
   assert.equal(done.state, 'satisfied');
@@ -44,7 +45,7 @@ const HOSTED_2026_09_15 = () => ({
   ],
 });
 
-test('R2 separates a drained backlog from one nothing could ever enter', () => {
+preserve('drain','R2 separates a drained backlog from one nothing could ever enter', () => {
   const hosted = HOSTED_2026_09_15();
   assert.equal(hosted.documents.length + hosted.links.length, 534, 'the fixture is the real population or it proves nothing');
   const report = evaluateR2(hosted);
@@ -65,7 +66,7 @@ test('R2 separates a drained backlog from one nothing could ever enter', () => {
   assert.match(nothingRetrievable.detail, /nothing ever entered it/);
 });
 
-test('R3 requires a completed bounded run that admitted a governed candidate URL', () => {
+preserve('drain','R3 requires a completed bounded run that admitted a governed candidate URL', () => {
   assert.equal(evaluateR3({}).state, 'pending');
   assert.equal(evaluateR3({ topics: [{ topic: 'node', runs: 0 }] }).state, 'pending');
   assert.equal(evaluateR3({ topics: [{ topic: 'node', runs: 2 }], discoveredUrls: [], auditLog: [{ state: 'blocked', discovered: 0 }] }).state, 'pending');
@@ -73,20 +74,20 @@ test('R3 requires a completed bounded run that admitted a governed candidate URL
   assert.equal(evaluateR3({ topics: [{ topic: 'node', runs: 2 }], discoveredUrls: ['https://example.edu/a'], auditLog: [{ state: 'completed', discovered: 1 }] }).state, 'satisfied');
 });
 
-test('R4 requires a complete provenance chain, not merely a candidate record', () => {
+preserve('evidence','R4 requires a complete provenance chain, not merely a candidate record', () => {
   assert.equal(evaluateR4({ candidateRecords: [] }).state, 'pending');
   assert.equal(evaluateR4({ candidateRecords: [candidate('c-1', { sourceId: 'src-1', retrievedAt: '2026-09-01T00:00:00.000Z', contentSha256: 'not-a-hash' })] }).state, 'pending');
   assert.equal(evaluateR4({ candidateRecords: [candidate('c-1')] }).state, 'satisfied');
 });
 
-test('R5 is the linchpin and reads pending while there is no verified version', () => {
+preserve('evidence','R5 is the linchpin and reads pending while there is no verified version', () => {
   const pending = evaluateR5({ knowledgeVersions: [] });
   assert.equal(pending.state, 'pending');
   assert.match(pending.detail, /zero verified knowledge versions/);
   assert.equal(evaluateR5({ knowledgeVersions: [{ version: 'v-1' }] }).state, 'satisfied');
 });
 
-test('R6 requires the active pointer to resolve to a version that is still active', () => {
+preserve('evidence','R6 requires the active pointer to resolve to a version that is still active', () => {
   assert.equal(evaluateR6({ activeVersion: null }).state, 'pending');
   assert.equal(evaluateR6({ activeVersion: 'v-9', knowledgeVersions: [{ version: 'v-1' }] }).state, 'pending');
   assert.equal(evaluateR6({ activeVersion: 'v-1', knowledgeVersions: [{ version: 'v-1', boundary: 'b', status: 'active' }] }).state, 'satisfied');
@@ -106,13 +107,13 @@ test('R6 requires the active pointer to resolve to a version that is still activ
   assert.match(evaluateR6({ activeVersion: 'v-1', knowledgeVersions: [{ version: 'v-1', boundary: 'b' }] }).detail, /status is not recorded/, 'an absent status is not an active one');
 });
 
-test('R7 requires a real rollback or supersession record', () => {
+preserve('evidence','R7 requires a real rollback or supersession record', () => {
   assert.equal(evaluateR7({ knowledgeVersions: [] }).state, 'pending');
   assert.equal(evaluateR7({ knowledgeVersions: [{ version: 'v-1', status: 'active' }] }).state, 'pending');
   assert.equal(evaluateR7({ knowledgeVersions: [{ version: 'v-1', status: 'rolled-back' }] }).state, 'satisfied');
 });
 
-test('R8 says it cannot judge the combined cycle rather than inferring it from unit coverage', () => {
+preserve('evidence','R8 says it cannot judge the combined cycle rather than inferring it from unit coverage', () => {
   const unknown = evaluateR8(null);
   assert.equal(unknown.state, 'manual-evidence-required');
   assert.notEqual(unknown.state, 'satisfied', 'unit proof of the behaviours is not proof of the combined run');
@@ -120,7 +121,7 @@ test('R8 says it cannot judge the combined cycle rather than inferring it from u
   assert.equal(evaluateR8(ALL_EIGHT).state, 'satisfied');
 });
 
-test('reports the whole picture and holds the soak while anything is outstanding', () => {
+preserve('soak','reports the whole picture and holds the soak while anything is outstanding', () => {
   const report = preSoakReadiness({ payload: { candidateRecords: [], knowledgeVersions: [], activeVersion: null }, queue: { links: [{ id: 's-1', state: 'claim-extraction-forced-pending' }] }, research: {} });
   assert.equal(report.gatesGreen, false);
   assert.deepEqual(report.outstanding, ['R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8']);
@@ -129,7 +130,7 @@ test('reports the whole picture and holds the soak while anything is outstanding
   assert.equal(report.authorizesPromotion, false);
 });
 
-test('only lets the soak read ready once every gate is genuinely satisfied', () => {
+preserve('soak','only lets the soak read ready once every gate is genuinely satisfied', () => {
   const report = preSoakReadiness(everythingDone());
   assert.deepEqual(report.outstanding, []);
   assert.equal(report.gatesGreen, true);
@@ -137,7 +138,7 @@ test('only lets the soak read ready once every gate is genuinely satisfied', () 
   assert.equal(report.authorizesPromotion, false, 'readiness reporting never authorizes anything');
 });
 
-test('one unsatisfied gate is enough to keep the soak held', () => {
+preserve('soak','one unsatisfied gate is enough to keep the soak held', () => {
   for (const breakOne of [
     (input) => { input.research = {}; },
     (input) => { input.payload.knowledgeVersions = []; input.payload.activeVersion = null; },
@@ -155,7 +156,7 @@ test('one unsatisfied gate is enough to keep the soak held', () => {
 // The report said ready and then could not start the soak it had just approved: the projection
 // dropped the observed population that startSoak freezes its window from, so the success path threw
 // a TypeError while the held path, which never reaches that line, looked fine.
-test('a ready pre-soak decision can actually start a soak', () => {
+preserve('soak','a ready pre-soak decision can actually start a soak', () => {
   const { startSoak } = require('../src/soakRun');
   const report = preSoakReadiness(everythingDone());
   assert.equal(report.soak.state, 'ready');
@@ -181,4 +182,32 @@ test('read-only readiness CLI refuses cross-project and unreadable custody while
   assert.throws(()=>run(['report'],{}),/required/);
   assert.throws(()=>run(['report'],{...env,CRUCIBLE_SOURCE_QUEUE: path.join(root,'absent')}),/not found/);
   fs.writeFileSync(store,'{');assert.throws(()=>run(['report'],env),/could not be read/);
+});
+
+for(const group of [...new Set(preserved.map(c=>c.group))])test('controlled readiness '+group,t=>{
+  const {measureTestCase}=require('../src/testLifecycle');
+  const measure=(id,observe,negativeControl)=>measureTestCase({t,testFile:'test/preSoakReadiness.test.js',hypothesisId:'READINESS-CONTROLLED-'+group,caseId:id,metric:'gate satisfied',unit:'count',operator:'eq',expected:1,observe:()=>Number(observe()),negativeControl:()=>Number(negativeControl())});
+  for(const c of preserved.filter(x=>x.group===group))c.fn(t);
+  const satisfied=r=>r.state==='satisfied';
+  if(group==='drain'){
+    measure('actual-drained-population',()=>satisfied(evaluateR2(HOSTED_2026_09_15())),()=>satisfied(evaluateR2({links:[{id:'x',state:'retrieval-blocked',contentSha256:null}]})));
+    const research={topics:[{topic:'node',runs:2}],discoveredUrls:['https://example.edu/a'],auditLog:[{state:'completed',discovered:1}]};
+    measure('bounded-research-completion',()=>satisfied(evaluateR3(research)),()=>satisfied(evaluateR3({...research,auditLog:[{state:'blocked',discovered:1}]})));
+  }else if(group==='evidence'){
+    measure('provenance-chain',()=>satisfied(evaluateR4({candidateRecords:[candidate('c-1')]})),()=>satisfied(evaluateR4({candidateRecords:[candidate('c-1',{sourceId:'s',retrievedAt:'2026-09-01T00:00:00Z',contentSha256:'invalid'})]})));
+    measure('verified-version-present',()=>satisfied(evaluateR5({knowledgeVersions:[{version:'v-1'}]})),()=>satisfied(evaluateR5({knowledgeVersions:[]})));
+    const live={activeVersion:'v-1',knowledgeVersions:[{version:'v-1',boundary:'b',status:'active'}]};
+    measure('active-version-only',()=>satisfied(evaluateR6(live)),()=>satisfied(evaluateR6({...live,knowledgeVersions:[{...live.knowledgeVersions[0],status:'superseded'}]})));
+    measure('explicit-rollback-record',()=>satisfied(evaluateR7({knowledgeVersions:[{version:'v-1',status:'rolled-back'}]})),()=>satisfied(evaluateR7(live)));
+    for(let i=0;i<ALL_EIGHT.length;i++)measure('combined-proof-missing-'+i,()=>satisfied(evaluateR8(ALL_EIGHT)),()=>satisfied(evaluateR8(ALL_EIGHT.filter((_,j)=>i!==j))));
+  }else if(group==='soak'){
+    const good=everythingDone();
+    const ready=input=>{const r=preSoakReadiness(input);return r.gatesGreen&&r.soak.state==='ready'&&!r.authorizesPromotion;};
+    for(const [id,breakOne] of [
+      ['drain-missing',x=>x.queue.links=[{id:'x',state:'claim-extraction-forced-pending'}]],
+      ['research-missing',x=>x.research={}],
+      ['knowledge-missing',x=>{x.payload.knowledgeVersions=[];x.payload.activeVersion=null;}],
+      ['combined-proof-missing',x=>x.combinedSafetyEvidence=null],
+    ]){const bad=everythingDone();breakOne(bad);measure(id,()=>ready(good),()=>ready(bad));}
+  }
 });
