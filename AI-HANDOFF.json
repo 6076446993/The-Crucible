@@ -140,7 +140,7 @@
   },
   "sessionPolicy": {
     "recheckGoverningDocuments": "Re-read every file listed in governingDocuments at the start of every session and again any time more than 10 minutes have passed since lastActionAt, even if it is the same agent continuing the same conversation.",
-    "lastActionAt": "2026-12-30T18:52:34.727Z"
+    "lastActionAt": "2026-12-30T18:54:56.642Z"
   },
   "repairSelectionPolicy": {
     "rule": "Always select the correct fix, never the one that merely makes the symptom go away. 'It works now' is not the standard; 'this is the right change, and here is why the alternatives are wrong' is.",
@@ -237,9 +237,9 @@
       "branch": "development",
       "reason": "Explicit repository and branch instruction selected 6076446993/The-Crucible:development.",
       "explicitOverride": true,
-      "selectedAt": "2026-12-30T18:52:34.403Z",
+      "selectedAt": "2026-12-30T18:53:51.756Z",
       "promptSha256": "1ce84777bb13aa05fffdd6d552597aba71014fc9ef6ee4b035a5918b12060b9a",
-      "affectedPathsSha256": "94ba672b6cc5a9947754e5b18f7e92edbf3b4fdada8797fe38966211c972d429"
+      "affectedPathsSha256": "9a7f9078ee81fffc702521d724d6ecfc8618df950a64fba6b120b970d63b3209"
     },
     "steps": [
       "FIRST unresolved prerequisite: independently protected versioned escrow and real recovery evidence; only recovery-scoped research, preservation and isolated verification may proceed.",
@@ -254,7 +254,7 @@
     ],
     "status": "active",
     "startedAt": "2026-10-15T19:04:36.000Z",
-    "lastUpdatedAt": "2026-12-30T18:52:34.727Z",
+    "lastUpdatedAt": "2026-12-30T18:54:56.642Z",
     "currentStep": "Scoped #49-03/#49-07 code verified locally; exact native publication and hosted source CI pending. Default workflow remains disabled and main/canonical branch unchanged.",
     "priority": "Preserve candidate-only research boundaries while making human and machine credential risks explicit.",
     "ownership": {
@@ -8565,9 +8565,20 @@
         "promptSha256": "b79bb853f9b62b155da39dd61d304990d04dd7c536531b07999e7d134cc994c0",
         "affectedPathsSha256": "08cbf62e40521687a06b72b342e9c6b82afcff9a70cce52992561d604628b26b"
       },
-      "status": "scope-only; source repair pending",
+      "status": "isolated source repair verified; full repeated and native proof pending",
       "evidence": "Owner explicitly approved exact two-file P0 repair scope at 2026-12-30 13:51:36 EST. Existing Char claim extended by exactly src/automatedPerplexityResearchCli.js and test/automatedPerplexityResearch.test.js; original prior scope retained in checkpoint, released historical claim records retained. Other claimant controls, all 75 work ledger records, original ages and owners, P0 recovery-only restrictions, rights, independent Oversight and production authority unchanged. Scope-only publication must precede isolated source repair; no source, provider, key, queue or workflow effects in this commit.",
-      "next": "Publish two shared plan files, independently read back exact authorization, then apply isolated two-file P0 fail-closed candidate and verify twice."
+      "next": "Publish two shared plan files, independently read back exact authorization, then apply isolated two-file P0 fail-closed candidate and verify twice.",
+      "implementation": {
+        "at": "2026-12-30T18:54:56.642Z",
+        "baseCommit": "37cb6257289200926e56e8be9ede9f43840c7982",
+        "paths": [
+          "src/automatedPerplexityResearchCli.js",
+          "test/automatedPerplexityResearch.test.js"
+        ],
+        "patchSha256": "ab867ecce2e36593b567aa0322452136c1ac13848227ae073e3320aef62eaca7",
+        "evidence": "Owner-approved exact two-path scope published natively at 37cb6257289200926e56e8be9ede9f43840c7982 before source edits. Root isolated reproduction showed real canonical P0 hold init succeeded and created empty queue; keyed run denied but wrote queue and missing-key error masked hold. Applied exact two-file candidate patch sha256 ab867ecce2e36593b567aa0322452136c1ac13848227ae073e3320aef62eaca7 only; init and run now require existing recovery-policy normal-activity guard before queue creation, provider setup or key handling. No change to read-only report or unrelated project paths. Isolated synthetic canonical and alias hold, init and run with and without inert key, zero queue/admission/provider effects, actual unrelated-project positive control. Focused 8/8. Two actual separate guard omission mutations detected 0/2 old, 2/2 refined; restored exact source. No real custody/provider access, independent historical restoration or P0 release. Whole exact suite repeat and native hosted confirmation pending.",
+        "next": "Verify twice with distinct exact-source receipts, native development only after existing authorized scope and independent hosted proof; preserve P0 held status."
+      }
     }
   },
   "handoffNotes": {

@@ -343,6 +343,15 @@ Released mutation claims remain durable facts even after their detailed session 
 
 ## Command log archive
 
+### Session: char-p0-perplexity-source-repair-20261230 — 2026-12-30T18:54:56.642Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
+
+Plain-language summary: Corrected the Perplexity CLI recovery-only hold before any queue or provider effects, and proved the two new checks independently detect omitted guards.
+
+- Exact scope readback, isolated patch, focus and actual guard mutations — started 2026-12-30T18:54:00Z, finished 2026-12-30T18:54:56.642Z, exit 0.
+- Owner-approved exact two-path scope published natively at 37cb6257289200926e56e8be9ede9f43840c7982 before source edits. Root isolated reproduction showed real canonical P0 hold init succeeded and created empty queue; keyed run denied but wrote queue and missing-key error masked hold. Applied exact two-file candidate patch sha256 ab867ecce2e36593b567aa0322452136c1ac13848227ae073e3320aef62eaca7 only; init and run now require existing recovery-policy normal-activity guard before queue creation, provider setup or key handling. No change to read-only report or unrelated project paths. Isolated synthetic canonical and alias hold, init and run with and without inert key, zero queue/admission/provider effects, actual unrelated-project positive control. Focused 8/8. Two actual separate guard omission mutations detected 0/2 old, 2/2 refined; restored exact source. No real custody/provider access, independent historical restoration or P0 release. Whole exact suite repeat and native hosted confirmation pending.
+- Existing claim and all 75 work ledger IDs/owners/statuses unchanged; no main/promotion or live key changes.
+- Explicit repository and branch instruction selected 6076446993/The-Crucible:development. category=crucible-core; repositoryId=1344890806; repository=6076446993/The-Crucible; branch=development.
+
 ### Session: char-p0-perplexity-scope-20261230 — 2026-12-30T18:52:34.727Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
 
 Plain-language summary: Recorded the owner's exact two-file permission to repair the Perplexity P0 hold boundary before applying any source change.
@@ -423,16 +432,6 @@ Plain-language summary: Tested previously unexercised source modules and verifie
 - Verified exact source, two previously green hosted jobs and two Node20 receipt failures, isolated official Node20 version and native addon build, focused and full proofs; started 2026-12-28T15:29:00Z, finished 2026-12-28T15:44:16.452Z, exit 0.
 - Full actual governed 1362/1362 pass on Node20.20.2 and Node24.24.0, 12 measured cases, 1350 execution-only, no skips or unknown receipts. All 183/183 source modules now measured vs 177/183. Node24 22083/24183 lines 91.316%, 8311/10652 branches 78.023%, 2505/2780 functions 90.108%; 237 lines/104 branches/11 functions more covered vs first candidate; useful 12/1362=0.881%, broad fault detection unknown. Six source-gap fault trials detected 6/6, five lifecycle faults initially 4/5 and escaped fault caught on actual retest. Sample not system-wide effectiveness; exact Node20 receipt f4 predecessor replaced by 6134fcbdd9987b08118059ffe56a1ac5166b13165b05d1265c794242c5ef071c; Node24 receipt 5968f11331dfe950bc30b41d574c1acebbddfd43e44e908442a0204a536aff86.
 - Preserve predecessor char-test-refinement-99-20261228, all old owners and 75 ledger items; current char-test-refinement-gap-20261228.
-- Explicit repository and branch instruction selected 6076446993/The-Crucible:development. category=crucible-core; repositoryId=1344890806; repository=6076446993/The-Crucible; branch=development.
-
-
-### Session: char-test-refinement-99-20261228 — 2026-12-28T15:25:04.956Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
-
-Plain-language summary: Implemented measurable per-test evidence, fail-closed evolution, and 99 percent quality target evaluation. Five isolated faults exposed one escaped failure before a strengthened test caught it. This is not independent system-wide acceptance.
-
-- Verified owner approval, exact native 104c baseline and 28 changed Git blobs, local toolchain/Archive readback, route prewrite, scoped native claim and full governance; started 2026-12-28T15:08:02Z, finished 2026-12-28T15:25:04.956Z, exit 0.
-- Local exact native source baseline 104c769; 1359/1359 pass, 4 measured claims, 1355 execution-only, receipt SHA256 f4ab3d3904690f47d9c022d37af4de2f1398ba043d0f514ce099df164aec8ba2; six unmeasured source files; measured-file coverage 91.329/78.140/90.134%; useful execution ratio 0.2943%; no global fault score. Isolated five mutation trials, four killed initially and escaped negative-control mutant killed after strengthened test; independent acceptance pending.
-- Retained predecessor task IDs: owner-transfer-20261022-05b1731fd439-retained-20261228-retain-20261228b, owner-transfer-20261022-04a030155133-retained-20261228, char-scoped-native-repair-49-03-07-20261228. Active char-test-refinement-99-20261228.
 - Explicit repository and branch instruction selected 6076446993/The-Crucible:development. category=crucible-core; repositoryId=1344890806; repository=6076446993/The-Crucible; branch=development.
 
 
