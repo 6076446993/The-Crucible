@@ -482,7 +482,7 @@ contract("governance",'the pre-push hook is tracked as executable and runs the f
   assert.match(hook, /npm test/);
 });
 
-test('the clutter audit passes against this repository\'s own real, current tracked snapshot', () => {
+test('the clutter audit passes against this repository\'s own real, current tracked snapshot', t => {
   // `npm test` and `npm run audit:clutter` are separate commands - it's easy to run only
   // the former, see "196/196 pass," and ship a commit that never actually cleared the
   // latter (this exact gap let a duplicate-content finding reach a pushed commit once
@@ -491,6 +491,20 @@ test('the clutter audit passes against this repository\'s own real, current trac
   const config = loadConfig(root);
   const result = auditClutter(root, config);
   assert.deepEqual(result.findings, []);
+  const fixture=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'crucible-clutter-control-'));
+  t.after(()=>fs.rmSync(fixture,{recursive:true,force:true}));
+  const git=args=>execFileSync('git',args,{cwd:fixture,stdio:'pipe'});
+  git(['init','-q']);
+  fs.writeFileSync(path.join(fixture,'proof-a.txt'),'first isolated evidence');
+  git(['add','proof-a.txt']);
+  const policy={clutter:{allow:[],allowDuplicateContent:false,blockTrackedIgnored:true}};
+  const clean=auditClutter(fixture,policy);
+  assert.deepEqual(clean.findings,[]);
+  fs.writeFileSync(path.join(fixture,'proof-b.txt'),'first isolated evidence');
+  git(['add','proof-b.txt']);
+  const changed=auditClutter(fixture,policy);
+  assert.equal(changed.findings.filter(f=>f.type==='duplicate tracked content').length,1);
+  measureTestCase({t,testFile:'test/workflow.test.js',hypothesisId:'CLUTTER-REAL-TRACKED-INDEX',caseId:'duplicate-content',metric:'duplicate findings',unit:'count',operator:'eq',expected:0,observe:()=>result.findings.filter(f=>f.type==='duplicate tracked content').length,negativeControl:()=>changed.findings.filter(f=>f.type==='duplicate tracked content').length});
 });
 
 contract("required-test",'scheduled diagnostics run cadence tiers on a schedule without ever becoming a required check',".github/workflows/scheduled-diagnostics.yml","node src/testCadence.js \"${{ steps.tier.outputs.tier }}\"","node src/testCadence.js all", read => {

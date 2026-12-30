@@ -1,4 +1,5 @@
 'use strict';
+const preserved=[];function preserve(group,name,fn){preserved.push({group,name,fn});}
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -17,7 +18,7 @@ function fixture(t, topics = ['JavaScript']) {
   return { root, queue, store:new PerplexityResearchStore(root, 'github:owner/repository', topics, { now:() => '2026-09-10T12:00:00.000Z' }) };
 }
 
-test('transport uses the explicit discovery default and discards provider prose', async (t) => {
+preserve('discovery','transport uses the explicit discovery default and discards provider prose', async (t) => {
   const { root } = fixture(t); const calls = [];
   const transport = new PerplexityCitationTransport({
     env:{ PERPLEXITY_API_KEY:'test-key' }, killSwitchFile:path.join(root, 'KILL'), now:() => '2026-09-10T12:00:00.000Z',
@@ -28,12 +29,14 @@ test('transport uses the explicit discovery default and discards provider prose'
   assert.match(calls[0].prompt, /independently retrieve and vet citation URLs/);
   assert.deepEqual(result.citations, ['https://nist.gov/a', 'https://example.com/rejected']);
   assert.equal(Object.values(result).some((value) => String(value).includes('generated claim')), false, 'provider prose is hashed and discarded');
+  const beforeKill=calls.length;
   fs.writeFileSync(path.join(root, 'KILL'), 'stop');
   await assert.rejects(() => transport.search('JavaScript'), /kill switch/);
   assert.match(discoveryPrompt('JavaScript'), /Approved topic: JavaScript/);
+  return {initial:beforeKill,afterKill:calls.length-beforeKill};
 });
 
-test('daily coordinator admits only governed citations and retains candidate-only provenance', async (t) => {
+preserve('discovery','daily coordinator admits only governed citations and retains candidate-only provenance', async (t) => {
   const { queue, store } = fixture(t); const sink = new AtomicSourceQueueCandidateSink(queue, 'github:owner/repository', { now:() => '2026-09-10T12:00:00.000Z' });
   const client = { search:async () => ({ citations:['https://nist.gov/guide', 'https://example.org/spec', 'https://wikipedia.org/wiki/X', 'http://mit.edu/no', 'https://example.com/blog'], searchedAt:'2026-09-10T12:00:00.000Z', provider:'perplexity', model:'sonar', promptSha256:'a'.repeat(64), responseSha256:'b'.repeat(64) }) };
   const result = await new AutomatedPerplexityResearch({ store, client, candidateSink:sink }).runDue();
@@ -45,9 +48,10 @@ test('daily coordinator admits only governed citations and retains candidate-onl
   assert.equal(held.some((item) => JSON.stringify(item).includes('generated claim')), false);
   assert.equal(store.due('2026-09-11T11:59:59.999Z').length, 0);
   assert.equal(store.due('2026-09-11T12:00:00.000Z').length, 1);
+  return {before:store.due('2026-09-11T11:59:59.999Z').length,deadline:store.due('2026-09-11T12:00:00.000Z').length};
 });
 
-test('one run processes all 50 due topics without changing the one-day interval', async (t) => {
+preserve('cadence','one run processes all 50 due topics without changing the one-day interval', async (t) => {
   const topics = Array.from({ length:50 }, (_, index) => `Topic ${index + 1}`);
   const { store } = fixture(t, topics); const searched = [];
   const research = new AutomatedPerplexityResearch({ store, client:{ search:async (topic) => { searched.push(topic); return { citations:[], searchedAt:'2026-09-10T12:00:00.000Z', model:'sonar', promptSha256:'a'.repeat(64), responseSha256:'b'.repeat(64) }; } }, candidateSink:{ register:async () => assert.fail('no admitted URLs') } });
@@ -55,18 +59,21 @@ test('one run processes all 50 due topics without changing the one-day interval'
   assert.equal(DEFAULT_RESEARCH_INTERVAL_MS, 24 * 60 * 60 * 1000);
   assert.equal(MAXIMUM_QUERIES_PER_RUN, 50); assert.equal(outcomes.length, 50); assert.deepEqual(searched, topics);
   assert.throws(() => new AutomatedPerplexityResearch({ store, client:{ search:async () => {} }, candidateSink:{ register:async () => {} }, maximumQueriesPerRun:51 }), /between 1 and 50/);
+  const repeated=await research.runDue();return {first:outcomes.length,repeated:repeated.length};
 });
 
-test('store fails closed on tampering and project mismatch', () => {
+preserve('integrity','store fails closed on tampering and project mismatch', () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'crucible-perplexity-store-'));
   try {
     const store = new PerplexityResearchStore(root, 'github:owner/repository', ['JavaScript']); store.write(store.read());
+    const accepted=Number(Boolean(store.read()));
     const envelope = JSON.parse(fs.readFileSync(store.file, 'utf8')); envelope.payload.projectId = 'github:other/repository'; fs.writeFileSync(store.file, JSON.stringify(envelope));
     assert.throws(() => store.read(), /integrity check failed/);
+    let tampered=1;try{store.read();}catch{tampered=0;}return {accepted,tampered};
   } finally { fs.rmSync(root, { recursive:true, force:true }); }
 });
 
-test('CLI preserves completed results in a structured partial report and exits failing', async (t) => {
+preserve('cli','CLI preserves completed results in a structured partial report and exits failing', async (t) => {
   const { root, queue } = fixture(t); const lines = [];
   await assert.rejects(() => runCli(['run', 'JavaScript', 'Python'], { CRUCIBLE_LEARNING_PROJECT_ID:'github:owner/repository', CRUCIBLE_LEARNING_ROOT:root, CRUCIBLE_SOURCE_QUEUE:queue, PERPLEXITY_API_KEY:'test-key' }, (line) => lines.push(JSON.parse(line)), {
     research:{ runDue:async () => [
@@ -76,22 +83,31 @@ test('CLI preserves completed results in a structured partial report and exits f
   }), /completed partially/);
   assert.equal(lines.length, 1); assert.equal(lines[0].overallState, 'partial'); assert.equal(lines[0].completed, 1); assert.equal(lines[0].blocked, 1);
   assert.deepEqual(lines[0].outcomes[0].candidateIds, ['perplexity-research:one', 'perplexity-research:two']); assert.equal(lines[0].authorizesPromotion, false);
+  return lines[0];
 });
 
-test('CLI initializes the holding queue and readiness fails honestly without the key', async (t) => {
+preserve('cli','CLI initializes the holding queue and readiness fails honestly without the key', async (t) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'crucible-perplexity-cli-')); t.after(() => fs.rmSync(root, { recursive:true, force:true }));
   const queue = path.join(root, 'holding', 'queue.json'); const env = { CRUCIBLE_LEARNING_PROJECT_ID:'github:owner/repository', CRUCIBLE_LEARNING_ROOT:root, CRUCIBLE_SOURCE_QUEUE:queue };
   const initialized = []; await runCli(['init'], env, (line) => initialized.push(JSON.parse(line)));
   assert.equal(initialized[0].model, 'sonar'); assert.equal(initialized[0].authorizesPromotion, false); assert.ok(fs.existsSync(queue));
   const readiness = []; await assert.rejects(() => runCli(['readiness'], env, (line) => readiness.push(JSON.parse(line))), /PERPLEXITY_API_KEY/);
   assert.deepEqual(readiness[0].missing, ['PERPLEXITY_API_KEY']); assert.equal(readiness[0].ready, false);
+  const ready=[];await runCli(['readiness'],{...env,PERPLEXITY_API_KEY:'inert-fixture'},line=>ready.push(JSON.parse(line)));
+  assert.equal(ready[0].ready,true);assert.equal(ready[0].authorizesPromotion,false);
+  const missing=[];const absent=path.join(root,'absent','queue.json');
+  await assert.rejects(()=>runCli(['readiness'],{...env,PERPLEXITY_API_KEY:'inert-fixture',CRUCIBLE_SOURCE_QUEUE:absent},line=>missing.push(JSON.parse(line))),/CRUCIBLE_SOURCE_QUEUE/);
+  assert.deepEqual(missing[0].missing,['CRUCIBLE_SOURCE_QUEUE']);assert.equal(missing[0].ready,false);
+  assert.equal(fs.existsSync(path.dirname(absent)),false);
+  return {allowed:ready[0],noKey:readiness[0],noQueue:missing[0]};
+
 });
 
 // Regression, 2026-09-15. Same defect as the Google and model-pointer stores: `due()` evaluates its
 // default `at` from one clock reading and `read()` seeds an unseen topic's `nextRunAt` from a later
 // one, so a topic the store has just invented can be scheduled a millisecond past its own deadline
 // and report as not due. On the model-pointer path that reddened nine Self-Test jobs at once.
-test('a never-run topic is due even when the clock ticks between the deadline and the seeding of it', (t) => {
+preserve('cadence','a never-run topic is due even when the clock ticks between the deadline and the seeding of it', (t) => {
   const { root } = fixture(t);
   let readings = 0;
   const store = new PerplexityResearchStore(path.join(root, 'ticking'), 'github:owner/repository', ['JavaScript'], {
@@ -99,6 +115,7 @@ test('a never-run topic is due even when the clock ticks between the deadline an
   });
   assert.equal(store.due().length, 1);
   assert.equal(readings >= 2, true, 'the two clock readings this guards against must both have happened');
+  return store.due().length;
 });
 
 test('canonical recovery-only Perplexity CLI refuses every mutating entry before any queue write', async (t) => {
@@ -133,4 +150,23 @@ test('canonical recovery-only Perplexity CLI refuses every mutating entry before
   const count=fs.readdirSync(projectRoot,{withFileTypes:true}).filter(x=>x.isDirectory()&&x.name!=='isolated-allowed').length;
   measureTestCase({t,testFile:'test/automatedPerplexityResearch.test.js',hypothesisId:'PERPLEXITY-CANONICAL-HOLD',caseId:'zero-queue-init-run-side-effects',metric:'created project directories',unit:'count',operator:'eq',expected:0,observe:()=>count,negativeControl:()=>Number(fs.existsSync(controlQueue))});
   assert.equal(providerCalls,0);assert.equal(admissionCalls,0);
+});
+
+for(const group of [...new Set(preserved.map(x=>x.group))])test('controlled Perplexity '+group,async t=>{
+  const {measureTestCase}=require('../src/testLifecycle');const results=[];
+  for(const c of preserved.filter(x=>x.group===group))results.push(await c.fn(t));
+  const measure=(id,expected,observe,negativeControl)=>measureTestCase({t,testFile:'test/automatedPerplexityResearch.test.js',hypothesisId:'PERPLEXITY-CONTROLLED-'+group,caseId:id,metric:'observed count',unit:'count',operator:'eq',expected,observe,negativeControl});
+  if(group==='discovery'){
+    measure('provider-call-stops-on-kill',1,()=>results[0].initial,()=>results[0].afterKill);
+    measure('exact-interval',1,()=>results[1].deadline,()=>results[1].before);
+  }else if(group==='cadence'){
+    measure('due-population-not-repeated',50,()=>results[0].first,()=>results[0].repeated);
+    measure('new-clock-topic-is-due',1,()=>results[1],()=>results[0].repeated);
+  }else if(group==='integrity'){
+    measure('tampered-envelope-refused',1,()=>results[0].accepted,()=>results[0].tampered);
+  }else{
+    const partial=results[0],ready=results[1];
+    assert.equal(partial.overallState,'partial');assert.equal(partial.authorizesPromotion,false);
+    for(const [id,negative] of [['key-missing',ready.noKey],['queue-missing',ready.noQueue]])measure(id,1,()=>Number(ready.allowed.ready),()=>Number(negative.ready));
+  }
 });

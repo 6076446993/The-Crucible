@@ -140,7 +140,7 @@
   },
   "sessionPolicy": {
     "recheckGoverningDocuments": "Re-read every file listed in governingDocuments at the start of every session and again any time more than 10 minutes have passed since lastActionAt, even if it is the same agent continuing the same conversation.",
-    "lastActionAt": "2026-12-30T18:54:56.642Z"
+    "lastActionAt": "2026-12-30T19:03:43.353Z"
   },
   "repairSelectionPolicy": {
     "rule": "Always select the correct fix, never the one that merely makes the symptom go away. 'It works now' is not the standard; 'this is the right change, and here is why the alternatives are wrong' is.",
@@ -222,7 +222,7 @@
   "activePlan": {
     "agent": "char-8ba442d2aafb54ada5f52f8b",
     "objective": "P0 recovery system only: preserve all committed knowledge and source custody across interruption, with independently verified restoration before restart authorization.",
-    "currentPrompt": "Approve two-file P0 repair scope",
+    "currentPrompt": "So get it done",
     "executionMode": {
       "mode": "regular/default",
       "agent": "char-8ba442d2aafb54ada5f52f8b",
@@ -237,9 +237,9 @@
       "branch": "development",
       "reason": "Explicit repository and branch instruction selected 6076446993/The-Crucible:development.",
       "explicitOverride": true,
-      "selectedAt": "2026-12-30T18:53:51.756Z",
-      "promptSha256": "1ce84777bb13aa05fffdd6d552597aba71014fc9ef6ee4b035a5918b12060b9a",
-      "affectedPathsSha256": "9a7f9078ee81fffc702521d724d6ecfc8618df950a64fba6b120b970d63b3209"
+      "selectedAt": "2026-12-30T19:03:43.144Z",
+      "promptSha256": "f6ee9d48e4e1946de8306b8d3ad51e2a4ac8e03c2c740f89d62b10c59606ebc5",
+      "affectedPathsSha256": "34f3349964e57ef75d6db33f9d95894072ddbde5e751ca365709957acfb7396f"
     },
     "steps": [
       "FIRST unresolved prerequisite: independently protected versioned escrow and real recovery evidence; only recovery-scoped research, preservation and isolated verification may proceed.",
@@ -254,7 +254,7 @@
     ],
     "status": "active",
     "startedAt": "2026-10-15T19:04:36.000Z",
-    "lastUpdatedAt": "2026-12-30T18:54:56.642Z",
+    "lastUpdatedAt": "2026-12-30T19:03:43.353Z",
     "currentStep": "Scoped #49-03/#49-07 code verified locally; exact native publication and hosted source CI pending. Default workflow remains disabled and main/canonical branch unchanged.",
     "priority": "Preserve candidate-only research boundaries while making human and machine credential risks explicit.",
     "ownership": {
@@ -8463,6 +8463,21 @@
       "evidenceRef": "https://drive.google.com/file/d/1-Ai7BqoTfXibV12DMSCRbgIwJYzx-v3r/view",
       "next": "Exact native development and hosted 9-matrix proof; retain continuous measurement receipts; cover six missing source modules then oldest relevant protected boundaries, measure fault detection and useful test work, consolidate only when measured protection is preserved; verify independent acceptance, no promotion or hold release.",
       "currentCheckpoint": {
+        "at": "2026-12-30T19:03:43.353Z",
+        "base": "f1e7269a0364696c901e9e4e5ea5a2c292636ce0",
+        "claimId": "char-test-refinement-proof-20261228",
+        "scope": [
+          "test/automatedPerplexityResearch.test.js",
+          "test/workflow.test.js",
+          "AI-HANDOFF.json",
+          "DEVLOG.md"
+        ],
+        "priorClaim": "char-test-refinement-proof-20261228",
+        "evidence": "Exact native prior f1e7269a0364696c901e9e4e5ea5a2c292636ce0. All eight remaining execution-only cases inside the existing approved Char claim addressed: seven Perplexity cases consolidated to four controlled groups, and current real Git clutter audit retained with an isolated index duplicate-content control. All original assertions retained; captured actual transport kill-switch call counts, due scheduler/interval, tamper rejection and readiness key/queue cases. Actual omitted missing-queue guard source fault old suite missed; refined suite detects; exact source restored, no permanent source or workflow changes. Focused 15/15 vs previous 18; three alternating time pairs median scoped CPU 25192.457 to 27842.700 ms (+10.5%), wall 9699.797 to 10868.463 ms (+12.0%); no efficiency improvement claimed. Global 99% targets and independently verified acceptance remain open; no provider, custody, recovery release, key or production effect. Existing P0 canonical and alias hold regression preserved. Local whole-system exact repeat receipts pending.",
+        "qualityStatus": "OPEN",
+        "next": "Verify exact source twice; claim exhausted for execution-only cases, preserve all other original work until explicit owner-approved scope and independent evidence."
+      },
+      "priorCheckpoint": {
         "at": "2026-12-30T18:40:26.573Z",
         "base": "24bb8dd5cfa4ce62eb4584b1217d44777ce9fb47",
         "claimId": "char-test-refinement-proof-20261228",
@@ -8478,25 +8493,6 @@
         "evidence": "Exact native predecessor 24bb8dd5cfa4ce62eb4584b1217d44777ce9fb47. Existing scoped doc synchronization, owner intake, diagnostic council and repair learning tests consolidated from 22 to 12 focused cases; all original behavior assertions retained, 9 newly measured groups/cases, 19 fewer execution-only tests in scope. Controlled actual inputs exercise documentation drift/missing markers, isolated deduplication and refusal/queue lock, advisory authority denial, repair activity hold and prevention mapping schema. Deliberately removed actual preventionCandidateCli schema-version guard in isolated local source: old test suite passes, new test suite detects fault, source restored exactly. Repair workflow textual controls are static policy proof, not hosted runtime. Five paired scope timings median CPU 4013.798 to 4552.485 ms and wall 1669.543 to 1821.897 ms, higher cost; no resource efficiency improvement claimed. Global 99% targets remain open. No live custody mutation or rights, P0 or production permission change. Independent review caught strict directive displacement; restored directive prologue, and reused already observed owner admission/refusal and advisory results rather than repeating those operations, preserving original assertions. Original first candidate full 1238/1238 with 90 measured, 363 controls is historical only; interrupted second run. Corrected five alternating pairs against exact native predecessor median CPU 3859.973 to 4075.338 ms (+5.58%), wall 1651.305 to 1665.633 ms (+0.87%), so no efficiency gain. Corrected exact whole suite must run twice.",
         "qualityStatus": "OPEN",
         "next": "Verify exact final local whole-suite twice with source identity and match independent receipts. Existing original executor route only; native publication after root confirms preceding hosted evidence; 99% targets, independent Oversight and P0 holds remain open."
-      },
-      "priorCheckpoint": {
-        "at": "2026-12-30T12:13:24.382Z",
-        "base": "8b77e86bf846754edf1b9ae18c341507cd20df4d",
-        "claimId": "char-test-refinement-proof-20261228",
-        "scope": [
-          "src/taskRoutingCli.js",
-          "test/taskRouting.test.js",
-          "test/workflow.test.js",
-          "test/_testCadenceCore.js",
-          "test/testCadence.test.js",
-          "test/preSoakReadiness.test.js",
-          "AI-HANDOFF.json",
-          "DEVLOG.md"
-        ],
-        "priorClaim": "char-test-refinement-proof-20261228",
-        "evidence": "Exact native predecessor 8b77e86bf846754edf1b9ae18c341507cd20df4d current; its local and actual hosted repeat receipts verified and Windows exact checkout gates passed. Remaining hosted terminal matrix/Windows artifact must be checked before native successor publication. Scoped regression reproduced permissive non-GitHub remote admission and fixed exact host/HTTPS+SSH endpoint and repository syntax without exposing rejected input; actual baseline red, all documented supported forms green, three independent deliberately weakened real-source parser variants old tests 0/3 detected vs new 3/3. Consolidated prior 116 scoped executable cases (14 measured, 84 controls) to 41/41 focused pass with 40 measured, 189 controlled boundaries, 75 fewer invocations and 101 fewer execution-only. All original assertions retained. 38 source-fixture static workflow/policy controls separately identified; these prove static source-contract sensitivity, not hosted runtime. Other controlled groups use actual routing, cadence and readiness API outcomes; no live custody, promotion, keys or workflow activation. Five candidate paths of tests, one existing claimed source path. Independent actual resource timing and whole-suite 99% targets remain open; exact final full repeat evidence pending.",
-        "qualityStatus": "OPEN",
-        "next": "Run exact final local source twice and compare distinct actual receipts with raw checkout identity, preserve static vs runtime measurement distinction and compare CPU/wall against exact predecessor. Native publication only after preceding full hosted matrix and Windows artifact repeat confirmed by existing owner lane, exact source CI and independent verification. Continue oldest eligible execution-only cases; no production, recovery hold or Oversight acceptance inferred."
       }
     },
     "perplexityHoldScope20261230": {
@@ -13810,10 +13806,10 @@
         "id": "test-relevance",
         "deliverable": "Supply measured test relevance and replacement evidence",
         "status": "pending",
-        "evidence": "Exact native predecessor 24bb8dd5cfa4ce62eb4584b1217d44777ce9fb47. Existing scoped doc synchronization, owner intake, diagnostic council and repair learning tests consolidated from 22 to 12 focused cases; all original behavior assertions retained, 9 newly measured groups/cases, 19 fewer execution-only tests in scope. Controlled actual inputs exercise documentation drift/missing markers, isolated deduplication and refusal/queue lock, advisory authority denial, repair activity hold and prevention mapping schema. Deliberately removed actual preventionCandidateCli schema-version guard in isolated local source: old test suite passes, new test suite detects fault, source restored exactly. Repair workflow textual controls are static policy proof, not hosted runtime. Five paired scope timings median CPU 4013.798 to 4552.485 ms and wall 1669.543 to 1821.897 ms, higher cost; no resource efficiency improvement claimed. Global 99% targets remain open. No live custody mutation or rights, P0 or production permission change. Independent review caught strict directive displacement; restored directive prologue, and reused already observed owner admission/refusal and advisory results rather than repeating those operations, preserving original assertions. Original first candidate full 1238/1238 with 90 measured, 363 controls is historical only; interrupted second run. Corrected five alternating pairs against exact native predecessor median CPU 3859.973 to 4075.338 ms (+5.58%), wall 1651.305 to 1665.633 ms (+0.87%), so no efficiency gain. Corrected exact whole suite must run twice.",
-        "nextAction": "Verify exact final local whole-suite twice with source identity and match independent receipts. Existing original executor route only; native publication after root confirms preceding hosted evidence; 99% targets, independent Oversight and P0 holds remain open.",
+        "evidence": "Exact native prior f1e7269a0364696c901e9e4e5ea5a2c292636ce0. All eight remaining execution-only cases inside the existing approved Char claim addressed: seven Perplexity cases consolidated to four controlled groups, and current real Git clutter audit retained with an isolated index duplicate-content control. All original assertions retained; captured actual transport kill-switch call counts, due scheduler/interval, tamper rejection and readiness key/queue cases. Actual omitted missing-queue guard source fault old suite missed; refined suite detects; exact source restored, no permanent source or workflow changes. Focused 15/15 vs previous 18; three alternating time pairs median scoped CPU 25192.457 to 27842.700 ms (+10.5%), wall 9699.797 to 10868.463 ms (+12.0%); no efficiency improvement claimed. Global 99% targets and independently verified acceptance remain open; no provider, custody, recovery release, key or production effect. Existing P0 canonical and alias hold regression preserved. Local whole-system exact repeat receipts pending.",
+        "nextAction": "Verify exact source twice; claim exhausted for execution-only cases, preserve all other original work until explicit owner-approved scope and independent evidence.",
         "owner": "Codex",
-        "observedAt": "2026-12-30T18:40:26.573Z",
+        "observedAt": "2026-12-30T19:03:43.353Z",
         "maxEvidenceAgeHours": 24,
         "freshness": "current",
         "originatedAt": "2026-10-11",
@@ -13853,6 +13849,10 @@
           {
             "at": "2026-12-30T12:13:24.382Z",
             "evidence": "Exact native predecessor 8b77e86bf846754edf1b9ae18c341507cd20df4d current; its local and actual hosted repeat receipts verified and Windows exact checkout gates passed. Remaining hosted terminal matrix/Windows artifact must be checked before native successor publication. Scoped regression reproduced permissive non-GitHub remote admission and fixed exact host/HTTPS+SSH endpoint and repository syntax without exposing rejected input; actual baseline red, all documented supported forms green, three independent deliberately weakened real-source parser variants old tests 0/3 detected vs new 3/3. Consolidated prior 116 scoped executable cases (14 measured, 84 controls) to 41/41 focused pass with 40 measured, 189 controlled boundaries, 75 fewer invocations and 101 fewer execution-only. All original assertions retained. 38 source-fixture static workflow/policy controls separately identified; these prove static source-contract sensitivity, not hosted runtime. Other controlled groups use actual routing, cadence and readiness API outcomes; no live custody, promotion, keys or workflow activation. Five candidate paths of tests, one existing claimed source path. Independent actual resource timing and whole-suite 99% targets remain open; exact final full repeat evidence pending."
+          },
+          {
+            "at": "2026-12-30T18:40:26.573Z",
+            "evidence": "Exact native predecessor 24bb8dd5cfa4ce62eb4584b1217d44777ce9fb47. Existing scoped doc synchronization, owner intake, diagnostic council and repair learning tests consolidated from 22 to 12 focused cases; all original behavior assertions retained, 9 newly measured groups/cases, 19 fewer execution-only tests in scope. Controlled actual inputs exercise documentation drift/missing markers, isolated deduplication and refusal/queue lock, advisory authority denial, repair activity hold and prevention mapping schema. Deliberately removed actual preventionCandidateCli schema-version guard in isolated local source: old test suite passes, new test suite detects fault, source restored exactly. Repair workflow textual controls are static policy proof, not hosted runtime. Five paired scope timings median CPU 4013.798 to 4552.485 ms and wall 1669.543 to 1821.897 ms, higher cost; no resource efficiency improvement claimed. Global 99% targets remain open. No live custody mutation or rights, P0 or production permission change. Independent review caught strict directive displacement; restored directive prologue, and reused already observed owner admission/refusal and advisory results rather than repeating those operations, preserving original assertions. Original first candidate full 1238/1238 with 90 measured, 363 controls is historical only; interrupted second run. Corrected five alternating pairs against exact native predecessor median CPU 3859.973 to 4075.338 ms (+5.58%), wall 1651.305 to 1665.633 ms (+0.87%), so no efficiency gain. Corrected exact whole suite must run twice."
           }
         ]
       },
