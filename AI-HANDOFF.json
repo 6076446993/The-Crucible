@@ -140,7 +140,7 @@
   },
   "sessionPolicy": {
     "recheckGoverningDocuments": "Re-read every file listed in governingDocuments at the start of every session and again any time more than 10 minutes have passed since lastActionAt, even if it is the same agent continuing the same conversation.",
-    "lastActionAt": "2026-12-30T18:44:38.865Z"
+    "lastActionAt": "2026-12-30T18:52:34.727Z"
   },
   "repairSelectionPolicy": {
     "rule": "Always select the correct fix, never the one that merely makes the symptom go away. 'It works now' is not the standard; 'this is the right change, and here is why the alternatives are wrong' is.",
@@ -222,7 +222,7 @@
   "activePlan": {
     "agent": "char-8ba442d2aafb54ada5f52f8b",
     "objective": "P0 recovery system only: preserve all committed knowledge and source custody across interruption, with independently verified restoration before restart authorization.",
-    "currentPrompt": "Get it done and is any of this still relevant https://drive.google.com/drive/folders/16-erZ5St1UIkuteiJVawuodA8rwurN0G",
+    "currentPrompt": "Approve two-file P0 repair scope",
     "executionMode": {
       "mode": "regular/default",
       "agent": "char-8ba442d2aafb54ada5f52f8b",
@@ -237,9 +237,9 @@
       "branch": "development",
       "reason": "Explicit repository and branch instruction selected 6076446993/The-Crucible:development.",
       "explicitOverride": true,
-      "selectedAt": "2026-12-30T18:39:52.374Z",
-      "promptSha256": "b79bb853f9b62b155da39dd61d304990d04dd7c536531b07999e7d134cc994c0",
-      "affectedPathsSha256": "08cbf62e40521687a06b72b342e9c6b82afcff9a70cce52992561d604628b26b"
+      "selectedAt": "2026-12-30T18:52:34.403Z",
+      "promptSha256": "1ce84777bb13aa05fffdd6d552597aba71014fc9ef6ee4b035a5918b12060b9a",
+      "affectedPathsSha256": "94ba672b6cc5a9947754e5b18f7e92edbf3b4fdada8797fe38966211c972d429"
     },
     "steps": [
       "FIRST unresolved prerequisite: independently protected versioned escrow and real recovery evidence; only recovery-scoped research, preservation and isolated verification may proceed.",
@@ -254,7 +254,7 @@
     ],
     "status": "active",
     "startedAt": "2026-10-15T19:04:36.000Z",
-    "lastUpdatedAt": "2026-12-30T18:44:38.865Z",
+    "lastUpdatedAt": "2026-12-30T18:52:34.727Z",
     "currentStep": "Scoped #49-03/#49-07 code verified locally; exact native publication and hosted source CI pending. Default workflow remains disabled and main/canonical branch unchanged.",
     "priority": "Preserve candidate-only research boundaries while making human and machine credential risks explicit.",
     "ownership": {
@@ -8498,6 +8498,76 @@
         "qualityStatus": "OPEN",
         "next": "Run exact final local source twice and compare distinct actual receipts with raw checkout identity, preserve static vs runtime measurement distinction and compare CPU/wall against exact predecessor. Native publication only after preceding full hosted matrix and Windows artifact repeat confirmed by existing owner lane, exact source CI and independent verification. Continue oldest eligible execution-only cases; no production, recovery hold or Oversight acceptance inferred."
       }
+    },
+    "perplexityHoldScope20261230": {
+      "at": "2026-12-30T18:52:34.727Z",
+      "ownerApproval": "Approve two-file P0 repair scope",
+      "baseCommit": "39549676601357faa5d88291e8cbbf425f673547",
+      "claimId": "char-test-refinement-proof-20261228",
+      "priorScope": {
+        "paths": [
+          "src/aiHandoffContinuation.js",
+          "src/circulationLinkage.js",
+          "src/continuityAudit.js",
+          "src/handoffPolicy.js",
+          "src/sourceBundleKeyDashboard.js",
+          "src/sourceBundleKeyManager.js",
+          "src/testCadenceCore.js",
+          "src/testCadenceCoreLegacy.js",
+          "src/testLifecycle.js",
+          "templates/source-bundle-key-dashboard.html",
+          "test/_testCadenceCore.js",
+          "test/continuityAudit.test.js",
+          "test/continuityEnforcement.test.js",
+          "test/keyManagerFailClosedRegression.test.js",
+          "test/testLifecycle.test.js",
+          "AI-HANDOFF.json",
+          "DEVLOG.md",
+          ".github/workflows/auto-repair-learning.yml",
+          ".github/workflows/canonical-snapshot.yml",
+          "TASK-ROUTING.json",
+          "package.json",
+          "src/learningExperience.js",
+          "src/preventionCandidateCli.js",
+          "src/recoverySystem.js",
+          "src/taskRoutingCli.js",
+          "test/repairLearningCli.test.js",
+          "test/taskRouting.test.js",
+          "test/workflow.test.js",
+          ".github/workflows/self-test.yml",
+          "src/repairLearningGateway.js",
+          "src/testRunGovernance.js",
+          "test/docSync.test.js",
+          "test/testCadence.test.js",
+          "src/testMeasurementReporter.js",
+          "test/cruCodeCatalog.test.js",
+          "test/diagnosticCouncilEscalation.test.js",
+          "test/nexusRepairBridge.test.js",
+          "test/ownerFileIntake.test.js",
+          "test/preSoakReadiness.test.js",
+          "governingDocuments/.gitattributes"
+        ],
+        "regions": []
+      },
+      "addedPaths": [
+        "src/automatedPerplexityResearchCli.js",
+        "test/automatedPerplexityResearch.test.js"
+      ],
+      "priorPrompt": "Get it done and is any of this still relevant https://drive.google.com/drive/folders/16-erZ5St1UIkuteiJVawuodA8rwurN0G",
+      "priorRoute": {
+        "category": "crucible-core",
+        "repositoryId": 1344890806,
+        "repository": "6076446993/The-Crucible",
+        "branch": "development",
+        "reason": "Explicit repository and branch instruction selected 6076446993/The-Crucible:development.",
+        "explicitOverride": true,
+        "selectedAt": "2026-12-30T18:39:52.374Z",
+        "promptSha256": "b79bb853f9b62b155da39dd61d304990d04dd7c536531b07999e7d134cc994c0",
+        "affectedPathsSha256": "08cbf62e40521687a06b72b342e9c6b82afcff9a70cce52992561d604628b26b"
+      },
+      "status": "scope-only; source repair pending",
+      "evidence": "Owner explicitly approved exact two-file P0 repair scope at 2026-12-30 13:51:36 EST. Existing Char claim extended by exactly src/automatedPerplexityResearchCli.js and test/automatedPerplexityResearch.test.js; original prior scope retained in checkpoint, released historical claim records retained. Other claimant controls, all 75 work ledger records, original ages and owners, P0 recovery-only restrictions, rights, independent Oversight and production authority unchanged. Scope-only publication must precede isolated source repair; no source, provider, key, queue or workflow effects in this commit.",
+      "next": "Publish two shared plan files, independently read back exact authorization, then apply isolated two-file P0 fail-closed candidate and verify twice."
     }
   },
   "handoffNotes": {
@@ -12949,7 +13019,9 @@
           "test/nexusRepairBridge.test.js",
           "test/ownerFileIntake.test.js",
           "test/preSoakReadiness.test.js",
-          "governingDocuments/.gitattributes"
+          "governingDocuments/.gitattributes",
+          "src/automatedPerplexityResearchCli.js",
+          "test/automatedPerplexityResearch.test.js"
         ],
         "regions": []
       },
