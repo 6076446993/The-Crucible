@@ -7,9 +7,37 @@ const { loadConfig } = require('../src/config');
 const { auditClutter } = require('../src/clutter');
 
 const root = path.resolve(__dirname, '..');
+const {measureTestCase}=require('../src/testLifecycle');
+const contracts=[];
+function contract(group,name,file,original,changed,verify) {
+  contracts.push({group,name,file,original,changed,verify});
+}
+// Every original assertion remains in its actual contract. Controls are isolated
+// in-memory source variations, never tracked workflow or policy mutations. This
+// establishes static contract sensitivity, not actual hosted behavior.
+function checkContract(entry, mutant) {
+  let consumed=false;
+  const read=(file,encoding)=>{
+    const actual=fs.readFileSync(file,encoding);
+    if(!mutant||path.resolve(file)!==path.resolve(root,entry.file))return actual;
+    const text=String(actual);
+    const replaced=text.replaceAll(entry.original,entry.changed);
+    if(replaced===text)throw Error('Unchanged static control for '+entry.name);
+    consumed=true;
+    return replaced;
+  };
+  try { entry.verify(read); }
+  catch(error) {
+    if(mutant&&consumed&&error.code==='ERR_ASSERTION')return 0;
+    throw error;
+  }
+  if(mutant&&!consumed)throw Error('Static control source never read: '+entry.file);
+  return 1;
+}
 
-test('required Self-Test runs the complete repository through an unconditional Orchestrator step',()=>{
-  const source=fs.readFileSync(path.join(root,'.github/workflows/self-test.yml'),'utf8');
+
+contract("required-test",'required Self-Test runs the complete repository through an unconditional Orchestrator step',".github/workflows/self-test.yml","run: node src/testCadence.js all","run: node src/testCadence.js changed", read => {
+  const source=read(path.join(root,'.github/workflows/self-test.yml'),'utf8');
   for (const checkout of [source.replace(/\r\n/g,'\n'),source.replace(/\r?\n/g,'\r\n')]) {
     const active=checkout.split('\n').filter(line=>!/^\s*#/.test(line)).join('\n');
     const full=active.split(/^      - /m).find(step=>/^name: Run full repository proof through the existing Orchestrator\r?\n/.test(step));
@@ -19,8 +47,8 @@ test('required Self-Test runs the complete repository through an unconditional O
   }
 });
 
-test('reusable workflow is read-only and uses the exact caller-supplied core ref', () => {
-  const workflow = fs.readFileSync(path.join(root, '.github', 'workflows', 'the-crucible.yml'), 'utf8');
+contract("reusable-engine",'reusable workflow is read-only and uses the exact caller-supplied core ref',".github/workflows/the-crucible.yml","persist-credentials: false","persist-credentials: true", read => {
+  const workflow = read(path.join(root, '.github', 'workflows', 'the-crucible.yml'), 'utf8');
   assert.match(workflow, /workflow_call:/);
   assert.match(workflow, /permissions:\s*\n\s*contents: read/);
   assert.match(workflow, /pull-requests: read/);
@@ -45,18 +73,18 @@ test('reusable workflow is read-only and uses the exact caller-supplied core ref
   assert.match(workflow, /Save quarantined flagged files[\s\S]*if: failure\(\)[\s\S]*the-crucible-quarantine-\$\{\{ github\.run_id \}\}-\$\{\{ github\.run_attempt \}\}[\s\S]*if-no-files-found: ignore/);
 });
 
-test('a severed design-brief link fails every check, unconditionally, before anything else', () => {
-  const brief = fs.readFileSync(path.join(root, 'templates', 'the-crucible-design-brief.md'), 'utf8');
-  const boundaries = fs.readFileSync(path.join(root, 'templates', 'agent-boundaries.md'), 'utf8');
-  const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
+contract("policy-document",'a severed design-brief link fails every check, unconditionally, before anything else',"templates/the-crucible-design-brief.md","not yours to delete","may be deleted", read => {
+  const brief = read(path.join(root, 'templates', 'the-crucible-design-brief.md'), 'utf8');
+  const boundaries = read(path.join(root, 'templates', 'agent-boundaries.md'), 'utf8');
+  const readme = read(path.join(root, 'README.md'), 'utf8');
   for (const doc of [brief, boundaries]) assert.match(doc, /not yours to delete/i);
   assert.match(readme, /Severing: what happens if the installed design brief is deleted/);
   assert.match(readme, /never installed in this repository's history at all/);
   assert.match(readme, /removing the caller workflow and `\.thecrucible\.json` entirely/);
 });
 
-test('caller template schedules daily clutter and weekly maintenance', () => {
-  const workflow = fs.readFileSync(path.join(root, 'templates', 'caller-workflow.yml'), 'utf8');
+contract("reusable-engine",'caller template schedules daily clutter and weekly maintenance',"templates/caller-workflow.yml","17 3 * * *","18 3 * * *", read => {
+  const workflow = read(path.join(root, 'templates', 'caller-workflow.yml'), 'utf8');
   assert.match(workflow, /cron: '17 3 \* \* \*'/);
   assert.match(workflow, /cron: '47 4 \* \* 0'/);
   assert.match(workflow, /weekly_maintenance:.*47 4 \* \* 0/);
@@ -64,13 +92,13 @@ test('caller template schedules daily clutter and weekly maintenance', () => {
   assert.match(workflow, /issues: write/);
 });
 
-test('documentation explicitly covers behavior, limits, and non-goals', () => {
-  const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
+contract("policy-document",'documentation explicitly covers behavior, limits, and non-goals',"README.md","What it deliberately does not do","Boundary statement absent", read => {
+  const readme = read(path.join(root, 'README.md'), 'utf8');
   for (const statement of ['Exactly what it does', 'Every 24 hours', 'Weekly', 'does not rebase', 'does not silently delete clutter', 'What it deliberately does not do']) assert.match(readme, new RegExp(statement, 'i'));
 });
 
-test('agent boundaries document forbids touching anything installed to run the Crucible, and self-repair', () => {
-  const boundaries = fs.readFileSync(path.join(root, 'templates', 'agent-boundaries.md'), 'utf8');
+contract("policy-document",'agent boundaries document forbids touching anything installed to run the Crucible, and self-repair',"templates/agent-boundaries.md","Never modify anything installed to run The Crucible","modify installed files", read => {
+  const boundaries = read(path.join(root, 'templates', 'agent-boundaries.md'), 'utf8');
   assert.match(boundaries, /never modify anything installed to run The Crucible/i);
   assert.match(boundaries, /core_ref/);
   assert.match(boundaries, /never self-repair/i);
@@ -83,21 +111,21 @@ test('agent boundaries document forbids touching anything installed to run the C
   assert.match(boundaries, /zero access to The Crucible unless a check\s*\n?\s*is actively running/i);
   assert.match(boundaries, /severed the moment the check/i);
   assert.match(boundaries, /persist-credentials: false/);
-  const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
+  const readme = read(path.join(root, 'README.md'), 'utf8');
   assert.match(readme, /agent-boundaries\.md/);
   assert.match(readme, /persist-credentials: false.*ephemeral runner/);
 });
 
-test('host isolation is a selectively permeable governed membrane, not a ban on interaction', () => {
-  const policy = fs.readFileSync(path.join(root, 'governingDocuments', 'host-isolation-policy.md'), 'utf8');
+contract("policy-document",'host isolation is a selectively permeable governed membrane, not a ban on interaction',"governingDocuments/host-isolation-policy.md","selectively permeable cell membrane","unbounded interaction", read => {
+  const policy = read(path.join(root, 'governingDocuments', 'host-isolation-policy.md'), 'utf8');
   assert.match(policy, /selectively permeable cell membrane/i);
   assert.match(policy, /Authenticated, typed, project-bound, size-bounded, purpose-bound, and audited signals/i);
   assert.match(policy, /rejected or quarantined/i);
   assert.match(policy, /grants neither assimilation nor proof authority/i);
 });
 
-test('connect workflow requires main and a development branch in its two-phase project bootstrap', () => {
-  const workflow = fs.readFileSync(path.join(root, 'templates', 'connect-workflow.yml'), 'utf8');
+contract("bootstrap",'connect workflow requires main and a development branch in its two-phase project bootstrap',"templates/connect-workflow.yml","workflow_dispatch:","push:", read => {
+  const workflow = read(path.join(root, 'templates', 'connect-workflow.yml'), 'utf8');
   assert.match(workflow, /^on:\s*\n\s*workflow_dispatch:/m);
   assert.doesNotMatch(workflow, /\n\s*push:|\n\s*pull_request:|\n\s*schedule:/);
   assert.match(workflow, /permissions:\s*\n\s*contents: write/);
@@ -129,8 +157,8 @@ test('connect workflow requires main and a development branch in its two-phase p
   assert.equal((workflow.match(/REPLACE_WITH_EXACT_COMMIT_SHA/g) || []).length, 1);
 });
 
-test('connect workflow install/branch-creation steps are resumable after a partial failure, never stuck half-applied', () => {
-  const workflow = fs.readFileSync(path.join(root, 'templates', 'connect-workflow.yml'), 'utf8');
+contract("bootstrap",'connect workflow install/branch-creation steps are resumable after a partial failure, never stuck half-applied',"templates/connect-workflow.yml","if [ \"$count\" -eq 0 ]","if [ \"$count\" -eq 1 ]", read => {
+  const workflow = read(path.join(root, 'templates', 'connect-workflow.yml'), 'utf8');
   // If a prior run committed governance files to main but then failed before
   // creating Development-branch, re-running install must finish the job
   // instead of refusing an already-correct "nothing changed" diff.
@@ -150,8 +178,8 @@ test('connect workflow install/branch-creation steps are resumable after a parti
   assert.match(workflow, /Refusing to commit/);
 });
 
-test('connect workflow installs the governingDocuments templates it references, only when not already present', () => {
-  const workflow = fs.readFileSync(path.join(root, 'templates', 'connect-workflow.yml'), 'utf8');
+contract("bootstrap",'connect workflow installs the governingDocuments templates it references, only when not already present',"templates/connect-workflow.yml","[ -f templates/ai-conflict-resolution.md ] || cp","cp", read => {
+  const workflow = read(path.join(root, 'templates', 'connect-workflow.yml'), 'utf8');
   assert.match(workflow, /\[ -f templates\/ai-conflict-resolution\.md \] \|\| cp \.the-crucible-runtime\/templates\/ai-conflict-resolution\.md templates\/ai-conflict-resolution\.md/);
   assert.match(workflow, /\[ -f templates\/required-check-rollout\.md \] \|\| cp \.the-crucible-runtime\/templates\/required-check-rollout\.md templates\/required-check-rollout\.md/);
   // -uall is mandatory here: a brand-new `templates/` directory is entirely
@@ -159,7 +187,7 @@ test('connect workflow installs the governingDocuments templates it references, 
   // directory into one "?? templates/" line instead of listing the files
   // inside it, which would silently defeat the exact-file verification below.
   assert.match(workflow, /git status --porcelain -uall/);
-  const handoff = JSON.parse(fs.readFileSync(path.join(root, 'templates', 'ai-handoff.example.json'), 'utf8'));
+  const handoff = JSON.parse(read(path.join(root, 'templates', 'ai-handoff.example.json'), 'utf8'));
   assert.ok(handoff.governingDocuments, 'the adopter AI-HANDOFF.json template must declare governingDocuments');
   for (const doc of ['AI-HANDOFF.json', 'AI-CONFLICTS.json', 'THE-CRUCIBLE-DESIGN-BRIEF.md', 'templates/ai-conflict-resolution.md', 'templates/required-check-rollout.md', '.github/workflows/ai-conflict-governance.yml', '.github/workflows/ai-handoff-policy.yml']) {
     assert.ok(typeof handoff.governingDocuments[doc] === 'string' && handoff.governingDocuments[doc].trim(), `governingDocuments must describe ${doc}`);
@@ -173,21 +201,21 @@ test('connect workflow installs the governingDocuments templates it references, 
   }
 });
 
-test('installed design brief matches the agent-boundaries rules and explains the one-time write', () => {
-  const brief = fs.readFileSync(path.join(root, 'templates', 'the-crucible-design-brief.md'), 'utf8');
+contract("bootstrap",'installed design brief matches the agent-boundaries rules and explains the one-time write',"templates/the-crucible-design-brief.md","Never modify anything installed to run The Crucible","modify installed files", read => {
+  const brief = read(path.join(root, 'templates', 'the-crucible-design-brief.md'), 'utf8');
   assert.match(brief, /never modify anything installed to run The Crucible/i);
   assert.match(brief, /never self-repair/i);
   assert.match(brief, /not your bug/i);
   assert.match(brief, /connect-workflow\.yml/);
   assert.match(brief, /it is spent/i);
-  const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
+  const readme = read(path.join(root, 'README.md'), 'utf8');
   assert.match(readme, /connect-workflow\.yml/);
   assert.match(readme, /delete `\.github\/workflows\/connect-the-crucible\.yml`/);
 });
 
-test('engine changes test across supported operating systems before adoption', () => {
-  const workflow = fs.readFileSync(path.join(root, '.github', 'workflows', 'self-test.yml'), 'utf8');
-  const codeql = fs.readFileSync(path.join(root, '.github', 'workflows', 'codeql.yml'), 'utf8');
+contract("required-test",'engine changes test across supported operating systems before adoption',".github/workflows/self-test.yml","os: [ubuntu-latest, windows-2022, macos-latest]","os: [ubuntu-latest]", read => {
+  const workflow = read(path.join(root, '.github', 'workflows', 'self-test.yml'), 'utf8');
+  const codeql = read(path.join(root, '.github', 'workflows', 'codeql.yml'), 'utf8');
   assert.match(workflow, /push:\s*\n\s*branches: \[main, development\]/);
   assert.match(codeql, /push:\s*\n\s*branches: \[main, development\]/);
   assert.match(workflow, /os: \[ubuntu-latest, windows-2022, macos-latest\]/);
@@ -197,8 +225,8 @@ test('engine changes test across supported operating systems before adoption', (
   assert.match(active, /run: node src\/testCadence\.js all[\s\S]*npm run validate[\s\S]*npm run audit:clutter[\s\S]*npm run audit:security[\s\S]*npm run precheck[\s\S]*npm run run/);
 });
 
-test('GitHub hosts encrypted restart-safe R4-R8 proof without production authority', () => {
-  const workflow = fs.readFileSync(path.join(root, '.github', 'workflows', 'hosted-learning-proof.yml'), 'utf8');
+contract("custody-report",'GitHub hosts encrypted restart-safe R4-R8 proof without production authority',".github/workflows/hosted-learning-proof.yml","include-hidden-files: true","include-hidden-files: false", read => {
+  const workflow = read(path.join(root, '.github', 'workflows', 'hosted-learning-proof.yml'), 'utf8');
   assert.match(workflow, /push:\s*\n\s*branches:\s*\n\s*- development/);
   assert.match(workflow, /github\.ref == 'refs\/heads\/development'/);
   // State used to return through an actions/cache entry, which GitHub evicts after seven
@@ -224,8 +252,8 @@ test('GitHub hosts encrypted restart-safe R4-R8 proof without production authori
   assert.doesNotMatch(workflow, /contents: write|pull-requests: write|issues: write/);
 });
 
-test('daily Perplexity discovery retains a candidate-only holding queue without state-repository authority', () => {
-  const workflow = fs.readFileSync(path.join(root, '.github', 'workflows', 'perplexity-research.yml'), 'utf8');
+contract("custody-report",'daily Perplexity discovery retains a candidate-only holding queue without state-repository authority',".github/workflows/perplexity-research.yml","30 11 * * *","31 11 * * *", read => {
+  const workflow = read(path.join(root, '.github', 'workflows', 'perplexity-research.yml'), 'utf8');
   assert.match(workflow, /cron: '30 11 \* \* \*'/);
   assert.match(workflow, /permissions:\s*\n\s*contents: read/);
   assert.match(workflow, /ref: development/);
@@ -240,8 +268,8 @@ test('daily Perplexity discovery retains a candidate-only holding queue without 
   assert.doesNotMatch(workflow, /Crucible-(Vetted-)?Learning-State|git\s+push|contents: write|pull-requests: write|issues: write/);
 });
 
-test('GitHub authenticates retained raw ciphertext without publishing or replacing state', () => {
-  const workflow = fs.readFileSync(path.join(root, '.github', 'workflows', 'hosted-source-bootstrap.yml'), 'utf8');
+contract("custody-report",'GitHub authenticates retained raw ciphertext without publishing or replacing state',".github/workflows/hosted-source-bootstrap.yml","node src/hostedSourceBundle.js join","node src/hostedSourceBundle.js inspect", read => {
+  const workflow = read(path.join(root, '.github', 'workflows', 'hosted-source-bootstrap.yml'), 'utf8');
   assert.match(workflow, /branches:\s*\n\s*- development/);
   assert.match(workflow, /CRUCIBLE_LEARNING_STATE_DEPLOY_KEY/);
   assert.match(workflow, /git clone --depth 1 git@github\.com:6076446993\/Crucible-Learning-State\.git/);
@@ -259,8 +287,8 @@ test('GitHub authenticates retained raw ciphertext without publishing or replaci
   assert.doesNotMatch(workflow, /CRUCIBLE_SOURCE_BOOTSTRAP_TOKEN|CRUCIBLE_SOURCE_BUNDLE_ASSET_API_URL/);
 });
 
-test('hosted multi-repository integration remains manual and report-only', () => {
-  const workflow = fs.readFileSync(path.join(root, '.github', 'workflows', 'multi-repository-integration.yml'), 'utf8');
+contract("custody-report",'hosted multi-repository integration remains manual and report-only',".github/workflows/multi-repository-integration.yml","workflow_dispatch:","schedule:", read => {
+  const workflow = read(path.join(root, '.github', 'workflows', 'multi-repository-integration.yml'), 'utf8');
   assert.match(workflow, /^on:\s*\n\s*workflow_dispatch:/m);
   assert.doesNotMatch(workflow, /\n\s*push:|\n\s*pull_request:|\n\s*schedule:/);
   assert.match(workflow, /contents: read/);
@@ -269,8 +297,8 @@ test('hosted multi-repository integration remains manual and report-only', () =>
   assert.match(workflow, /hostedMultiRepositoryIntegration\.js/);
 });
 
-test('canonical source is refreshed every 15 minutes only after verification', () => {
-  const workflow = fs.readFileSync(path.join(root, '.github', 'workflows', 'canonical-snapshot.yml'), 'utf8');
+contract("recovery",'canonical source is refreshed every 15 minutes only after verification',".github/workflows/canonical-snapshot.yml","*/15 * * * *","*/30 * * * *", read => {
+  const workflow = read(path.join(root, '.github', 'workflows', 'canonical-snapshot.yml'), 'utf8');
   assert.match(workflow, /cron: '\*\/15 \* \* \* \*'/);
   assert.match(workflow, /npm test[\s\S]*npm run validate[\s\S]*npm run audit:security/);
   assert.match(workflow, /git merge-base --is-ancestor/);
@@ -279,8 +307,8 @@ test('canonical source is refreshed every 15 minutes only after verification', (
   assert.doesNotMatch(workflow, /git push[^\n]*(?:--force|--force-with-lease)/);
 });
 
-test('recovery from the canonical snapshot requires a human to manually dispatch it with the exact failing SHA', () => {
-  const workflow = fs.readFileSync(path.join(root, '.github', 'workflows', 'internal-recovery.yml'), 'utf8');
+contract("recovery",'recovery from the canonical snapshot requires a human to manually dispatch it with the exact failing SHA',".github/workflows/internal-recovery.yml","workflow_dispatch:","schedule:", read => {
+  const workflow = read(path.join(root, '.github', 'workflows', 'internal-recovery.yml'), 'utf8');
   assert.match(workflow, /workflow_dispatch:/);
   assert.doesNotMatch(workflow, /\n\s*workflow_run:|\n\s*schedule:|\n\s*push:/);
   assert.match(workflow, /failed_sha:[\s\S]*required: true/);
@@ -293,14 +321,14 @@ test('recovery from the canonical snapshot requires a human to manually dispatch
   assert.doesNotMatch(workflow, /repository_dispatch|issues:|pull_request_target/);
 });
 
-test('a dedicated check blocks every locked monitoring PR, past and present, and no other', () => {
-  const workflow = fs.readFileSync(path.join(root, '.github', 'workflows', 'block-pr-7.yml'), 'utf8');
+contract("protected-branches",'a dedicated check blocks every locked monitoring PR, past and present, and no other',".github/workflows/block-pr-7.yml","\"7 9 11\"","\"7 9\"", read => {
+  const workflow = read(path.join(root, '.github', 'workflows', 'block-pr-7.yml'), 'utf8');
   assert.match(workflow, /^on:\s*\n\s*push:\s*\n\s*branches: \[development\]\s*\n\s*pull_request:\s*$/m);
   assert.match(workflow, /permissions:\s*\n\s*contents: read/);
   assert.match(workflow, /LOCKED_PR_NUMBERS:\s*"7 9 11"/);
   assert.match(workflow, /must never be merged/i);
   assert.match(workflow, /Wait for the Crucible PR monitor aggregate gate/);
-  const agents = fs.readFileSync(path.join(root, 'AGENTS.md'), 'utf8');
+  const agents = read(path.join(root, 'AGENTS.md'), 'utf8');
   assert.match(agents, /never merged or closed, under any circumstances/i);
   assert.match(agents, /no technical backstop/i);
   assert.match(agents, /block-pr-7\.yml/);
@@ -309,8 +337,8 @@ test('a dedicated check blocks every locked monitoring PR, past and present, and
   assert.match(agents, /PR #11/);
 });
 
-test('the monitoring branch syncs development content via distinct commits, never by reusing development\'s real commits', () => {
-  const workflow = fs.readFileSync(path.join(root, '.github', 'workflows', 'sync-ci-monitor.yml'), 'utf8');
+contract("protected-branches",'the monitoring branch syncs development content via distinct commits, never by reusing development\'s real commits',".github/workflows/sync-ci-monitor.yml","git checkout origin/development -- .","git merge origin/development", read => {
+  const workflow = read(path.join(root, '.github', 'workflows', 'sync-ci-monitor.yml'), 'utf8');
   assert.match(workflow, /^on:\s*\n\s*push:\s*\n\s*branches: \[development\]\s*$/m);
   assert.match(workflow, /permissions:\s*\n\s*contents: write/);
   assert.match(workflow, /ref: ci-monitor/);
@@ -318,28 +346,28 @@ test('the monitoring branch syncs development content via distinct commits, neve
   assert.match(workflow, /git push origin HEAD:refs\/heads\/ci-monitor/);
   assert.match(workflow, /never change this workflow to merge, rebase, or/i);
   assert.match(workflow, /fast-forward ci-monitor from development directly/i);
-  const agents = fs.readFileSync(path.join(root, 'AGENTS.md'), 'utf8');
+  const agents = read(path.join(root, 'AGENTS.md'), 'utf8');
   assert.match(agents, /auto-merged and auto-closed by GitHub/);
   assert.match(agents, /never `development`'s actual commit\s*\n\s*objects/);
   assert.match(agents, /sync-ci-monitor\.yml/);
   assert.match(agents, /ci-monitor.*is an explicit exception to the no-new-branches rule/s);
 });
 
-test('the ci-monitor pull request is automatically reopened if closed without being merged', () => {
-  const workflow = fs.readFileSync(path.join(root, '.github', 'workflows', 'guard-ci-monitor-pr.yml'), 'utf8');
+contract("protected-branches",'the ci-monitor pull request is automatically reopened if closed without being merged',".github/workflows/guard-ci-monitor-pr.yml","types: [closed]","types: [opened]", read => {
+  const workflow = read(path.join(root, '.github', 'workflows', 'guard-ci-monitor-pr.yml'), 'utf8');
   assert.match(workflow, /^on:\s*\n\s*pull_request:\s*\n\s*types: \[closed\]\s*$/m);
   assert.match(workflow, /permissions:\s*\n\s*contents: read\s*\n\s*pull-requests: write/);
   assert.match(workflow, /if: github\.event\.pull_request\.head\.ref == 'ci-monitor' && github\.event\.pull_request\.merged == false/);
   assert.match(workflow, /gh pr reopen "\$number" --repo "\$REPOSITORY"/);
   assert.match(workflow, /does NOT try to silently open a replacement/);
-  const agents = fs.readFileSync(path.join(root, 'AGENTS.md'), 'utf8');
+  const agents = read(path.join(root, 'AGENTS.md'), 'utf8');
   assert.match(agents, /guard-ci-monitor-pr\.yml.*reopens PR #11\s*\n\s*automatically/s);
   assert.match(agents, /invisible self-repair/);
   assert.match(agents, /Never deliberately close or merge PR #11 to "test"/);
 });
 
-test('release to main promotion is automated: opens or reuses a pull request, waits for every check, then merges', () => {
-  const workflow = fs.readFileSync(path.join(root, '.github', 'workflows', 'promote-release.yml'), 'utf8');
+contract("protected-branches",'release to main promotion is automated: opens or reuses a pull request, waits for every check, then merges',".github/workflows/promote-release.yml","gh pr checks \"$number\" --repo \"$REPOSITORY\" --watch","echo checks omitted", read => {
+  const workflow = read(path.join(root, '.github', 'workflows', 'promote-release.yml'), 'utf8');
   assert.match(workflow, /^on:\s*\n\s*push:\s*\n\s*branches: \[release\]\s*$/m);
   assert.match(workflow, /permissions:\s*\n\s*contents: write\s*\n\s*pull-requests: write/);
   assert.match(workflow, /gh pr list --repo "\$REPOSITORY" --head release --base main/);
@@ -347,14 +375,14 @@ test('release to main promotion is automated: opens or reuses a pull request, wa
   assert.match(workflow, /No commits between/);
   assert.match(workflow, /gh pr checks "\$number" --repo "\$REPOSITORY" --watch/);
   assert.match(workflow, /gh pr merge "\$number" --repo "\$REPOSITORY" --merge/);
-  const agents = fs.readFileSync(path.join(root, 'AGENTS.md'), 'utf8');
+  const agents = read(path.join(root, 'AGENTS.md'), 'utf8');
   assert.match(agents, /Never push directly to `main`, even with that explicit instruction/);
   assert.match(agents, /promote-release\.yml/);
   assert.match(agents, /release.*is an exception/s);
 });
 
-test('GitHub checks every development change and main PR for a current DEVLOG handoff', () => {
-  const workflow = fs.readFileSync(path.join(root, '.github', 'workflows', 'handoff-policy.yml'), 'utf8');
+contract("governance",'GitHub checks every development change and main PR for a current DEVLOG handoff',".github/workflows/handoff-policy.yml","fetch-depth: 0","fetch-depth: 1", read => {
+  const workflow = read(path.join(root, '.github', 'workflows', 'handoff-policy.yml'), 'utf8');
   assert.match(workflow, /name: AI handoff policy/);
   assert.match(workflow, /workflow_dispatch:[\s\S]*base_sha:[\s\S]*required: true/);
   assert.match(workflow, /push:\s*\n\s*branches: \[development, main\]/);
@@ -372,23 +400,23 @@ test('GitHub checks every development change and main PR for a current DEVLOG ha
   assert.match(workflow, /node src\/devlogPruneArchive\.js/);
 });
 
-test('governingDocuments must be rechecked at the start of every session, same or different agent, after any 10+ minute gap', () => {
-  const agents = fs.readFileSync(path.join(root, 'AGENTS.md'), 'utf8');
+contract("governance",'governingDocuments must be rechecked at the start of every session, same or different agent, after any 10+ minute gap',"AGENTS.md","more than 10 minutes have passed","more than 30 minutes have passed", read => {
+  const agents = read(path.join(root, 'AGENTS.md'), 'utf8');
   assert.match(agents, /Recheck `governingDocuments` at the start of every session/);
   assert.match(agents, /no matter which agent or tool is\s*\n\s*running it/);
   assert.match(agents, /more than 10 minutes have passed/);
   assert.match(agents, /even if it is the same agent continuing the\s*\n\s*same conversation/);
   assert.match(agents, /sessionPolicy\.lastActionAt/);
-  const handoff = JSON.parse(fs.readFileSync(path.join(root, 'AI-HANDOFF.json'), 'utf8'));
+  const handoff = JSON.parse(read(path.join(root, 'AI-HANDOFF.json'), 'utf8'));
   assert.ok(handoff.sessionPolicy, 'AI-HANDOFF.json must have a top-level sessionPolicy object');
   assert.match(handoff.sessionPolicy.recheckGoverningDocuments, /more than 10 minutes/);
   assert.match(handoff.sessionPolicy.recheckGoverningDocuments, /even if it is the same agent/);
   assert.ok(!Number.isNaN(Date.parse(handoff.sessionPolicy.lastActionAt)), 'sessionPolicy.lastActionAt must be a parseable timestamp');
 });
 
-test('DEVLOG.md is required to work as a chain of custody: dev-plan reference plus a command log archive capped at 10 sessions and 180 days', () => {
+contract("governance",'DEVLOG.md is required to work as a chain of custody: dev-plan reference plus a command log archive capped at 10 sessions and 180 days',"AGENTS.md","`DEVLOG.md` is a chain of custody","DEVLOG is optional", read => {
   const { validateDevlogChainOfCustody, MAX_ARCHIVE_SESSIONS, MAX_ARCHIVE_AGE_DAYS } = require('../src/handoffPolicy');
-  const agents = fs.readFileSync(path.join(root, 'AGENTS.md'), 'utf8');
+  const agents = read(path.join(root, 'AGENTS.md'), 'utf8');
   assert.match(agents, /`DEVLOG\.md` is a chain of custody/);
   assert.match(agents, /Reference the dev\s*\n\s*plan instead of restating it/);
   assert.match(agents, /activePlan`:\s*`currentPrompt`/);
@@ -398,7 +426,7 @@ test('DEVLOG.md is required to work as a chain of custody: dev-plan reference pl
   assert.match(agents, /started TIMESTAMP, finished TIMESTAMP, exit CODE/);
   assert.match(agents, /no\s*\n\s*more than 10 `### Session:` entries and none older than 180 days/);
   assert.match(agents, /validateDevlogChainOfCustody/);
-  const devlog = fs.readFileSync(path.join(root, 'DEVLOG.md'), 'utf8');
+  const devlog = read(path.join(root, 'DEVLOG.md'), 'utf8');
   const result = validateDevlogChainOfCustody(devlog);
   assert.equal(result.ok, true, result.message);
   const archiveSection = /^## Command log archive.*$/m.exec(devlog);
@@ -410,7 +438,7 @@ test('DEVLOG.md is required to work as a chain of custody: dev-plan reference pl
   const newestEntry = archiveBody.split(/^### Session: /m)[1] || '';
   assert.match(newestEntry, /\bstart(?:ed)?\b[\s\S]*?\bfinish(?:ed)?\b/i);
   assert.equal(MAX_ARCHIVE_AGE_DAYS, 180);
-  const handoff = JSON.parse(fs.readFileSync(path.join(root, 'AI-HANDOFF.json'), 'utf8'));
+  const handoff = JSON.parse(read(path.join(root, 'AI-HANDOFF.json'), 'utf8'));
   assert.equal(typeof handoff.activePlan.currentPrompt, 'string');
   assert.ok(handoff.activePlan.currentPrompt.trim().length > 0);
   assert.ok(['regular/default', 'work'].includes(handoff.activePlan.executionMode.mode));
@@ -421,10 +449,10 @@ test('DEVLOG.md is required to work as a chain of custody: dev-plan reference pl
   assert.match(handoff.governingDocuments['src/handoffPolicy.js'], /validateDevlogChainOfCustody/);
 });
 
-test('AI conflict governance is unavoidable in the reusable workflow and monitored near real time', () => {
-  const reusable = fs.readFileSync(path.join(root, '.github', 'workflows', 'the-crucible.yml'), 'utf8');
-  const monitor = fs.readFileSync(path.join(root, '.github', 'workflows', 'ai-conflict-governance.yml'), 'utf8');
-  const adopter = fs.readFileSync(path.join(root, 'templates', 'ai-conflict-monitor-workflow.yml'), 'utf8');
+contract("governance",'AI conflict governance is unavoidable in the reusable workflow and monitored near real time',".github/workflows/the-crucible.yml","cli.js ai-conflicts","cli.js validate", read => {
+  const reusable = read(path.join(root, '.github', 'workflows', 'the-crucible.yml'), 'utf8');
+  const monitor = read(path.join(root, '.github', 'workflows', 'ai-conflict-governance.yml'), 'utf8');
+  const adopter = read(path.join(root, 'templates', 'ai-conflict-monitor-workflow.yml'), 'utf8');
   assert.match(reusable, /name: AI conflict governance[\s\S]*cli\.js ai-conflicts/);
   assert.match(monitor, /fetch-depth: 0[\s\S]*cli\.js coordination/, 'the coordination gate must be able to read Archive:Devlog-Pruned after the current DEVLOG prunes a recorded claim');
   for (const workflow of [monitor, adopter]) {
@@ -440,10 +468,10 @@ test('AI conflict governance is unavoidable in the reusable workflow and monitor
   }
 });
 
-test('the pre-push hook is tracked as executable and runs the fast offline verification set', () => {
+contract("governance",'the pre-push hook is tracked as executable and runs the fast offline verification set',".githooks/pre-push","node src/taskRoutingCli.js verify-push","node src/taskRoutingCli.js classify", read => {
   const tracked = execFileSync('git', ['ls-files', '-s', '.githooks/pre-push'], { cwd: root, encoding: 'utf8' });
   assert.match(tracked, /^100755 /, 'the pre-push hook must be tracked with the executable bit (mode 100755), or Git silently skips it');
-  const hook = fs.readFileSync(path.join(root, '.githooks', 'pre-push'), 'utf8');
+  const hook = read(path.join(root, '.githooks', 'pre-push'), 'utf8');
   assert.match(hook, /git rev-parse --local-env-vars/, 'the pre-push hook must isolate temporary-repository tests from the live push repository');
   assert.match(hook, /node src\/taskRoutingCli\.js verify-push --remote "\$1" --url "\$2"/);
   assert.ok(hook.indexOf('taskRoutingCli.js verify-push') < hook.indexOf('git rev-parse --local-env-vars'), 'routing must inspect the proposed refs before repository bindings are removed');
@@ -465,8 +493,8 @@ test('the clutter audit passes against this repository\'s own real, current trac
   assert.deepEqual(result.findings, []);
 });
 
-test('scheduled diagnostics run cadence tiers on a schedule without ever becoming a required check', () => {
-  const workflow = fs.readFileSync(path.join(root, '.github', 'workflows', 'scheduled-diagnostics.yml'), 'utf8');
+contract("required-test",'scheduled diagnostics run cadence tiers on a schedule without ever becoming a required check',".github/workflows/scheduled-diagnostics.yml","node src/testCadence.js \"${{ steps.tier.outputs.tier }}\"","node src/testCadence.js all", read => {
+  const workflow = read(path.join(root, '.github', 'workflows', 'scheduled-diagnostics.yml'), 'utf8');
   assert.match(workflow, /^on:\s*\n\s*workflow_dispatch:/m);
   assert.match(workflow, /cron: '0 7 \* \* \*'/);
   assert.match(workflow, /cron: '0 8 \* \* 1'/);
@@ -476,8 +504,8 @@ test('scheduled diagnostics run cadence tiers on a schedule without ever becomin
   assert.doesNotMatch(workflow, /pull_request:|push:/);
 });
 
-test('the required Self-Test job runs an additive, non-blocking on-error diagnostic step on failure', () => {
-  const workflow = fs.readFileSync(path.join(root, '.github', 'workflows', 'self-test.yml'), 'utf8');
+contract("required-test",'the required Self-Test job runs an additive, non-blocking on-error diagnostic step on failure',".github/workflows/self-test.yml","continue-on-error: true","continue-on-error: false", read => {
+  const workflow = read(path.join(root, '.github', 'workflows', 'self-test.yml'), 'utf8');
   assert.match(workflow, /if: failure\(\)\s*\n\s*continue-on-error: true\s*\n\s*run: node src\/testCadence\.js on-error self-test-failure/);
   // Required full proof and audits must be executable steps, not comments.
   const active=workflow.split('\n').filter(line=>!/^\s*#/.test(line)).join('\n');
@@ -489,8 +517,8 @@ test('the required Self-Test job runs an additive, non-blocking on-error diagnos
   assert.match(workflow, /os: \[ubuntu-latest, windows-2022, macos-latest\]/);
 });
 
-test('the cadence registry itself is documented in AGENTS.md, including the no-invisible-self-repair boundary for on-error triggers', () => {
-  const agents = fs.readFileSync(path.join(root, 'AGENTS.md'), 'utf8');
+contract("policy-document",'the cadence registry itself is documented in AGENTS.md, including the no-invisible-self-repair boundary for on-error triggers',"AGENTS.md","On-error triggers may never fix or repair anything unattended","On-error triggers may fix anything", read => {
+  const agents = read(path.join(root, 'AGENTS.md'), 'utf8');
   assert.match(agents, /## Test and audit cadence/);
   assert.match(agents, /src\/testCadence\.js/);
   assert.match(agents, /never\s+changes what the required Self-Test workflow runs\s+on every\s+push/i);
@@ -500,12 +528,12 @@ test('the cadence registry itself is documented in AGENTS.md, including the no-i
 // Independent Oversight remains the only vetted-custody writer. The owner-authorized
 // manual R8 and bounded SI publishers may retain raw ciphertext through a separate
 // deploy key; GITHUB_TOKEN contents:read alone cannot enforce that SSH boundary.
-test('only owner-authorized manual publishers may push ciphertext to raw custody', () => {
+contract("custody-report",'only owner-authorized manual publishers may push ciphertext to raw custody',".github/workflows/owner-file-intake.yml","request_sha256:","request_name:", read => {
   const workflowDir = path.join(root, '.github', 'workflows');
   const stateRepositories = /Crucible-Vetted-Learning-State|Crucible-Learning-State/;
   const offenders = [];
   for (const file of fs.readdirSync(workflowDir).filter((name) => /\.ya?ml$/i.test(name))) {
-    const text = fs.readFileSync(path.join(workflowDir, file), 'utf8');
+    const text = read(path.join(workflowDir, file), 'utf8');
     if (!stateRepositories.test(text)) continue;
     if (file === 'nexus-check-monitor.yml') {
       // Repository names in the installation scope grant observation, never custody.
@@ -529,7 +557,7 @@ test('only owner-authorized manual publishers may push ciphertext to raw custody
       assert.match(text, /git clone --depth 1 git@github\.com:6076446993\/Crucible-(Vetted-)?Learning-State\.git/, `${file} reaches a state repository other than by cloning it`);
     }
   }
-  const intake = fs.readFileSync(path.join(workflowDir, 'owner-file-intake.yml'), 'utf8').replace(/\r\n/g, '\n');
+  const intake = read(path.join(workflowDir, 'owner-file-intake.yml'), 'utf8').replace(/\r\n/g, '\n');
   assert.match(intake, /workflow_dispatch:/);
   assert.doesNotMatch(intake.slice(0, intake.indexOf('permissions:')), /\bpush:|\bschedule:/);
   assert.match(intake, /^permissions:\n  contents: read\n/m);
@@ -539,7 +567,7 @@ test('only owner-authorized manual publishers may push ciphertext to raw custody
   assert.match(intake, /Destroy runner plaintext and credentials[\s\S]*if: always\(\)[\s\S]*rm -rf/);
   assert.doesNotMatch(intake, /Crucible-Vetted-Learning-State|git[^\n]*push[^\n]*--force/);
   assert.deepEqual(offenders, [], `only designated manual publishers may push raw state ciphertext:\n${offenders.join('\n')}`);
-  const publisher = fs.readFileSync(path.join(workflowDir, 'r8-executable-canary-publisher.yml'), 'utf8').replace(/\r\n/g, '\n');
+  const publisher = read(path.join(workflowDir, 'r8-executable-canary-publisher.yml'), 'utf8').replace(/\r\n/g, '\n');
   const triggers = publisher.slice(publisher.indexOf('\non:'), publisher.indexOf('\npermissions:'));
   assert.match(triggers, /workflow_dispatch:/);
   assert.doesNotMatch(triggers, /\bpush:|\bschedule:/);
@@ -554,8 +582,8 @@ test('only owner-authorized manual publishers may push ciphertext to raw custody
 
 // The corpus reaches the proof under a read key and the plaintext does not outlive the job.
 // Both are load-bearing for "the backlog cannot be drained here".
-test('the hosted proof reads the corpus under a read key and destroys the plaintext', () => {
-  const workflow = fs.readFileSync(path.join(root, '.github', 'workflows', 'hosted-learning-proof.yml'), 'utf8');
+contract("custody-report",'the hosted proof reads the corpus under a read key and destroys the plaintext',".github/workflows/hosted-learning-proof.yml","Destroy runner plaintext","Retain runner plaintext", read => {
+  const workflow = read(path.join(root, '.github', 'workflows', 'hosted-learning-proof.yml'), 'utf8');
   assert.match(workflow, /STATE_DEPLOY_KEY: \$\{\{ secrets\.CRUCIBLE_VETTED_STATE_READ_KEY \}\}/);
   assert.match(workflow, /Destroy runner plaintext[\s\S]*if: always\(\)[\s\S]*rm -rf/);
   assert.doesNotMatch(workflow, /git\s+push/);
@@ -566,9 +594,9 @@ test('the hosted proof reads the corpus under a read key and destroys the plaint
 // owner decision rather than an agent's, so the properties that keep it inside the mandate are
 // asserted here instead of only described in its comments. Whoever widens this has to delete an
 // assertion to do it.
-test('the council consult egresses only on a human dispatch, sends only its input, and authorizes nothing', () => {
+contract("custody-report",'the council consult egresses only on a human dispatch, sends only its input, and authorizes nothing',".github/workflows/council-consult.yml","authorizes no promotion","authorizes promotion", read => {
   const file = path.join(root, '.github', 'workflows', 'council-consult.yml');
-  const workflow = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
+  const workflow = read(file, 'utf8').replace(/\r\n/g, '\n');
 
   // Egress happens when a person asks and at no other time. The absence of an automatic trigger
   // is the offline hard stop; a schedule or a push trigger would make it continuous.
@@ -616,8 +644,8 @@ test('the council consult egresses only on a human dispatch, sends only its inpu
   assert.doesNotMatch(workflow, /coordinationCli\.js consult[\s\S]{0,200}\|\s*tee/, 'piping the consult into tee masks its exit status');
 });
 
-test('Crucible PR monitor is PR-scoped and cannot self-block on its own check', () => {
-  const workflow = fs.readFileSync(path.join(root, '.github', 'workflows', 'nexus-check-monitor.yml'), 'utf8');
+contract("governance",'Crucible PR monitor is PR-scoped and cannot self-block on its own check',".github/workflows/nexus-check-monitor.yml","permission-checks: read","permission-checks: write", read => {
+  const workflow = read(path.join(root, '.github', 'workflows', 'nexus-check-monitor.yml'), 'utf8');
   assert.match(workflow, /name:\s+Crucible PR monitor/);
   assert.match(workflow, /group:\s+crucible-pr-monitor-\$\{\{ github\.event\.pull_request\.number \|\| github\.run_id \}\}/);
   assert.match(workflow, /GITHUB_TOKEN:\s+\$\{\{ github\.token \}\}/);
@@ -628,16 +656,16 @@ test('Crucible PR monitor is PR-scoped and cannot self-block on its own check', 
   for (const permission of ['checks', 'pull-requests', 'metadata']) assert.match(tokenStep, new RegExp(`permission-${permission}: read`));
   assert.doesNotMatch(tokenStep, /permission-[a-z-]+: write|skip-token-revoke: true/);
   const grantedRepositories = tokenStep.split('repositories: |')[1].split('permission-checks:')[0].trim().split(/\r?\n/).map((line) => line.trim()).sort();
-  const monitoredRepositories = JSON.parse(fs.readFileSync(path.join(root, 'governingDocuments', 'crucible-monitored-repositories.json'), 'utf8')).repositories.filter((repo) => repo.enabled).map((repo) => repo.name.split('/')[1]).sort();
+  const monitoredRepositories = JSON.parse(read(path.join(root, 'governingDocuments', 'crucible-monitored-repositories.json'), 'utf8')).repositories.filter((repo) => repo.enabled).map((repo) => repo.name.split('/')[1]).sort();
   assert.deepEqual(grantedRepositories, monitoredRepositories);
   assert.match(workflow, /CRUCIBLE_MONITOR_WAIT_FOR_CHECKS_MS: '600000'/);
   assert.doesNotMatch(workflow, /^\s{2}push:/m);
   assert.match(workflow, /uses:\s+actions\/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02/);
 });
 
-test('the key manager may share the monitor App installation without sharing monitor authority', () => {
-  const keyManager = fs.readFileSync(path.join(root, '.github', 'workflows', 'source-bundle-key-manager.yml'), 'utf8');
-  const monitor = fs.readFileSync(path.join(root, '.github', 'workflows', 'nexus-check-monitor.yml'), 'utf8');
+contract("governance",'the key manager may share the monitor App installation without sharing monitor authority',".github/workflows/source-bundle-key-manager.yml","CRUCIBLE_KEY_MANAGER_APP_ID || vars.CRUCIBLE_MONITOR_APP_CLIENT_ID","CRUCIBLE_KEY_MANAGER_APP_ID", read => {
+  const keyManager = read(path.join(root, '.github', 'workflows', 'source-bundle-key-manager.yml'), 'utf8');
+  const monitor = read(path.join(root, '.github', 'workflows', 'nexus-check-monitor.yml'), 'utf8');
   assert.match(keyManager, /CRUCIBLE_KEY_MANAGER_APP_ID \|\| vars\.CRUCIBLE_MONITOR_APP_CLIENT_ID/);
   assert.match(keyManager, /CRUCIBLE_KEY_MANAGER_PRIVATE_KEY \|\| secrets\.CRUCIBLE_MONITOR_APP_PRIVATE_KEY/);
   assert.match(keyManager, /permissions:\s*\n  contents: write/);
@@ -647,8 +675,8 @@ test('the key manager may share the monitor App installation without sharing mon
 });
 
 
-test('the required block gate delegates to the PR monitor without recursion', () => {
-  const workflow = fs.readFileSync(path.join(root,'.github','workflows','block-pr-7.yml'),'utf8');
+contract("protected-branches",'the required block gate delegates to the PR monitor without recursion',".github/workflows/block-pr-7.yml","Wait for the Crucible PR monitor aggregate gate","Skip the monitor", read => {
+  const workflow = read(path.join(root,'.github','workflows','block-pr-7.yml'),'utf8');
   assert.match(workflow,/checks: read/);
   assert.match(workflow,/Wait for the Crucible PR monitor aggregate gate/);
   assert.match(workflow,/Monitor all Crucible-monitored PRs/);
@@ -656,8 +684,8 @@ test('the required block gate delegates to the PR monitor without recursion', ()
 });
 
 
-test('auto-repair learning is bound to the organization repository and remains candidate-only', () => {
-  const workflow = fs.readFileSync(path.join(root, '.github', 'workflows', 'auto-repair-learning.yml'), 'utf8');
+contract("recovery",'auto-repair learning is bound to the organization repository and remains candidate-only',".github/workflows/auto-repair-learning.yml","learning:queue-prevention","learning:skip-prevention", read => {
+  const workflow = read(path.join(root, '.github', 'workflows', 'auto-repair-learning.yml'), 'utf8');
   assert.match(workflow, /repository\.full_name == '6076446993\/The-Crucible'/);
   assert.doesNotMatch(workflow, /repository\.full_name == 'jonathanblunt1214-lgtm\/The-Crucible'/);
   assert.match(workflow, /learning:queue-prevention/);
@@ -666,8 +694,8 @@ test('auto-repair learning is bound to the organization repository and remains c
 });
 
 
-test('scheduled cadence installs locked dependencies before executing compiler-backed tests', () => {
-  const workflow = fs.readFileSync(path.join(root, '.github/workflows/scheduled-diagnostics.yml'), 'utf8');
+contract("required-test",'scheduled cadence installs locked dependencies before executing compiler-backed tests',".github/workflows/scheduled-diagnostics.yml","run: npm ci","run: npm install", read => {
+  const workflow = read(path.join(root, '.github/workflows/scheduled-diagnostics.yml'), 'utf8');
   assert.match(workflow, /run: npm ci[\s\S]*name: Run Orchestrator-owned scheduled category cadence/);
 });
 
@@ -697,4 +725,14 @@ test('injection lifecycle verifier rejects each missing protection and proves te
   for(const [caseId,change] of changes)measureTestCase({t,testFile:'test/workflow.test.js',hypothesisId:'INJECTION-MONITOR-GOVERNANCE',caseId,metric:'validation findings',unit:'count',operator:'eq',expected:0,observe:()=>inspect(valid).findings.length,negativeControl:()=>{const m=structuredClone(valid);change(m);return inspect(m).findings.length}});
   const terminal=structuredClone(valid);terminal.injectionLifecycle.status='completed';terminal.monitoringLink.state='disabled';
   measureTestCase({t,testFile:'test/workflow.test.js',hypothesisId:'INJECTION-MONITOR-GOVERNANCE',caseId:'terminal-disabled',metric:'validation findings',unit:'count',operator:'eq',expected:0,observe:()=>inspect(terminal).findings.length,negativeControl:()=>inspect({...terminal,injectionCredential:{enabled:true}}).findings.length});
+});
+
+// Distinct source and policy contracts grouped by the boundary they protect.
+// Each mutation is observed by the exact same original assertion function.
+for(const group of [...new Set(contracts.map(c=>c.group))])test('controlled workflow and policy contracts: '+group,t=>{
+  for(const [index,entry] of contracts.filter(c=>c.group===group).entries())measureTestCase({
+    t,testFile:'test/workflow.test.js',hypothesisId:'WORKFLOW-STATIC-CONTROLLED-'+group,
+    caseId:group+'-'+index,metric:'static contract accepted',unit:'count',operator:'eq',expected:1,
+    observe:()=>checkContract(entry,false),negativeControl:()=>checkContract(entry,true),
+  });
 });

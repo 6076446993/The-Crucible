@@ -343,6 +343,15 @@ Released mutation claims remain durable facts even after their detailed session 
 
 ## Command log archive
 
+### Session: char-large-controlled-groups-20261230 — 2026-12-30T12:13:24.382Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
+
+Plain-language summary: Refined larger existing test groups with controlled actual API and static source variations. Found and corrected an exact remote repository identity error without changing any hosted workflow or custody.
+
+- Local exact checkout, controlled scope review, regression reproduction, route and readiness grouping, workflow static controls, focused test and three real source mutation runs — started 2026-12-30T12:05:00Z, finished 2026-12-30T12:13:24.382Z, exit 0.
+- Exact native predecessor 8b77e86bf846754edf1b9ae18c341507cd20df4d current; its local and actual hosted repeat receipts verified and Windows exact checkout gates passed. Remaining hosted terminal matrix/Windows artifact must be checked before native successor publication. Scoped regression reproduced permissive non-GitHub remote admission and fixed exact host/HTTPS+SSH endpoint and repository syntax without exposing rejected input; actual baseline red, all documented supported forms green, three independent deliberately weakened real-source parser variants old tests 0/3 detected vs new 3/3. Consolidated prior 116 scoped executable cases (14 measured, 84 controls) to 41/41 focused pass with 40 measured, 189 controlled boundaries, 75 fewer invocations and 101 fewer execution-only. All original assertions retained. 38 source-fixture static workflow/policy controls separately identified; these prove static source-contract sensitivity, not hosted runtime. Other controlled groups use actual routing, cadence and readiness API outcomes; no live custody, promotion, keys or workflow activation. Five candidate paths of tests, one existing claimed source path. Independent actual resource timing and whole-suite 99% targets remain open; exact final full repeat evidence pending.
+- Prior 75 IDs, claim, independent custody gates, owner and production restrictions unchanged. No new worker or schedule.
+- Explicit repository and branch instruction selected 6076446993/The-Crucible:development. category=crucible-core; repositoryId=1344890806; repository=6076446993/The-Crucible; branch=development.
+
 ### Session: char-cadence-exact-coverage-20261230 — 2026-12-30T11:59:27.350Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
 
 Plain-language summary: Reproduced missing-test false assurance and tightened the cadence verifier while preserving scheduled and bounded test execution. Consolidated three redundant invocations, measured exact controls, and compared old/new fault detection and resource timing.
@@ -429,13 +438,6 @@ Plain-language summary: Owner approved a bounded handoff to the existing Char ex
 - Native governance handoff commit eea6125fd902c4a9afcabc73f3034d2b0a9de2c4 published and verified on development.
 - Exact cumulative source patch applied locally, 15/15 expected postimage hashes matched; completed 2026-12-28T09:29:37.109Z, exit 0. No live key or deployment action occurred.
 - Source regression: 1353/1353 pass; baseline 1289/1289, +64 passing tests; real Java compiler and 11 lock-verified parser dependencies. Change selection 165/165 passed. Privacy audit sanitized a synthetic fixture identity marker; restaged privacy passed, full suite passed after this fix. Lint/docs/config/clutter/security/coordination/conflict audits passed. Native handoff/archive job 52266388701 passed; Archive appended 783 lines, zero deletions. Completed 2026-12-28T09:31:13.489Z, exit 0.
-
-### Session: Exact runner identity and owner-directed takeover — 2026-10-22T00:18:07.409Z — 01a15f5f-9f1a-71eb-bf6d-31d0462920e7 — mode:work
-
-Plain-language summary: Recorded the owner's transfer of existing work to this different session; the original worker could not be reached through available interfaces. Kept the detection implementation isolated and retained every operational hold.
-- Current remote inspection and native claim/routing review — started 2026-10-22T00:11:13Z, finished 2026-10-22T00:18:07.409Z, exit 0; one clone follow-up initially ran outside its new directory (exit128), then corrected without changing the source checkout.
-- Isolated node --test runnerIdentity.test.js — started 2026-10-22T00:11:13Z, finished 2026-10-22T00:18:07.409Z, exit 0;30pass/0fail. These timestamps bound the activity; exact individual command times were not retained.
-- Native handOffClaim and handoff preparation — started 2026-10-22T00:18:07.409Z, finished 2026-10-22T00:18:07.409Z, exit 0;24scopes transferred in the prepared state, workLedger unchanged. Publication and hosted verification tracked separately.
 
 
 ## Historical mutation accountability
