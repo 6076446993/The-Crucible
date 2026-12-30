@@ -343,6 +343,15 @@ Released mutation claims remain durable facts even after their detailed session 
 
 ## Command log archive
 
+### Session: char-final-claimed-test-controls-20261230 — 2026-12-30T19:03:43.353Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
+
+Plain-language summary: Addressed the remaining claimed unmeasured tests with actual controlled Perplexity and Git index evidence, preserving every original test boundary and prior recovery hold.
+
+- Exact checkout, focused tests, actual source fault and alternating cost comparisons — started 2026-12-30T19:00:00Z, finished 2026-12-30T19:03:43.353Z, exit 0.
+- Exact native prior f1e7269a0364696c901e9e4e5ea5a2c292636ce0. All eight remaining execution-only cases inside the existing approved Char claim addressed: seven Perplexity cases consolidated to four controlled groups, and current real Git clutter audit retained with an isolated index duplicate-content control. All original assertions retained; captured actual transport kill-switch call counts, due scheduler/interval, tamper rejection and readiness key/queue cases. Actual omitted missing-queue guard source fault old suite missed; refined suite detects; exact source restored, no permanent source or workflow changes. Focused 15/15 vs previous 18; three alternating time pairs median scoped CPU 25192.457 to 27842.700 ms (+10.5%), wall 9699.797 to 10868.463 ms (+12.0%); no efficiency improvement claimed. Global 99% targets and independently verified acceptance remain open; no provider, custody, recovery release, key or production effect. Existing P0 canonical and alias hold regression preserved. Local whole-system exact repeat receipts pending.
+- Existing claim and all 75 work identities/owners/statuses unchanged; no rights, custody or production release.
+- Explicit repository and branch instruction selected 6076446993/The-Crucible:development. category=crucible-core; repositoryId=1344890806; repository=6076446993/The-Crucible; branch=development.
+
 ### Session: char-p0-perplexity-source-repair-20261230 — 2026-12-30T18:54:56.642Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
 
 Plain-language summary: Corrected the Perplexity CLI recovery-only hold before any queue or provider effects, and proved the two new checks independently detect omitted guards.
@@ -422,16 +431,6 @@ Plain-language summary: The newly meaningful tests exposed incorrect cross-direc
 - Source and hosted job audit, actual isolated negative and positive executions, exact scoped claim and local full proof; started 2026-12-28T15:46:30Z, finished 2026-12-28T15:52:23.826Z, exit 0.
 - Verified source-bound red→green: actual governed child pass and fail from separate cwd wrongly implicated both selected tests; now 1 exact failing test/2 selected and receipts 1+2 cases. Reporter originally accepted another file diagnostic claim; exact event file, line and nesting now required. All three hosted Windows failures in run 52329125348 reproduced by actual autocrlf checkout (1044 CRLF, catalog check exit1); only catalog path eol=lf retained exact bytes and check exit0, zero CRLF. Node20 and Node24 full 1363/1363, 13 measured claims, 1350 execution-only, 0 unverified/unattributed/skip; exact per-file coverage 183/183. Node24 22179/24184 lines 91.709%, 8328/10690 branches 77.905%, 2515/2786 functions 90.273%; testRunGovernance 199/298→295/298 lines, 40→55 covered branches, 22→32 covered functions. 13/1363=0.954% useful cases. Broad fault score and independent proof remain unknown; prior 11 controlled faults preserved. Receipt sha256 cfc1805bb6042332d6047b8fe38ac4bf47ac1cf877015398826490df5de6b074 Node24, 9ed61b96af3c3231e20770a4b84bccca9ac6b1df34b7a12ff5e098357f71c3d0 Node20.
 - Claim char-test-refinement-gap-20261228 retained in predecessor history; current char-test-refinement-proof-20261228; all 75 original work items preserved.
-- Explicit repository and branch instruction selected 6076446993/The-Crucible:development. category=crucible-core; repositoryId=1344890806; repository=6076446993/The-Crucible; branch=development.
-
-
-### Session: char-test-refinement-gap-20261228 — 2026-12-28T15:44:16.452Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
-
-Plain-language summary: Tested previously unexercised source modules and verified that six deliberately faulty variants were rejected. Reproduced and corrected the Node20 measurement receipt incompatibility on the same runtime. The quality goal is still open.
-
-- Verified exact source, two previously green hosted jobs and two Node20 receipt failures, isolated official Node20 version and native addon build, focused and full proofs; started 2026-12-28T15:29:00Z, finished 2026-12-28T15:44:16.452Z, exit 0.
-- Full actual governed 1362/1362 pass on Node20.20.2 and Node24.24.0, 12 measured cases, 1350 execution-only, no skips or unknown receipts. All 183/183 source modules now measured vs 177/183. Node24 22083/24183 lines 91.316%, 8311/10652 branches 78.023%, 2505/2780 functions 90.108%; 237 lines/104 branches/11 functions more covered vs first candidate; useful 12/1362=0.881%, broad fault detection unknown. Six source-gap fault trials detected 6/6, five lifecycle faults initially 4/5 and escaped fault caught on actual retest. Sample not system-wide effectiveness; exact Node20 receipt f4 predecessor replaced by 6134fcbdd9987b08118059ffe56a1ac5166b13165b05d1265c794242c5ef071c; Node24 receipt 5968f11331dfe950bc30b41d574c1acebbddfd43e44e908442a0204a536aff86.
-- Preserve predecessor char-test-refinement-99-20261228, all old owners and 75 ledger items; current char-test-refinement-gap-20261228.
 - Explicit repository and branch instruction selected 6076446993/The-Crucible:development. category=crucible-core; repositoryId=1344890806; repository=6076446993/The-Crucible; branch=development.
 
 
