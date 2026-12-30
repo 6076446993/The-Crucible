@@ -140,7 +140,7 @@
   },
   "sessionPolicy": {
     "recheckGoverningDocuments": "Re-read every file listed in governingDocuments at the start of every session and again any time more than 10 minutes have passed since lastActionAt, even if it is the same agent continuing the same conversation.",
-    "lastActionAt": "2026-12-28T14:19:00.903Z"
+    "lastActionAt": "2026-12-30T11:59:27.350Z"
   },
   "repairSelectionPolicy": {
     "rule": "Always select the correct fix, never the one that merely makes the symptom go away. 'It works now' is not the standard; 'this is the right change, and here is why the alternatives are wrong' is.",
@@ -222,7 +222,7 @@
   "activePlan": {
     "agent": "char-8ba442d2aafb54ada5f52f8b",
     "objective": "P0 recovery system only: preserve all committed knowledge and source custody across interruption, with independently verified restoration before restart authorization.",
-    "currentPrompt": "Verify it twice and make tweaks before continuing",
+    "currentPrompt": "Get is done and also check this video https://drive.google.com/file/d/11IOHvmcIUFee0IBFjl75o-Lpp5l-Fcsm/view?usp=drivesdk",
     "executionMode": {
       "mode": "regular/default",
       "agent": "char-8ba442d2aafb54ada5f52f8b",
@@ -237,9 +237,9 @@
       "branch": "development",
       "reason": "Explicit repository and branch instruction selected 6076446993/The-Crucible:development.",
       "explicitOverride": true,
-      "selectedAt": "2026-12-29T00:04:28.459Z",
-      "promptSha256": "67d24c05683a1300476baa2a27b4431df8142b1f0d9566f04ad8f6368b9008d4",
-      "affectedPathsSha256": "922ff3d7ba4c69753348776d92aa27bae9d5bdcb376e5476ed6c358039c58ff5"
+      "selectedAt": "2026-12-30T11:57:48.886Z",
+      "promptSha256": "2e93bbd248727b194c6601a93172096cccca72a7947204df21664ca30a6bf4c6",
+      "affectedPathsSha256": "095da85aade1d7d28233a6bb0625c3adb8931c86db6c5841a93345751d10d041"
     },
     "steps": [
       "FIRST unresolved prerequisite: independently protected versioned escrow and real recovery evidence; only recovery-scoped research, preservation and isolated verification may proceed.",
@@ -254,7 +254,7 @@
     ],
     "status": "active",
     "startedAt": "2026-10-15T19:04:36.000Z",
-    "lastUpdatedAt": "2026-12-28T14:19:00.903Z",
+    "lastUpdatedAt": "2026-12-30T11:59:27.350Z",
     "currentStep": "Scoped #49-03/#49-07 code verified locally; exact native publication and hosted source CI pending. Default workflow remains disabled and main/canonical branch unchanged.",
     "priority": "Preserve candidate-only research boundaries while making human and machine credential risks explicit.",
     "ownership": {
@@ -8463,6 +8463,22 @@
       "evidenceRef": "https://drive.google.com/file/d/1-Ai7BqoTfXibV12DMSCRbgIwJYzx-v3r/view",
       "next": "Exact native development and hosted 9-matrix proof; retain continuous measurement receipts; cover six missing source modules then oldest relevant protected boundaries, measure fault detection and useful test work, consolidate only when measured protection is preserved; verify independent acceptance, no promotion or hold release.",
       "currentCheckpoint": {
+        "at": "2026-12-30T11:59:27.350Z",
+        "base": "c36032b42367be9c3f8bb8bfddab83aee7b7c848",
+        "claimId": "char-test-refinement-proof-20261228",
+        "scope": [
+          "src/testCadenceCore.js",
+          "test/testCadence.test.js",
+          "test/_testCadenceCore.js",
+          "AI-HANDOFF.json",
+          "DEVLOG.md"
+        ],
+        "priorClaim": "char-test-refinement-proof-20261228",
+        "evidence": "Native predecessor c36032b42367be9c3f8bb8bfddab83aee7b7c848 run 52414120717 all 9 original artifact ZIPs verified; exact checkout source bytes and eight repeat comparisons match. Scoped cadence proof: real candidate regression red on predecessor because omitted due individual Code file was certified, green 45/45 after exact discovered-file check. Retain category coverage, unresolved-classification overall failure, exact original Orchestrator test execution and escalation. New verifier rejects omitted due file, duplicate, non-due or undiscovered file; three isolated deliberately bypassed source guards missed by old 48-case focused suite (0/3 detected) and caught by refined 45-case suite (3/3 detected), no global fault representativeness claim. 8 focused measured cases including one incumbent, 22 numeric controlled boundaries (7 more measured cases, 21 new controls), 3 fewer test executions. Five alternating Node24 same-host focused runs each: median CPU 2913.526 to 2934.313 ms (+0.71%); wall 1535.520 to 1554.498 ms (+1.24%). No efficiency improvement asserted. Exact final full double-run receipt and native hosted proof pending; resource efficiency and global 99% coverage remain open.",
+        "qualityStatus": "OPEN",
+        "next": "Run exact final local source twice with distinct run IDs, source byte identity and native repeat comparator. Route candidate through existing owner lane, exact hosted CI and independent acceptance; preserve all original P0 and live key/rights holds. Continue oldest eligible execution-only cases without claiming measured global 99%."
+      },
+      "priorCheckpoint": {
         "at": "2026-12-29T00:04:50.766Z",
         "base": "3d9e1b29e9bce3cc65fa7f7856bbcfdd940b1539",
         "claimId": "char-test-refinement-proof-20261228",
@@ -8512,57 +8528,6 @@
         "evidence": "Owner requires independent repeat verification and corrections before next batch. Predecessor exact 3d9e1b29e9bce3cc65fa7f7856bbcfdd940b1539 Self-Test 52411642615 at 19:04 EST eight legs passed, macOS22 queued before allocation. Downloaded actual Ubuntu24, Ubuntu20, macOS24 and Windows24 measurement ZIPs; all four exact artifact checksum matches. Three independent Linux/macOS runs 1324/1324, 46 measured/1278 execution-only, all 216 numeric controls identical, all 183 source SHA and 150 bound test source hashes match native. Actual repeated validator found 24 imported cadence support tests with null source/hash; explicit allowlist of existing imported test/_testCadenceCore.js only, actual old reporter red/new green. Local governed candidate with helper fix 1325/1325, 47 measured, 1278 execution-only and zero unbound sources. Windows24 source comparison 0/183 native exact; all 183 exact LF→CRLF transform, test hashes 6/150 native exact, 144/150 exact LF→CRLF transform, zero other byte changes. Real isolated Git fixture reproduced two files changed under autocrlf true and exact raw Git blobs under false; scoped checkout env now disables conversion and CI verifies raw Git blob identity of every tracked src/test file before tests. No Git global config or production changes. New quality gate requires two distinct exact-source run receipts with matching test case/hash/measurement boundaries, reconciled coverage sums, no unbound sources, and takes lower actual per-run coverage instead of pooling changing runtime denominators. Real predecessor pair refused because 24 unbound, synthetic gate positive and negative cases and actual workflow tests 52/52 pass, awaiting double full exact-tree local proof and native hosted verification. Independent resource attribution and global fault representativeness remain open; no hold release.",
         "qualityStatus": "OPEN",
         "next": "Verify final exact local tree twice with distinct run IDs, raw Git checkout proof, all 183 source inventory hashes and actual bound outcome identity. Verify native hosted results including Windows raw bytes and existing macOS allocation discrepancy; only after two independent matching receipts and corrections continue oldest eligible tests. 1278 execution-only backlog remains open; no new worker, schedule, production promotion or independent acceptance."
-      },
-      "priorCheckpoint": {
-        "at": "2026-12-28T23:48:28.922Z",
-        "base": "e22cda22c0189a0de4bad1a74ee01b7211173841",
-        "claimId": "char-test-refinement-proof-20261228",
-        "scope": [
-          "src/aiHandoffContinuation.js",
-          "src/circulationLinkage.js",
-          "src/continuityAudit.js",
-          "src/handoffPolicy.js",
-          "src/sourceBundleKeyDashboard.js",
-          "src/sourceBundleKeyManager.js",
-          "src/testCadenceCore.js",
-          "src/testCadenceCoreLegacy.js",
-          "src/testLifecycle.js",
-          "templates/source-bundle-key-dashboard.html",
-          "test/_testCadenceCore.js",
-          "test/continuityAudit.test.js",
-          "test/continuityEnforcement.test.js",
-          "test/keyManagerFailClosedRegression.test.js",
-          "test/testLifecycle.test.js",
-          "AI-HANDOFF.json",
-          "DEVLOG.md",
-          ".github/workflows/auto-repair-learning.yml",
-          ".github/workflows/canonical-snapshot.yml",
-          "TASK-ROUTING.json",
-          "package.json",
-          "src/learningExperience.js",
-          "src/preventionCandidateCli.js",
-          "src/recoverySystem.js",
-          "src/taskRoutingCli.js",
-          "test/repairLearningCli.test.js",
-          "test/taskRouting.test.js",
-          "test/workflow.test.js",
-          ".github/workflows/self-test.yml",
-          "src/repairLearningGateway.js",
-          "src/testRunGovernance.js",
-          "test/docSync.test.js",
-          "test/testCadence.test.js",
-          "src/testMeasurementReporter.js",
-          "test/cruCodeCatalog.test.js",
-          "test/diagnosticCouncilEscalation.test.js",
-          "test/nexusRepairBridge.test.js",
-          "test/ownerFileIntake.test.js",
-          "test/preSoakReadiness.test.js",
-          "governingDocuments/.gitattributes"
-        ],
-        "priorClaim": "char-test-refinement-proof-20261228",
-        "evidence": "Exact predecessor e22cda22c0189a0de4bad1a74ee01b7211173841 Self-Test 52407984002 all nine Ubuntu/Windows/macOS Node20/22/24 passed, all 9 security checks, 9 artifact entries; prior macOS allocation gap resolved. Scoped continuity audit/enforcement and key-manager regressions consolidated 63 original into 22 measured tests, 41 fewer executable cases, 81 continuity and 21 synthetic key controls. Ten lifecycle cases now measured (37 diagnostics); changed quality gate previously mistook measured-case share for efficiency, real old-source red/corrected-source green. Now distinct measuredRelevance and resourceEfficiency: require exact run/source-bound independently authenticated isolated CPU attribution receipt, otherwise resource efficiency null and no acceptance. Synthetic receipts are test fixtures, no actual resource proof. Full local governed proof 1324/1324 pass, 46 measured/1278 execution-only, 0 skips/unverified=3.474%, prior 17/1365=1.245%. All 183 source modules; 22193/24193 lines 91.733%, 8414/10749 branches 78.277%, 2518/2787 functions 90.348%. Scoped continuity audit 86.53→89.20% focused branches; handoffPolicy 31.67→39.71%; key manager lines 96.04→100%, branches 84.31→88.24%. 19 actual isolated guard alterations: predecessor 9/19, successor initially 18/19, escaped incorrect-work-mapping diagnostic (coverage continued fail-closed) strengthened and retested as detected. All source guards restored; 19/19 bounded sample not system-wide proof. Seven alternating same Node24 focused trials median CPU 3665.981→2820.8 ms (23.05% less); wall 1176.574→1277.027 ms (8.54% slower); not whole-suite 99%. Full receipt SHA256 631e0c3fe76bfaae28af53c48edf5aa81eae21d36d10d928cda7b4f1fc50136b. Existing P0 recovery and independent rights/Oversight holds unchanged.",
-        "qualityStatus": "OPEN",
-        "next": "Continue existing claimed testCadence, workflow and related owner-authorized cases in batches, use exact per-file coverage and old eligible work. Every consolidation retains original fault boundaries, compare original→successor actual isolated fault detection and same-runtime CPU/wall; develop trustworthy full-run CPU attribution and representative fault coverage never confuse measured relevance with efficiency. Check exact hosted results, preserve all original IDs/status/owners, independent acceptance and holds; 1278 execution-only cases remain."
       }
     }
   },
@@ -13793,10 +13758,10 @@
         "id": "test-relevance",
         "deliverable": "Supply measured test relevance and replacement evidence",
         "status": "pending",
-        "evidence": "Owner requires independent repeat verification and corrections before next batch. Predecessor exact 3d9e1b29e9bce3cc65fa7f7856bbcfdd940b1539 Self-Test 52411642615 at 19:04 EST eight legs passed, macOS22 queued before allocation. Downloaded actual Ubuntu24, Ubuntu20, macOS24 and Windows24 measurement ZIPs; all four exact artifact checksum matches. Three independent Linux/macOS runs 1324/1324, 46 measured/1278 execution-only, all 216 numeric controls identical, all 183 source SHA and 150 bound test source hashes match native. Actual repeated validator found 24 imported cadence support tests with null source/hash; explicit allowlist of existing imported test/_testCadenceCore.js only, actual old reporter red/new green. Local governed candidate with helper fix 1325/1325, 47 measured, 1278 execution-only and zero unbound sources. Windows24 source comparison 0/183 native exact; all 183 exact LF→CRLF transform, test hashes 6/150 native exact, 144/150 exact LF→CRLF transform, zero other byte changes. Real isolated Git fixture reproduced two files changed under autocrlf true and exact raw Git blobs under false; scoped checkout env now disables conversion and CI verifies raw Git blob identity of every tracked src/test file before tests. No Git global config or production changes. New quality gate requires two distinct exact-source run receipts with matching test case/hash/measurement boundaries, reconciled coverage sums, no unbound sources, and takes lower actual per-run coverage instead of pooling changing runtime denominators. Real predecessor pair refused because 24 unbound, synthetic gate positive and negative cases and actual workflow tests 52/52 pass, awaiting double full exact-tree local proof and native hosted verification. Independent resource attribution and global fault representativeness remain open; no hold release.",
-        "nextAction": "Verify final exact local tree twice with distinct run IDs, raw Git checkout proof, all 183 source inventory hashes and actual bound outcome identity. Verify native hosted results including Windows raw bytes and existing macOS allocation discrepancy; only after two independent matching receipts and corrections continue oldest eligible tests. 1278 execution-only backlog remains open; no new worker, schedule, production promotion or independent acceptance.",
+        "evidence": "Native predecessor c36032b42367be9c3f8bb8bfddab83aee7b7c848 run 52414120717 all 9 original artifact ZIPs verified; exact checkout source bytes and eight repeat comparisons match. Scoped cadence proof: real candidate regression red on predecessor because omitted due individual Code file was certified, green 45/45 after exact discovered-file check. Retain category coverage, unresolved-classification overall failure, exact original Orchestrator test execution and escalation. New verifier rejects omitted due file, duplicate, non-due or undiscovered file; three isolated deliberately bypassed source guards missed by old 48-case focused suite (0/3 detected) and caught by refined 45-case suite (3/3 detected), no global fault representativeness claim. 8 focused measured cases including one incumbent, 22 numeric controlled boundaries (7 more measured cases, 21 new controls), 3 fewer test executions. Five alternating Node24 same-host focused runs each: median CPU 2913.526 to 2934.313 ms (+0.71%); wall 1535.520 to 1554.498 ms (+1.24%). No efficiency improvement asserted. Exact final full double-run receipt and native hosted proof pending; resource efficiency and global 99% coverage remain open.",
+        "nextAction": "Run exact final local source twice with distinct run IDs, source byte identity and native repeat comparator. Route candidate through existing owner lane, exact hosted CI and independent acceptance; preserve all original P0 and live key/rights holds. Continue oldest eligible execution-only cases without claiming measured global 99%.",
         "owner": "Codex",
-        "observedAt": "2026-12-29T00:04:50.766Z",
+        "observedAt": "2026-12-30T11:59:27.350Z",
         "maxEvidenceAgeHours": 24,
         "freshness": "current",
         "originatedAt": "2026-10-11",
@@ -13824,6 +13789,10 @@
           {
             "at": "2026-12-28T23:48:28.922Z",
             "evidence": "Exact predecessor e22cda22c0189a0de4bad1a74ee01b7211173841 Self-Test 52407984002 all nine Ubuntu/Windows/macOS Node20/22/24 passed, all 9 security checks, 9 artifact entries; prior macOS allocation gap resolved. Scoped continuity audit/enforcement and key-manager regressions consolidated 63 original into 22 measured tests, 41 fewer executable cases, 81 continuity and 21 synthetic key controls. Ten lifecycle cases now measured (37 diagnostics); changed quality gate previously mistook measured-case share for efficiency, real old-source red/corrected-source green. Now distinct measuredRelevance and resourceEfficiency: require exact run/source-bound independently authenticated isolated CPU attribution receipt, otherwise resource efficiency null and no acceptance. Synthetic receipts are test fixtures, no actual resource proof. Full local governed proof 1324/1324 pass, 46 measured/1278 execution-only, 0 skips/unverified=3.474%, prior 17/1365=1.245%. All 183 source modules; 22193/24193 lines 91.733%, 8414/10749 branches 78.277%, 2518/2787 functions 90.348%. Scoped continuity audit 86.53→89.20% focused branches; handoffPolicy 31.67→39.71%; key manager lines 96.04→100%, branches 84.31→88.24%. 19 actual isolated guard alterations: predecessor 9/19, successor initially 18/19, escaped incorrect-work-mapping diagnostic (coverage continued fail-closed) strengthened and retested as detected. All source guards restored; 19/19 bounded sample not system-wide proof. Seven alternating same Node24 focused trials median CPU 3665.981→2820.8 ms (23.05% less); wall 1176.574→1277.027 ms (8.54% slower); not whole-suite 99%. Full receipt SHA256 631e0c3fe76bfaae28af53c48edf5aa81eae21d36d10d928cda7b4f1fc50136b. Existing P0 recovery and independent rights/Oversight holds unchanged."
+          },
+          {
+            "at": "2026-12-29T00:04:50.766Z",
+            "evidence": "Owner requires independent repeat verification and corrections before next batch. Predecessor exact 3d9e1b29e9bce3cc65fa7f7856bbcfdd940b1539 Self-Test 52411642615 at 19:04 EST eight legs passed, macOS22 queued before allocation. Downloaded actual Ubuntu24, Ubuntu20, macOS24 and Windows24 measurement ZIPs; all four exact artifact checksum matches. Three independent Linux/macOS runs 1324/1324, 46 measured/1278 execution-only, all 216 numeric controls identical, all 183 source SHA and 150 bound test source hashes match native. Actual repeated validator found 24 imported cadence support tests with null source/hash; explicit allowlist of existing imported test/_testCadenceCore.js only, actual old reporter red/new green. Local governed candidate with helper fix 1325/1325, 47 measured, 1278 execution-only and zero unbound sources. Windows24 source comparison 0/183 native exact; all 183 exact LF→CRLF transform, test hashes 6/150 native exact, 144/150 exact LF→CRLF transform, zero other byte changes. Real isolated Git fixture reproduced two files changed under autocrlf true and exact raw Git blobs under false; scoped checkout env now disables conversion and CI verifies raw Git blob identity of every tracked src/test file before tests. No Git global config or production changes. New quality gate requires two distinct exact-source run receipts with matching test case/hash/measurement boundaries, reconciled coverage sums, no unbound sources, and takes lower actual per-run coverage instead of pooling changing runtime denominators. Real predecessor pair refused because 24 unbound, synthetic gate positive and negative cases and actual workflow tests 52/52 pass, awaiting double full exact-tree local proof and native hosted verification. Independent resource attribution and global fault representativeness remain open; no hold release."
           }
         ]
       },

@@ -1,6 +1,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const { measureTestCase } = require('../src/testLifecycle');
+const measure=(t,caseId,observe,negativeControl)=>measureTestCase({t,testFile:'test/_testCadenceCore.js',hypothesisId:'CADENCE-CHANGE-IMPACT-BOUNDARIES',caseId,metric:'contract satisfied',unit:'count',operator:'eq',expected:1,observe:()=>Number(observe()),negativeControl:()=>Number(negativeControl())});
 const path = require('node:path');
 const {
   CADENCE_TIERS, MAIN_CATEGORIES, TEST_MAIN_CATEGORIES, TEST_CADENCE, AUDIT_CADENCE, ERROR_TRIGGERS,
@@ -280,41 +282,27 @@ test('category, all, and random-category requests execute only through Orchestra
   }
 });
 
-test('change-impact selection runs the matching subcategory instead of the whole suite when impact is provable', () => {
-  const selection = selectTestsForChanges(['src/testCadence.js']);
-  assert.equal(selection.fullSuite, false);
-  assert.ok(selection.tests.includes('test/testCadence.test.js'));
-  assert.ok(selection.categories.includes('testCadence'));
-  assert.ok(selection.mainCategories.includes('maintenance'));
-  assert.ok(selection.tests.length < discoverTests().length);
+test('change-impact selection retains bounded work and escalates unknown runtime changes',t=>{
+  const known=selectTestsForChanges(['src/testCadence.js']);
+  const unknown=selectTestsForChanges([['src', `${'future'}UnknownSubsystem.js`].join('/')]);
+  // Unknown source paths are independently checked against discovery, not an invented suite count.
+  const all=discoverTests();
+  const knownValid=s=>!s.fullSuite&&s.tests.includes('test/testCadence.test.js')&&s.categories.includes('testCadence')&&s.mainCategories.includes('maintenance')&&s.tests.length<all.length;
+  const unknownValid=s=>s.fullSuite&&JSON.stringify(s.tests)===JSON.stringify(all)&&JSON.stringify(s.mainCategories)===JSON.stringify([...MAIN_CATEGORIES].sort());
+  measure(t,'bounded-known-impact',()=>knownValid(known),()=>knownValid(unknown));
+  measure(t,'fail-safe-unmapped-runtime',()=>unknownValid(unknown),()=>unknownValid(known));
 });
 
-test('change-impact selection fails safe to the full suite when a runtime change cannot be mapped', () => {
-  const unknown = ['src', `${'future'}UnknownSubsystem.js`].join('/');
-  const selection = selectTestsForChanges([unknown]);
-  assert.equal(selection.fullSuite, true);
-  assert.deepEqual(selection.tests, discoverTests());
-  assert.deepEqual(selection.mainCategories, [...MAIN_CATEGORIES].sort());
-});
-
-test('governance changes are routed to maintenance subcategories without forcing unrelated tests', () => {
-  const selection = selectTestsForChanges(['AI-HANDOFF.json', 'DEVLOG.md']);
-  assert.equal(selection.fullSuite, false);
-  assert.deepEqual(selection.mainCategories, ['maintenance']);
-  assert.ok(selection.tests.includes('test/workflow.test.js'));
-  assert.ok(selection.tests.includes('test/handoffPolicy.test.js'));
-  assert.ok(selection.tests.includes('test/continuityAudit.test.js'));
-  assert.ok(selection.tests.includes('test/continuityEnforcement.test.js'));
-  assert.ok(selection.tests.includes('test/testCadence.test.js'));
-});
-
-test('package metadata changes include the repair command contract and maintenance tests, without forcing every unrelated test', () => {
-  const selection = selectTestsForChanges(['package.json']);
-  assert.equal(selection.fullSuite, false);
-  assert.deepEqual(selection.mainCategories, ['code', 'maintenance']);
-  assert.ok(selection.tests.includes('test/repairLearningCli.test.js'));
-  assert.ok(selection.tests.includes('test/testCadence.test.js'));
-  assert.ok(selection.tests.includes('test/workflow.test.js'));
+test('governance and package metadata select original mandatory test boundaries',t=>{
+  const governance=selectTestsForChanges(['AI-HANDOFF.json','DEVLOG.md']);
+  const pkg=selectTestsForChanges(['package.json']);
+  for(const [caseId,s,expectedCategories,required] of [
+    ['governance-change',governance,['maintenance'],['test/workflow.test.js','test/handoffPolicy.test.js','test/continuityAudit.test.js','test/continuityEnforcement.test.js','test/testCadence.test.js']],
+    ['package-contract',pkg,['code','maintenance'],['test/repairLearningCli.test.js','test/testCadence.test.js','test/workflow.test.js']],
+  ]) {
+    const valid=result=>!result.fullSuite&&JSON.stringify(result.mainCategories)===JSON.stringify(expectedCategories)&&required.every(f=>result.tests.includes(f));
+    measure(t,caseId,()=>valid(s),()=>valid({...s,tests:s.tests.filter(f=>f!==required[0])}));
+  }
 });
 
 test('testsForTier("every-push") includes every test file the registry does not explicitly move elsewhere', () => {
@@ -356,25 +344,20 @@ test('auditsForError returns the mapped read-only diagnostics and rejects an unk
   assert.throws(() => auditsForError('made-up-trigger'), /Unknown on-error trigger "made-up-trigger"/);
 });
 
-test('runTier runs unit tests plus every audit for the tier and reports pass/fail per check', () => {
-  const calls = [];
-  const run = (executable, args) => { calls.push({ executable, args }); return { status: args.includes('audit:security') ? 1 : 0 }; };
-  const result = runTier('every-push', run);
-  assert.equal(result.tier, 'every-push');
-  assert.ok(calls.some((call) => call.args[0] === '--test'));
-  assert.equal(result.ok, false);
-  assert.ok(result.outcomes.find((item) => item.label === 'npm run audit:security' && item.ok === false));
-  assert.ok(result.outcomes.find((item) => item.label === 'npm run validate' && item.ok === true));
-});
-
-test('runTier runs exactly one unit-test invocation and one npm-run invocation per audit, never more', () => {
-  const calls = [];
-  const run = (executable, args) => { calls.push(args); return { status: 0 }; };
-  const result = runTier('every-push', run);
-  assert.equal(result.ok, true);
-  const testInvocations = calls.filter((args) => args.includes('--test'));
-  assert.equal(testInvocations.length, 1);
-  assert.equal(calls.length, testInvocations.length + auditsForTier('every-push').length);
+test('legacy tier executes exactly one test invocation and one audit invocation, with real status boundaries',t=>{
+  const execute = failingAudit => {
+    const calls=[];
+    const result=runTier('every-push',(executable,args)=>{calls.push(args);return {status:args.includes(failingAudit)?1:0};});
+    return {calls,result};
+  };
+  const pass=execute('');const fail=execute('audit:security');
+  const exact=({calls,result})=>result.tier==='every-push'&&calls.filter(a=>a.includes('--test')).length===1&&calls.length===1+auditsForTier('every-push').length;
+  assert.equal(exact(fail),true);
+  assert.equal(fail.result.ok,false);
+  assert.equal(fail.result.outcomes.find(x=>x.label==='npm run audit:security').ok,false);
+  assert.equal(fail.result.outcomes.find(x=>x.label==='npm run validate').ok,true);
+  measure(t,'tier-invocation-cardinality',()=>exact(pass),()=>exact({...pass,calls:[...pass.calls,...pass.calls]}));
+  measure(t,'tier-audit-status',()=>pass.result.ok,()=>fail.result.ok);
 });
 
 test('runError runs only the mapped diagnostics and never touches an audit outside the trigger\'s list', () => {
