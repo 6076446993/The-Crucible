@@ -343,6 +343,14 @@ Released mutation claims remain durable facts even after their detailed session 
 
 ## Command log archive
 
+### Session: char-p0-perplexity-scope-20261230 — 2026-12-30T18:52:34.727Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
+
+Plain-language summary: Recorded the owner's exact two-file permission to repair the Perplexity P0 hold boundary before applying any source change.
+
+- Exact baseline and claim audit — started 2026-12-30T18:52:34.727Z, finished 2026-12-30T18:52:34.727Z, exit 0.
+- Owner explicitly approved exact two-file P0 repair scope at 2026-12-30 13:51:36 EST. Existing Char claim extended by exactly src/automatedPerplexityResearchCli.js and test/automatedPerplexityResearch.test.js; original prior scope retained in checkpoint, released historical claim records retained. Other claimant controls, all 75 work ledger records, original ages and owners, P0 recovery-only restrictions, rights, independent Oversight and production authority unchanged. Scope-only publication must precede isolated source repair; no source, provider, key, queue or workflow effects in this commit.
+- Explicit repository and branch instruction selected 6076446993/The-Crucible:development. category=crucible-core; repositoryId=1344890806; repository=6076446993/The-Crucible; branch=development.
+
 ### Session: char-followup-controls-20261230 — 2026-12-30T18:40:26.573Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
 
 Plain-language summary: Consolidated isolated documentation, owner intake, advisory and repair-learning verification with actual controlled outcomes and proved that refined tests detect an omitted schema guard.
@@ -427,16 +435,6 @@ Plain-language summary: Implemented measurable per-test evidence, fail-closed ev
 - Retained predecessor task IDs: owner-transfer-20261022-05b1731fd439-retained-20261228-retain-20261228b, owner-transfer-20261022-04a030155133-retained-20261228, char-scoped-native-repair-49-03-07-20261228. Active char-test-refinement-99-20261228.
 - Explicit repository and branch instruction selected 6076446993/The-Crucible:development. category=crucible-core; repositoryId=1344890806; repository=6076446993/The-Crucible; branch=development.
 
-
-### Session: recovery-repair-49-03-07-20261228 — 2026-12-28T14:11:49.469Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
-
-Plain-language summary: Reviewed 24 hours of workflow failures, confirmed the previous credential and matrix repair, and contained the unsafe automatic repair workflow. Recorded the owner-approved temporary scope extension with original claim history retained.
-
-- Authenticated source tree 483/483 and prior archive, 11-repository audit, native CI, workflow containment, exact route and mutation preflight; started 2026-12-28T13:47:38Z, finished 2026-12-28T14:11:49.469Z, exit 0.
-- Exclusive scope history preserved; predecessor task IDs: owner-transfer-20261022-22e615042c34, owner-transfer-20261022-22d3969ee40a, owner-transfer-20261022-e580b0c4c15d, owner-transfer-20261022-05b1731fd439-retained-20261228, char-scoped-native-repair-20261228. Scoped claim char-scoped-native-repair-49-03-07-20261228.
-- Local change-impact suite 1353/1353 passed with real JDK and exact pinned package bytes; all pre-push audits passed. Finished 2026-12-28T14:12:51.554Z, exit 0.
-- Native scoped handoff 597e27f9fd72f63181332fd0b5e43cd1392d8194 read back on development; exact candidate applied locally. Finished 2026-12-28T14:13:51.297Z, exit 0.
-- New repair candidate: initial cadence integration failed 9 tests for unclassified new CLI test; corrected existing active/legacy cadence map and selection under prior claim. Full 1360/1360 pass vs 1353/1353 baseline, 166 changed tests, targeted 90 and retained snapshot 9, all audits pass. Hosted handoff/archive 52312633777 succeeded; 754 archive lines appended, zero deletions. Finished 2026-12-28T14:19:00.903Z, exit 0. No main, canonical backup or live key changed; default Auto-Repair remains contained.
 
 
 ## Historical mutation accountability
