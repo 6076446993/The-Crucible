@@ -1,3 +1,4 @@
+const preserved=[];function preserve(group,name,fn){preserved.push({group,name,fn});}
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
@@ -25,7 +26,7 @@ function write(root, name, content) {
   return file;
 }
 
-test('content-addresses owner text and YAML as candidate-only work and deduplicates a repeated intake', (t) => {
+preserve('candidate','content-addresses owner text and YAML as candidate-only work and deduplicates a repeated intake', (t) => {
   const { root, queueFile } = fixture(t);
   const text = write(root, 'research.txt', 'This is untrusted research source material.');
   const yaml = write(root, 'workflow.yml', 'steps:\n  - run: this text must never be executed\n');
@@ -45,10 +46,10 @@ test('content-addresses owner text and YAML as candidate-only work and deduplica
   const second = ingestOwnerFiles({ queueFile, projectId: PROJECT, files: [text, yaml], now: () => AT });
   assert.equal(second.admitted.length, 0);
   assert.equal(second.alreadyPresent.length, 2);
-  assert.equal(JSON.parse(fs.readFileSync(queueFile, 'utf8')).documents.length, 2);
+  assert.equal(JSON.parse(fs.readFileSync(queueFile, 'utf8')).documents.length, 2);return {first:first.admitted.length,second:second.admitted.length};
 });
 
-test('deduplicates content already represented by a retrieved link', (t) => {
+preserve('candidate','deduplicates content already represented by a retrieved link', (t) => {
   const { root, queueFile } = fixture(t);
   const file = write(root, 'same.txt', 'same immutable source bytes');
   const queue = JSON.parse(fs.readFileSync(queueFile, 'utf8'));
@@ -59,15 +60,15 @@ test('deduplicates content already represented by a retrieved link', (t) => {
   assert.deepEqual(result.alreadyPresent.map((item) => item.sourceId), ['linked-source:one']);
 });
 
-test('rejects unsupported source types before changing the queue', (t) => {
+preserve('refusal','rejects unsupported source types before changing the queue', (t) => {
   const { root, queueFile } = fixture(t);
   const before = fs.readFileSync(queueFile);
   const file = write(root, 'program.exe', 'not an executable that intake may accept');
   assert.throws(() => ingestOwnerFiles({ queueFile, projectId: PROJECT, files: [file] }), /OPS-0043.*Unsupported owner source type/);
-  assert.equal(fs.readFileSync(queueFile).equals(before), true);
+  assert.equal(fs.readFileSync(queueFile).equals(before), true);return JSON.parse(fs.readFileSync(queueFile,'utf8')).documents.length;
 });
 
-test('shares the extraction queue lock and fails closed while another worker owns it', (t) => {
+preserve('refusal','shares the extraction queue lock and fails closed while another worker owns it', (t) => {
   const { root, queueFile } = fixture(t);
   const file = write(root, 'research.txt', 'candidate material');
   const queue = new AtomicClaimExtractionQueue(queueFile, PROJECT);
@@ -75,16 +76,16 @@ test('shares the extraction queue lock and fails closed while another worker own
   try {
     assert.throws(() => ingestOwnerFiles({ queueFile, projectId: PROJECT, files: [file] }), /Source queue lock is held/);
   } finally { held.release(); }
-  assert.equal(JSON.parse(fs.readFileSync(queueFile, 'utf8')).documents.length, 0);
+  assert.equal(JSON.parse(fs.readFileSync(queueFile, 'utf8')).documents.length, 0);return JSON.parse(fs.readFileSync(queueFile,'utf8')).documents.length;
 });
 
-test('refuses a non-file object at the content-addressed destination', (t) => {
+preserve('refusal','refuses a non-file object at the content-addressed destination', (t) => {
   const { root, queueFile } = fixture(t);
   const file = write(root, 'research.txt', 'candidate material with a blocked destination');
   const digest = sha(fs.readFileSync(file));
   fs.mkdirSync(path.join(root, `${digest}.txt`));
   assert.throws(() => ingestOwnerFiles({ queueFile, projectId: PROJECT, files: [file] }), /OPS-0043.*regular non-symbolic file/);
-  assert.equal(JSON.parse(fs.readFileSync(queueFile, 'utf8')).documents.length, 0);
+  assert.equal(JSON.parse(fs.readFileSync(queueFile, 'utf8')).documents.length, 0);return JSON.parse(fs.readFileSync(queueFile,'utf8')).documents.length;
 });
 
 test('owner-file CLI admits only isolated candidate work and refuses canonical P0 intake without touching queue bytes',t=>{
@@ -96,4 +97,19 @@ test('owner-file CLI admits only isolated candidate work and refuses canonical P
  assert.throws(()=>run([],env,()=>{}),/Usage/);
  measureTestCase({t,testFile:'test/ownerFileIntake.test.js',hypothesisId:'OWNER-INTAKE-CLI-CANDIDATE-ONLY',caseId:'new-vs-duplicate',metric:'new candidate records',unit:'count',operator:'eq',expected:1,observe:()=>run(['ingest',file],env,()=>{}).admitted.length,negativeControl:()=>run(['ingest',file],env,()=>{}).admitted.length});
  assert.equal(JSON.parse(fs.readFileSync(queueFile,'utf8')).documents.length,1);
+});
+
+for(const group of [...new Set(preserved.map(x=>x.group))])test('controlled owner intake '+group,t=>{
+  const {measureTestCase}=require('../src/testLifecycle');
+  const outcomes=preserved.filter(x=>x.group===group).map(x=>x.fn(t));
+  const measure=(id,expected,observe,negativeControl)=>measureTestCase({t,testFile:'test/ownerFileIntake.test.js',hypothesisId:'OWNER-INTAKE-CONTROLLED-'+group,caseId:id,metric:'new candidate count',unit:'count',operator:'eq',expected,observe,negativeControl});
+  if(group==='candidate'){
+    measure('same-content-admission',2,()=>outcomes[0].first,()=>outcomes[0].second);
+  }else{
+    const {root,queueFile}=fixture(t);
+    const file=write(root,'controlled.txt','isolated candidate bytes');
+    const good=ingestOwnerFiles({queueFile,projectId:PROJECT,files:[file],now:()=>AT}).admitted.length;
+    measure('unsupported-type-refused',1,()=>good,()=>outcomes[0]);
+    measure('held-lock-refused',1,()=>good,()=>outcomes[1]);
+  }
 });
