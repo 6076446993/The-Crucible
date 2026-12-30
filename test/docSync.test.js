@@ -1,9 +1,10 @@
+const preserved=[];function preserve(group,name,fn){preserved.push({group,name,fn});}
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { extractStepNames, generatedBlock, generatedWorkloadBlock, auditDocSync, syncReadme, MARKER_START, MARKER_END, WORKLOAD_MARKER_START } = require('../src/docSync');
 const { measureTestCase } = require('../src/testLifecycle');
 
-test('extractStepNames skips mechanical checkout steps and keeps everything else in order', () => {
+preserve('extract','extractStepNames skips mechanical checkout steps and keeps everything else in order', () => {
   const workflow = [
     'jobs:',
     '  verify:',
@@ -40,7 +41,7 @@ test('README workflow and workload declarations agree with both actual sources, 
   }
 });
 
-test('reports out of sync when the marker block is stale, and syncReadme fixes it', () => {
+preserve('sync','reports out of sync when the marker block is stale, and syncReadme fixes it', () => {
   const fs = require('node:fs');
   const os = require('node:os');
   const path = require('node:path');
@@ -76,7 +77,7 @@ test('reports out of sync when the marker block is stale, and syncReadme fixes i
   assert.equal(generatedBlock(root), [MARKER_START, '1. One.', '2. Two.', MARKER_END].join('\n'));
 });
 
-test('CRLF line endings (as Windows checkouts produce) are not treated as drift', () => {
+preserve('sync','CRLF line endings (as Windows checkouts produce) are not treated as drift', () => {
   const fs = require('node:fs');
   const os = require('node:os');
   const path = require('node:path');
@@ -100,7 +101,7 @@ test('CRLF line endings (as Windows checkouts produce) are not treated as drift'
 // The real README workload check is now measured alongside the workflow block above.
 
 
-test('reports stale workload field docs and syncReadme fixes them without touching the workflow-steps block', () => {
+preserve('sync','reports stale workload field docs and syncReadme fixes them without touching the workflow-steps block', () => {
   const fs = require('node:fs');
   const os = require('node:os');
   const path = require('node:path');
@@ -135,7 +136,7 @@ test('reports stale workload field docs and syncReadme fixes them without touchi
   assert.match(fs.readFileSync(path.join(root, 'README.md'), 'utf8'), /1\. One\./);
 });
 
-test('syncReadme refuses to guess where the workload field list belongs when its markers are missing', () => {
+preserve('markers','syncReadme refuses to guess where the workload field list belongs when its markers are missing', () => {
   const fs = require('node:fs');
   const os = require('node:os');
   const path = require('node:path');
@@ -153,7 +154,7 @@ test('syncReadme refuses to guess where the workload field list belongs when its
   assert.deepEqual(auditDocSync(root).inSync, false);
 });
 
-test('syncReadme refuses to guess where the list belongs when markers are missing', () => {
+preserve('markers','syncReadme refuses to guess where the list belongs when markers are missing', () => {
   const fs = require('node:fs');
   const os = require('node:os');
   const path = require('node:path');
@@ -163,4 +164,26 @@ test('syncReadme refuses to guess where the list belongs when markers are missin
   fs.writeFileSync(path.join(root, 'README.md'), '# Project\n');
   assert.throws(() => syncReadme(root), /missing the generated workflow-steps markers/);
   assert.deepEqual(auditDocSync(root).inSync, false);
+});
+
+for(const group of [...new Set(preserved.map(x=>x.group))])test('controlled documentation '+group,t=>{
+ for(const x of preserved.filter(x=>x.group===group))x.fn(t);
+ const measure=(id,expected,observe,negativeControl)=>measureTestCase({t,testFile:'test/docSync.test.js',hypothesisId:'DOCSYNC-CONTROLLED-'+group,caseId:id,metric:'observed count',unit:'count',operator:'eq',expected,observe,negativeControl});
+ if(group==='extract'){
+  const actual='jobs:\n  verify:\n    steps:\n      - name: Validate .thecrucible.json\n        run: node cli.js validate';
+  measure('real-step-extraction',1,()=>extractStepNames(actual).length,()=>extractStepNames(actual.replace('Validate .thecrucible.json','Check out the caller repository')).length);
+ }else{
+  const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'doc-control-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+  fs.mkdirSync(path.join(root,'.github','workflows'),{recursive:true});
+  fs.writeFileSync(path.join(root,'.github','workflows','the-crucible.yml'),'jobs:\n  verify:\n    steps:\n      - name: One\n');
+  const file=path.join(root,'README.md'); const valid=[MARKER_START,'1. One.',MARKER_END,'',generatedWorkloadBlock()].join('\n');
+  fs.writeFileSync(file,valid);
+  if(group==='sync')measure('no-drift-vs-real-step-drift',0,()=>auditDocSync(root).findings.length,()=>{fs.writeFileSync(file,valid.replace('1. One.','1. Stale.'));return auditDocSync(root).findings.length;});
+  else{
+    const accepts=()=>{try{syncReadme(root);return 1;}catch{return 0;}};
+    measure('marker-boundary',1,accepts,()=>{fs.writeFileSync(file,'# Missing markers');return accepts();});
+    assert.equal(fs.readFileSync(file,'utf8'),'# Missing markers');
+  }
+ }
 });

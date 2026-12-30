@@ -343,6 +343,16 @@ Released mutation claims remain durable facts even after their detailed session 
 
 ## Command log archive
 
+### Session: char-followup-controls-20261230 — 2026-12-30T18:40:26.573Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
+
+Plain-language summary: Consolidated isolated documentation, owner intake, advisory and repair-learning verification with actual controlled outcomes and proved that refined tests detect an omitted schema guard.
+
+- Exact checkout, focused tests, deliberately altered source guard comparison and alternating cost trials — started 2026-12-30T18:38:00Z, finished 2026-12-30T18:40:26.573Z, exit 0.
+- Exact native predecessor 24bb8dd5cfa4ce62eb4584b1217d44777ce9fb47. Existing scoped doc synchronization, owner intake, diagnostic council and repair learning tests consolidated from 22 to 12 focused cases; all original behavior assertions retained, 9 newly measured groups/cases, 19 fewer execution-only tests in scope. Controlled actual inputs exercise documentation drift/missing markers, isolated deduplication and refusal/queue lock, advisory authority denial, repair activity hold and prevention mapping schema. Deliberately removed actual preventionCandidateCli schema-version guard in isolated local source: old test suite passes, new test suite detects fault, source restored exactly. Repair workflow textual controls are static policy proof, not hosted runtime. Five paired scope timings median CPU 4013.798 to 4552.485 ms and wall 1669.543 to 1821.897 ms, higher cost; no resource efficiency improvement claimed. Global 99% targets remain open. No live custody mutation or rights, P0 or production permission change.
+- Independent review caught strict directive displacement; restored directive prologue, and reused already observed owner admission/refusal and advisory results rather than repeating those operations, preserving original assertions. Original first candidate full 1238/1238 with 90 measured, 363 controls is historical only; interrupted second run. Corrected five alternating pairs against exact native predecessor median CPU 3859.973 to 4075.338 ms (+5.58%), wall 1651.305 to 1665.633 ms (+0.87%), so no efficiency gain. Corrected exact whole suite must run twice.
+- All 75 owner identities and statuses, recovery holds and independent governance preserved.
+- Explicit repository and branch instruction selected 6076446993/The-Crucible:development. category=crucible-core; repositoryId=1344890806; repository=6076446993/The-Crucible; branch=development.
+
 ### Session: char-large-controlled-groups-20261230 — 2026-12-30T12:13:24.382Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
 
 Plain-language summary: Refined larger existing test groups with controlled actual API and static source variations. Found and corrected an exact remote repository identity error without changing any hosted workflow or custody.
@@ -427,17 +437,6 @@ Plain-language summary: Reviewed 24 hours of workflow failures, confirmed the pr
 - Local change-impact suite 1353/1353 passed with real JDK and exact pinned package bytes; all pre-push audits passed. Finished 2026-12-28T14:12:51.554Z, exit 0.
 - Native scoped handoff 597e27f9fd72f63181332fd0b5e43cd1392d8194 read back on development; exact candidate applied locally. Finished 2026-12-28T14:13:51.297Z, exit 0.
 - New repair candidate: initial cadence integration failed 9 tests for unclassified new CLI test; corrected existing active/legacy cadence map and selection under prior claim. Full 1360/1360 pass vs 1353/1353 baseline, 166 changed tests, targeted 90 and retained snapshot 9, all audits pass. Hosted handoff/archive 52312633777 succeeded; 754 archive lines appended, zero deletions. Finished 2026-12-28T14:19:00.903Z, exit 0. No main, canonical backup or live key changed; default Auto-Repair remains contained.
-
-### Session: char-scoped-native-recovery-20261228 — 2026-12-28T09:25:56.088Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
-
-Plain-language summary: Owner approved a bounded handoff to the existing Char executor. Original claim history and all unaffected ownership remain preserved.
-
-- Exact development source ZIP and 15 preimages, Archive source blob, existing owner scope, and route prewrite checked; started 2026-12-28T09:25:56.088Z, finished 2026-12-28T09:25:56.088Z, exit 0.
-- Atomic scoped claim split validated with native claim audit, unchanged 75-work ledger, and no open conflict; predecessor task IDs: owner-transfer-20261022-05b1731fd439, owner-transfer-20261022-04a030155133. Scoped claim char-scoped-native-repair-20261228.
-- Native change-impact suite rerun with exact locked toolchains: 1289/1289 passed, workflow lint/docs/validate/clutter/privacy/security and coordination audits passed; completed 2026-12-28T09:28:48.033Z, exit 0.
-- Native governance handoff commit eea6125fd902c4a9afcabc73f3034d2b0a9de2c4 published and verified on development.
-- Exact cumulative source patch applied locally, 15/15 expected postimage hashes matched; completed 2026-12-28T09:29:37.109Z, exit 0. No live key or deployment action occurred.
-- Source regression: 1353/1353 pass; baseline 1289/1289, +64 passing tests; real Java compiler and 11 lock-verified parser dependencies. Change selection 165/165 passed. Privacy audit sanitized a synthetic fixture identity marker; restaged privacy passed, full suite passed after this fix. Lint/docs/config/clutter/security/coordination/conflict audits passed. Native handoff/archive job 52266388701 passed; Archive appended 783 lines, zero deletions. Completed 2026-12-28T09:31:13.489Z, exit 0.
 
 
 ## Historical mutation accountability
