@@ -6,6 +6,7 @@ const crypto = require('node:crypto');
 const { MAXIMUM_QUERIES_PER_RUN, PerplexityResearchStore, AutomatedPerplexityResearch, AtomicSourceQueueCandidateSink } = require('./automatedPerplexityResearch');
 const { PerplexityCitationTransport, DEFAULT_PERPLEXITY_DISCOVERY_MODEL } = require('./providerCirculation');
 const { crucibleError , operationalError} = require('./failureCodes');
+const { assertNormalActivityAllowed } = require('./recoverySystem');
 
 function ensureHoldingQueue(file, projectId) {
   const resolved = path.resolve(file);
@@ -28,6 +29,7 @@ async function run(argv = process.argv.slice(2), env = process.env, output = con
   if (!projectId || !root || !queue) throw operationalError('OPS-0042', 'CRUCIBLE_LEARNING_PROJECT_ID, CRUCIBLE_LEARNING_ROOT, and CRUCIBLE_SOURCE_QUEUE are required.');
   const model = String(env.PERPLEXITY_MODEL || '').trim() || DEFAULT_PERPLEXITY_DISCOVERY_MODEL;
   if (command === 'init') {
+    assertNormalActivityAllowed(projectId);
     const queueFile = ensureHoldingQueue(queue, projectId);
     output(JSON.stringify({ ready:true, projectId, root:path.resolve(root), queue:queueFile, model, authorizesPromotion:false })); return;
   }
@@ -41,6 +43,7 @@ async function run(argv = process.argv.slice(2), env = process.env, output = con
     return;
   }
   if (command !== 'run' || !topics.length) throw operationalError('OPS-0042', 'Usage: automatedPerplexityResearchCli.js run <approved-topic> [approved-topic ...]');
+  assertNormalActivityAllowed(projectId);
   if (!String(env.PERPLEXITY_API_KEY || '').trim()) throw crucibleError('CRU-0033', 'Perplexity discovery requires PERPLEXITY_API_KEY.');
   const queueFile = ensureHoldingQueue(queue, projectId);
   const maximumQueriesPerRun = env.CRUCIBLE_PERPLEXITY_MAX_QUERIES === undefined ? MAXIMUM_QUERIES_PER_RUN : Number(env.CRUCIBLE_PERPLEXITY_MAX_QUERIES);

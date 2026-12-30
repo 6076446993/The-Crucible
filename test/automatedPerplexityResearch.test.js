@@ -100,3 +100,37 @@ test('a never-run topic is due even when the clock ticks between the deadline an
   assert.equal(store.due().length, 1);
   assert.equal(readings >= 2, true, 'the two clock readings this guards against must both have happened');
 });
+
+test('canonical recovery-only Perplexity CLI refuses every mutating entry before any queue write', async (t) => {
+  const { measureTestCase } = require('../src/testLifecycle');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'crucible-perplexity-hold-'));
+  t.after(() => fs.rmSync(root, { recursive:true, force:true }));
+  // Pin a synthetic hold in an isolated copy of actual source so the regression
+  // remains valid even after a legitimate independently approved recovery release.
+  const exactFixture=path.join(root,'fixture'),projectRoot=path.join(root,'projects');
+  fs.mkdirSync(exactFixture);fs.mkdirSync(projectRoot);
+  fs.cpSync(path.resolve(__dirname,'../src'),path.join(exactFixture,'src'),{recursive:true});
+  fs.cpSync(path.resolve(__dirname,'../governingDocuments'),path.join(exactFixture,'governingDocuments'),{recursive:true});
+  const policyPath=path.join(exactFixture,'governingDocuments','recovery-operation-policy.json');
+  const preservedPolicy=JSON.parse(fs.readFileSync(policyPath,'utf8'));
+  fs.writeFileSync(policyPath,JSON.stringify({...preservedPolicy,repository:'6076446993/The-Crucible',branch:'development',mode:'recovery-only',independentRecoveryAccepted:false,normalWorkResumptionAuthorized:false}));
+  const runHeld=require(path.join(exactFixture,'src','automatedPerplexityResearchCli.js')).run;
+  let providerCalls=0, admissionCalls=0;
+  const stubs={client:{search:async()=>{providerCalls++;throw Error('unexpected provider call');}},
+    candidateSink:{register:async()=>{admissionCalls++;throw Error('unexpected admission');}}};
+  for (const project of ['github:6076446993/The-Crucible','github:jonathanblunt1214-lgtm/The-Crucible']) {
+    const prefix=project.includes('6076446993')?'canonical':'alias';
+    // The fixture policy is explicitly recovery-only, never real custody.
+    for (const [label,argv,key] of [['init',['init'],''],['run-without-key',['run','JavaScript'],''],['run-with-key',['run','JavaScript'],'synthetic-not-real']]) {
+      const base=path.join(projectRoot,prefix,label),queue=path.join(base,'queue.json');
+      const env={CRUCIBLE_LEARNING_PROJECT_ID:project,CRUCIBLE_LEARNING_ROOT:base,CRUCIBLE_SOURCE_QUEUE:queue,PERPLEXITY_API_KEY:key};
+      await assert.rejects(()=>runHeld(argv,env,()=>{},stubs),e=>e.operationalCode==='OPS-0049');
+      assert.equal(fs.existsSync(base),false);
+    }
+  }
+  const controlBase=path.join(projectRoot,'isolated-allowed'),controlQueue=path.join(controlBase,'queue.json');
+  await runHeld(['init'],{CRUCIBLE_LEARNING_PROJECT_ID:'github:owner/repository',CRUCIBLE_LEARNING_ROOT:controlBase,CRUCIBLE_SOURCE_QUEUE:controlQueue},()=>{});
+  const count=fs.readdirSync(projectRoot,{withFileTypes:true}).filter(x=>x.isDirectory()&&x.name!=='isolated-allowed').length;
+  measureTestCase({t,testFile:'test/automatedPerplexityResearch.test.js',hypothesisId:'PERPLEXITY-CANONICAL-HOLD',caseId:'zero-queue-init-run-side-effects',metric:'created project directories',unit:'count',operator:'eq',expected:0,observe:()=>count,negativeControl:()=>Number(fs.existsSync(controlQueue))});
+  assert.equal(providerCalls,0);assert.equal(admissionCalls,0);
+});
