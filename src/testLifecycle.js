@@ -395,6 +395,11 @@ const NUMERIC_REFINEMENT_RECIPE=Object.freeze({
   sourcePath:'src/semanticCorroboration.js',
   testSha256:'9abf165feb37e197218c2a49de8e6705d26eac68fd850f350c262c81e2eb748f',
   sourceSha256:'7149904f876258c4e1694ee18e18d8f175b0940b39d6fc6ec6afc4368f170630',
+  failureMarker:'never corroborates across different numbers; numeric fingerprint',
+  faultVariants:source=>{
+    const line="const numbers = tokens.filter((token) => /^\\d+(?:\\.\\d+)?$/.test(token.replace(/\\.$/, ''))).map((token) => token.replace(/\\.$/, '')).sort();";
+    return [['unsorted-numbers',replaceExactly(source,line,line.replace('.sort();',';'))],['deduplicated-numbers',replaceExactly(source,line,line.replace('tokens.filter(','[...new Set(tokens.filter(').replace('.sort();',')].sort();'))]];
+  },
   marker:"test('never corroborates across different numbers', () => {",
   replacement:"test('never corroborates across different numbers; numeric fingerprint ordering and multiplicity are controlled', (t) => {",
   closing:"  assert.match(decision.reason, /different numbers/);\n});",
@@ -413,11 +418,31 @@ const NUMERIC_REFINEMENT_RECIPE=Object.freeze({
   measured('retained-numeric-occurrences',2,repeated.numbers.filter(n=>n==='3').length,distinct.numbers.filter(n=>n==='3').length);
 });`,
 });
+
+const LEXICAL_REFINEMENT_RECIPE=Object.freeze({
+  id:'test-relevance-semantic-lexical-controls-v2',
+  workId:'test-relevance',
+  testPath:'test/semanticCorroboration.test.js',
+  sourcePath:'src/semanticCorroboration.js',
+  testSha256:'d73bfa2a10324ebab1f6e607610cf4c82f3d92eae371e7ecf92e75031ea5037b',
+  sourceSha256:'7149904f876258c4e1694ee18e18d8f175b0940b39d6fc6ec6afc4368f170630',
+  failureMarker:'a double negative reads as affirmative rather than negative; contraction and decimal boundaries',
+  faultVariants:source=>[
+    ['contracted-negation',replaceExactly(source,".replace(/n't\\b/g, ' not')",'')],
+    ['fractional-number',replaceExactly(source,'/^\\d+(?:\\.\\d+)?$/','/^\\d+$/')],
+  ],
+  marker:"test('a double negative reads as affirmative rather than negative', () => {",
+  replacement:"test('a double negative reads as affirmative rather than negative; contraction and decimal boundaries', (t) => {",
+  closing:"  assert.equal(claimFingerprint('The call succeeds.').negated, false);\n});",
+  controls:"  assert.equal(claimFingerprint('The call succeeds.').negated, false);\n  const {measureTestCase}=require('../src/testLifecycle');\n  const contracted=claimFingerprint(\"The call doesn't fail.\");\n  const affirmative=claimFingerprint('The call succeeds.');\n  const decimal=claimFingerprint('The timeout lasts 3.5 seconds.');\n  const integer=claimFingerprint('The timeout lasts 3 seconds.');\n  assert.equal(contracted.negated,true);\n  assert.equal(affirmative.negated,false);\n  assert.deepEqual(decimal.numbers,['3.5']);\n  assert.deepEqual(integer.numbers,['3']);\n  const measured=(caseId,observed,negativeControl)=>measureTestCase({t,testFile:'test/semanticCorroboration.test.js',hypothesisId:'FINGERPRINT-LEXICAL-BOUNDARIES',caseId,metric:'preserved fingerprint boundary',unit:'count',operator:'eq',expected:1,observe:()=>observed,negativeControl:()=>negativeControl});\n  measured('contracted-negation',Number(contracted.negated),Number(affirmative.negated));\n  measured('fraction-preserved',Number(decimal.numbers.includes('3.5')),Number(integer.numbers.includes('3.5')));\n});",
+});
+// Ordered reviewed recipes on the existing work item. A completed or changed
+// predecessor is never replayed: only exact current bytes can select the next.
+const DEVELOPMENT_RECIPES=Object.freeze([NUMERIC_REFINEMENT_RECIPE,LEXICAL_REFINEMENT_RECIPE]);
 function replaceExactly(text,from,to){if(text.split(from).length!==2)throw Error('Recipe source anchor absent or ambiguous');return text.replace(from,to);}
 function automatedDevelopmentCandidate({root=process.cwd(),outputDir,claimId}){
   const {execFileSync,spawnSync}=require('node:child_process'),os=require('node:os');
   const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
-  const recipe=NUMERIC_REFINEMENT_RECIPE;
   const rootPath=fs.realpathSync(root),git=(args,opts={})=>execFileSync('git',args,{cwd:rootPath,maxBuffer:32*1024*1024,...opts});
   if(typeof outputDir!=='string'||!outputDir||!claimId)throw Error('An existing claim and candidate artifact directory are required');
   const head=git(['rev-parse','HEAD'],{encoding:'utf8'}).trim();
@@ -426,7 +451,16 @@ function automatedDevelopmentCandidate({root=process.cwd(),outputDir,claimId}){
   const handoff=policyFile('AI-HANDOFF.json'),conflicts=policyFile('AI-CONFLICTS.json').conflicts;
   const policy=policyFile('governingDocuments/recovery-operation-policy.json');
   if(!((policy.mode==='recovery-only'&&policy.permitted?.includes('read-only diagnostics'))||(policy.mode==='normal'&&policy.independentRecoveryAccepted===true&&policy.normalWorkResumptionAuthorized===true)))throw Error('Diagnostic candidate is not permitted by operating policy');
-  const row=handoff.workLedger?.items?.find(x=>x.id===recipe.workId);
+  const supported=DEVELOPMENT_RECIPES.map((recipe,index)=>{
+    const row=handoff.workLedger?.items?.find(x=>x.id===recipe.workId);
+    const eligible=Boolean(row&&!['verified','rejected'].includes(row.status)&&row.relevant!==false&&row.sourceLinks?.length);
+    const testFile=path.join(rootPath,recipe.testPath),sourceFile=path.join(rootPath,recipe.sourcePath);
+    const exact=fs.existsSync(testFile)&&fs.existsSync(sourceFile)&&hash(fs.readFileSync(testFile))===recipe.testSha256&&hash(fs.readFileSync(sourceFile))===recipe.sourceSha256;
+    return {recipe,row,eligible,exact,index};
+  });
+  const eligible=supported.filter(x=>x.eligible&&x.exact).sort((a,b)=>String(a.row.originatedAt).localeCompare(String(b.row.originatedAt))||a.index-b.index);
+  const selected=eligible[0]||supported.find(x=>x.eligible)||supported[0];
+  const {recipe,row}=selected;
   const exactTest=fs.readFileSync(path.join(rootPath,recipe.testPath)),exactSource=fs.readFileSync(path.join(rootPath,recipe.sourcePath));
   const base={schemaVersion:1,recipeId:recipe.id,workId:recipe.workId,sourceCommit:head,claimId,testPath:recipe.testPath,sourcePath:recipe.sourcePath,authorizesMutation:false,authorizesPromotion:false,independentAcceptance:false};
   const resultFile=path.join(outputDir,'automated-development-candidate.json');
@@ -437,9 +471,7 @@ function automatedDevelopmentCandidate({root=process.cwd(),outputDir,claimId}){
   const ownership=testRefinementOwnership({claims:handoff.mutationClaims,conflicts,claimId,approvedPaths:[recipe.testPath]});
   if(ownership.blocked.has(recipe.testPath))return persist({...base,status:'held',reason:'Original test mutation scope contested'});
   const candidate=replaceExactly(replaceExactly(exactTest.toString('utf8'),recipe.marker,recipe.replacement),recipe.closing,recipe.controls);
-  const source=exactSource.toString('utf8'),numberLine="const numbers = tokens.filter((token) => /^\\d+(?:\\.\\d+)?$/.test(token.replace(/\\.$/, ''))).map((token) => token.replace(/\\.$/, '')).sort();";
-  const mutantA=replaceExactly(source,numberLine,numberLine.replace('.sort();',';'));
-  const mutantB=replaceExactly(source,numberLine,numberLine.replace('tokens.filter(','[...new Set(tokens.filter(').replace('.sort();',')].sort();'));
+  const source=exactSource.toString('utf8'),faults=recipe.faultVariants(source);
   const temp=fs.mkdtempSync(path.join(os.tmpdir(),'crucible-development-candidate-'));
   const logs=[],trials=[];
   const cleanEnv={PATH:process.env.PATH||'',HOME:temp,TMPDIR:temp,TEMP:temp,TMP:temp,GIT_CONFIG_NOSYSTEM:'1',GIT_CONFIG_GLOBAL:process.platform==='win32'?'NUL':'/dev/null'};
@@ -455,16 +487,18 @@ function automatedDevelopmentCandidate({root=process.cwd(),outputDir,claimId}){
       if(r.error||r.signal||typeof r.status!=='number')throw Error('Candidate proof did not execute: '+label);
       const out=r.stdout||'',err=r.stderr||'',get=k=>Number(out.match(new RegExp('^# '+k+' (\\d+)','m'))?.[1]);
       const controls=out.split('\n').filter(x=>x.includes(MEASUREMENT_PREFIX)).map(x=>validateMeasurement(JSON.parse(x.slice(x.indexOf(MEASUREMENT_PREFIX)+MEASUREMENT_PREFIX.length))));
-      const result={label,runId:crypto.randomUUID(),exit:r.status,tests:get('tests'),passed:get('pass'),failed:get('fail'),wallMs:performance.now()-start,testSha256:hash(testBytes),sourceSha256:hash(sourceBytes),stdoutSha256:hash(out),stderrSha256:hash(err),controls:controls.map(x=>({caseId:x.caseId,observed:x.observed,controlObserved:x.controlObserved,passed:x.passed,controlFailed:x.controlFailed})),numericFailure:/not ok \d+ - never corroborates across different numbers; numeric fingerprint/.test(out)};
+      const result={label,runId:crypto.randomUUID(),exit:r.status,tests:get('tests'),passed:get('pass'),failed:get('fail'),wallMs:performance.now()-start,testSha256:hash(testBytes),sourceSha256:hash(sourceBytes),stdoutSha256:hash(out),stderrSha256:hash(err),controls:controls.map(x=>({caseId:x.caseId,observed:x.observed,controlObserved:x.controlObserved,passed:x.passed,controlFailed:x.controlFailed})),targetedFailure:out.split('\n').some(line=>line.startsWith('not ok ')&&line.includes(recipe.failureMarker))};
       if(!Number.isInteger(result.tests)||result.tests<=0||!Number.isInteger(result.passed)||!Number.isInteger(result.failed))throw Error('Actual test count receipt missing: '+label);
       logs.push({label,out,err});trials.push(result);return result;
     };
     const old=run('original',exactTest,exactSource),new1=run('candidate-1',candidate,exactSource),new2=run('candidate-2',candidate,exactSource);
     const success=x=>x.exit===0&&x.passed===x.tests&&x.failed===0;
-    if(![old,new1,new2].every(success)||old.tests!==new1.tests||new1.tests!==new2.tests||![new1,new2].every(x=>x.controls.length===2&&x.controls.every(m=>m.passed&&m.controlFailed)))throw Error('Candidate does not retain real focused tests and measured controls twice');
-    for(const [id,mutant] of [['unsorted-numbers',mutantA],['deduplicated-numbers',mutantB]]){
+    const controlsValid=x=>new Set(x.controls.map(m=>m.caseId)).size===x.controls.length&&x.controls.every(m=>m.passed&&m.controlFailed);
+    const kept=x=>old.controls.every(m=>x.controls.some(n=>JSON.stringify(n)===JSON.stringify(m)));
+    if(![old,new1,new2].every(success)||old.tests!==new1.tests||new1.tests!==new2.tests||!controlsValid(old)||![new1,new2].every(x=>x.controls.length===old.controls.length+2&&controlsValid(x)&&kept(x))||JSON.stringify(new1.controls)!==JSON.stringify(new2.controls))throw Error('Candidate does not retain real focused tests and measured controls twice');
+    for(const [id,mutant] of faults){
       const a=run('old-'+id,exactTest,mutant),b=run('new-'+id,candidate,mutant);
-      if(!success(a)||b.exit!==1||b.failed<1||!b.numericFailure)throw Error('No independently executed new fault boundary for '+id);
+      if(!success(a)||b.exit!==1||b.failed<1||!b.targetedFailure)throw Error('No independently executed new fault boundary for '+id);
     }
     fs.writeFileSync(target,exactTest);fs.writeFileSync(subject,exactSource);
     const g=(args)=>execFileSync('git',args,{cwd:temp,env:cleanEnv,maxBuffer:4*1024*1024});
@@ -476,7 +510,7 @@ function automatedDevelopmentCandidate({root=process.cwd(),outputDir,claimId}){
     fs.writeFileSync(path.join(outputDir,'automated-development-candidate.patch'),patch,{flag:'wx'});
     for(const l of logs)fs.writeFileSync(path.join(outputDir,'candidate-'+l.label+'.tap'),l.out+l.err,{flag:'wx'});
     if(!exactTest.equals(fs.readFileSync(path.join(rootPath,recipe.testPath)))||!exactSource.equals(fs.readFileSync(path.join(rootPath,recipe.sourcePath))))throw Error('Original checkout changed');
-    return persist({...base,status:'candidate-tested',runId,originalAge:row.originatedAt,originalOwner:row.owner,sourceLinks:row.sourceLinks,patchSha256:hash(patch),candidateTestSha256:hash(candidate),originalFaultsDetected:0,refinedFaultsDetected:2,focusedTests:old.tests,distinctControlledRuns:[new1.runId,new2.runId],trials,needsAttendedReview:true});
+    return persist({...base,status:'candidate-tested',runId,originalAge:row.originatedAt,originalOwner:row.owner,sourceLinks:row.sourceLinks,patchSha256:hash(patch),candidateTestSha256:hash(candidate),originalFaultsDetected:0,refinedFaultsDetected:faults.length,previousMeasuredControls:old.controls.length,addedMeasuredControls:2,focusedTests:old.tests,distinctControlledRuns:[new1.runId,new2.runId],trials,needsAttendedReview:true});
   }finally{fs.rmSync(temp,{recursive:true,force:true});}
 }
 module.exports.automatedDevelopmentCandidate=automatedDevelopmentCandidate;
