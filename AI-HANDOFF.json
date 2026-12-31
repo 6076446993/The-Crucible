@@ -140,7 +140,7 @@
   },
   "sessionPolicy": {
     "recheckGoverningDocuments": "Re-read every file listed in governingDocuments at the start of every session and again any time more than 10 minutes have passed since lastActionAt, even if it is the same agent continuing the same conversation.",
-    "lastActionAt": "2026-12-31T06:10:54.670Z"
+    "lastActionAt": "2026-12-31T06:20:48.787Z"
   },
   "repairSelectionPolicy": {
     "rule": "Always select the correct fix, never the one that merely makes the symptom go away. 'It works now' is not the standard; 'this is the right change, and here is why the alternatives are wrong' is.",
@@ -222,7 +222,7 @@
   "activePlan": {
     "agent": "char-8ba442d2aafb54ada5f52f8b",
     "objective": "P0 recovery system only: preserve all committed knowledge and source custody across interruption, with independently verified restoration before restart authorization.",
-    "currentPrompt": "Verify this actually works and will automate some development",
+    "currentPrompt": "Verify and automate the learning pipeline, if needed make required repairs to it. all automation should be part of orchestration and verified by Oversight, orchestrator should verify its processes and oversight should verify it separately",
     "executionMode": {
       "mode": "regular/default",
       "agent": "char-8ba442d2aafb54ada5f52f8b",
@@ -237,9 +237,9 @@
       "branch": "development",
       "reason": "Explicit repository and branch instruction selected 6076446993/The-Crucible:development.",
       "explicitOverride": true,
-      "selectedAt": "2026-12-31T06:10:54.352Z",
-      "promptSha256": "c3f1b26510f80319cf83ce517871b4d6f7b572628184511d5926f8dd5a44d7f6",
-      "affectedPathsSha256": "1bcb880f90f79343608a92842f228cb4e2dd36fa27f265f97becfae5cb0fe3e2"
+      "selectedAt": "2026-12-31T06:20:48.566Z",
+      "promptSha256": "f65bd1834121b0004f874a20e18e28acbd0c726ebb323e0aff0b5266cfd35738",
+      "affectedPathsSha256": "94ba672b6cc5a9947754e5b18f7e92edbf3b4fdada8797fe38966211c972d429"
     },
     "steps": [
       "FIRST unresolved prerequisite: independently protected versioned escrow and real recovery evidence; only recovery-scoped research, preservation and isolated verification may proceed.",
@@ -255,7 +255,7 @@
     ],
     "status": "active",
     "startedAt": "2026-10-15T19:04:36.000Z",
-    "lastUpdatedAt": "2026-12-31T06:10:54.670Z",
+    "lastUpdatedAt": "2026-12-31T06:20:48.787Z",
     "currentStep": "Scoped #49-03/#49-07 code verified locally; exact native publication and hosted source CI pending. Default workflow remains disabled and main/canonical branch unchanged.",
     "priority": "Preserve candidate-only research boundaries while making human and machine credential risks explicit.",
     "ownership": {
@@ -407,12 +407,13 @@
         "test/vettedLearningAdapter.test.js",
         "test/externalAiFirewall.test.js",
         "test/languageHypothesisVariables.test.js",
-        "test/offlineGpuGate.test.js"
+        "test/offlineGpuGate.test.js",
+        "src/learningPipelineMonitor.js"
       ],
-      "rule": "Owner-approved fixed 100 previously unclaimed test-only paths; existing 42 paths retained. No other owner, source scope, live custody or release authority transferred.",
+      "rule": "Owner requested required learning pipeline repair. Extend existing claim only to previously unclaimed monitor source; original-owner orchestrator, Worker and Oversight remain unchanged.",
       "currentAuthorizedExecution": "char-8ba442d2aafb54ada5f52f8b",
       "previousAuthorizedExecution": "char-8ba442d2aafb54ada5f52f8b",
-      "ownerOrderAt": "2026-12-31T05:38:34.973Z"
+      "ownerOrderAt": "2026-12-31T06:20:48.787Z"
     },
     "trustedBoundary": {
       "commit": "259cf60ce2fc9127a2a8277df172dff39d3b59a0",
@@ -557,7 +558,7 @@
         "detail": "No distinct security principal has restored the live corpus and signed its exact state. No independent gate is set passed."
       }
     ],
-    "nextAction": "Read exact current hosted candidate artifact and run evidence, not mere task status. Existing Self-Test Ubuntu24 report-only step automatically creates and tests a bounded candidate in disposable archive under exact work ID/claim/source bytes. After independent attended review, apply verified patch to approved test file and continue existing oldest eligible backlog and P0 prerequisite; no unattended native push or other-owner mutation.",
+    "nextAction": "Publish this exact scope record; isolated test and repair source monitor only; verify actual scheduled monitor readback and keep original independent verification blocked until native owner provides exact authenticated anchor.",
     "evidenceReferences": {
       "plan": "Owner-supplied ChatGPT share 6aa654ab-27f4-83ea-857d-a81324160ea6, title 'Work Refresh Probe 6:04', 726 messages spanning 2026-09-07 to 2026-09-13.",
       "mergedPromotion": "Pull request 19 merged 2026-09-15T09:29Z; main is 8162707."
@@ -866,7 +867,7 @@
         "r2Restart": false
       }
     },
-    "priorCurrentPrompt": "Can you analyze all plans and automate as much of its implementation as possible?",
+    "priorCurrentPrompt": "Verify this actually works and will automate some development",
     "archiveReplacementPriorPrompt": "Read-only raw key compatibility probe to unblock oldest owner intake",
     "archiveReplacementPriorRouting": {
       "category": "crucible-core",
@@ -8934,6 +8935,34 @@
       },
       "state": "local-pilot-proved-hosted-pending",
       "next": "Read exact current hosted candidate artifact and run evidence, not mere task status. Existing Self-Test Ubuntu24 report-only step automatically creates and tests a bounded candidate in disposable archive under exact work ID/claim/source bytes. After independent attended review, apply verified patch to approved test file and continue existing oldest eligible backlog and P0 prerequisite; no unattended native push or other-owner mutation."
+    },
+    "learningPipelineOrchestrationRepair20261231": {
+      "at": "2026-12-31T06:20:48.787Z",
+      "base": "1b1d5d5af2eb5133788dca7977801b5bcb222b10",
+      "ownerMessage": "Sentinel_c883b4086aa08191b6bdba51699ba23b",
+      "ownerWords": "Verify and automate the learning pipeline, if needed make required repairs to it. all automation should be part of orchestration and verified by Oversight, orchestrator should verify its processes and oversight should verify it separately",
+      "claimId": "char-test-refinement-proof-20261228",
+      "addedSource": "src/learningPipelineMonitor.js",
+      "existingTest": "test/learningPipelineMonitor.test.js",
+      "priorScopeCount": 142,
+      "scopeCount": 143,
+      "actualReproductions": [
+        "Synthetic unrelated completed Worker/independent Oversight/proof runs with no lineage receipts yield healthy from chronological-only monitor",
+        "Synthetic Worker and Oversight successes with missing proof yield dispatch-proof while authoritative recovery-only policy active",
+        "Latest actual Worker OPS-0049 expected hold hides separate independent Oversight AES-GCM failure because first failing stage short-circuits"
+      ],
+      "sourceEvidence": {
+        "workerRun": "52890973512",
+        "oversightRun": "52877877091",
+        "proofRun": "52888585478",
+        "monitorRun": "52880583605",
+        "workerExportWithoutRunId": "2f9457d2fed56f280085e8c9de6cb8f7bdc54560",
+        "currentSignedIndependentAudit": "e3a389b43",
+        "oldCustody": "2026-10-11; not current"
+      },
+      "scope": "report-only monitor; do not dispatch proof during hold or infer healthy from timestamps. Orchestrator process receipt and distinct authenticated Oversight receipt must bind exact run/attempt/SHA/export digest, then proof exact vetted lineage. No native independent trust adapter or signer created. Current live monitor main workflow checks out development, so fail-closed source correction is intentional under owner request; no workflow/main/keys/custody/promotion/other-claim change.",
+      "status": "scope-only",
+      "next": "Publish this exact scope record; isolated test and repair source monitor only; verify actual scheduled monitor readback and keep original independent verification blocked until native owner provides exact authenticated anchor."
     }
   },
   "handoffNotes": {
@@ -13487,7 +13516,8 @@
           "test/vettedLearningAdapter.test.js",
           "test/externalAiFirewall.test.js",
           "test/languageHypothesisVariables.test.js",
-          "test/offlineGpuGate.test.js"
+          "test/offlineGpuGate.test.js",
+          "src/learningPipelineMonitor.js"
         ],
         "regions": []
       },
@@ -13690,6 +13720,17 @@
         "test/externalAiFirewall.test.js",
         "test/languageHypothesisVariables.test.js",
         "test/offlineGpuGate.test.js"
+      ],
+      "authorizesPromotion": false
+    },
+    {
+      "recordedAt": "2026-12-31T06:20:48.787Z",
+      "mandate": "Required learning pipeline source repair, orchestration and independent Oversight",
+      "decision": "Narrow only one previously unclaimed monitor source to existing Char claim; existing claimed regression test, protected original orchestrator and oversight owner paths unchanged; report-only fail-closed safety fix, no live key or promotion authorization.",
+      "ownerWords": "Verify and automate the learning pipeline, if needed make required repairs to it. all automation should be part of orchestration and verified by Oversight, orchestrator should verify its processes and oversight should verify it separately",
+      "scope": [
+        "src/learningPipelineMonitor.js",
+        "test/learningPipelineMonitor.test.js"
       ],
       "authorizesPromotion": false
     }
