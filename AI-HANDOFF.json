@@ -140,7 +140,7 @@
   },
   "sessionPolicy": {
     "recheckGoverningDocuments": "Re-read every file listed in governingDocuments at the start of every session and again any time more than 10 minutes have passed since lastActionAt, even if it is the same agent continuing the same conversation.",
-    "lastActionAt": "2026-12-31T10:51:49.630Z"
+    "lastActionAt": "2026-12-31T15:35:33.055Z"
   },
   "repairSelectionPolicy": {
     "rule": "Always select the correct fix, never the one that merely makes the symptom go away. 'It works now' is not the standard; 'this is the right change, and here is why the alternatives are wrong' is.",
@@ -237,9 +237,9 @@
       "branch": "development",
       "reason": "Explicit repository and branch instruction selected 6076446993/The-Crucible:development.",
       "explicitOverride": true,
-      "selectedAt": "2026-12-31T11:59:56.664Z",
+      "selectedAt": "2026-12-31T15:35:32.893Z",
       "promptSha256": "a6dd2ce57e128198af7697fe4ecf750d1e3edd63aaa33821d08168c624e28352",
-      "affectedPathsSha256": "a59a31ba47390717f0b1fe9d7d41b44a79b51f166a96336244da388c16fb78da"
+      "affectedPathsSha256": "59b4690a045853a9b609931e710dd9d6a3f431df08f708b056e61391115ede37"
     },
     "steps": [
       "FIRST unresolved prerequisite: independently protected versioned escrow and real recovery evidence; only recovery-scoped research, preservation and isolated verification may proceed.",
@@ -9231,6 +9231,26 @@
       "recipeOnly": true,
       "promotionAuthorized": false,
       "status": "Staged generator recipe only; full exact tests and hosted candidate proof required before applying any generated test change. Original independent gates remain."
+    },
+    "indexedBoundaryCandidateApplication20261231": {
+      "at": "2026-12-31T15:35:33.055Z",
+      "workId": "test-relevance",
+      "parent": "4e027a9670333d534d0c3549c9982a6ed4e555e4",
+      "predecessorHostedRun": "52961194929",
+      "verifiedAt": "2026-12-31T15:20:21Z",
+      "predecessorHostedJobs": 9,
+      "verifiedReceipts": 90,
+      "candidateArtifact": "18328492392",
+      "candidatePatchSha256": "56ed57ed3370ceeb169fa24c9cd357bb1cbb01fbb7df728cbf5da2a7456e8772",
+      "oldFaultsDetected": 0,
+      "newFaultsDetected": 2,
+      "focusedPassedTwice": 16,
+      "scope": [
+        "test/semanticCorroboration.test.js"
+      ],
+      "status": "attended exact test-only candidate applied locally under existing claim; full and hosted verification pending",
+      "independentAcceptance": false,
+      "promotionAuthorized": false
     }
   },
   "handoffNotes": {
