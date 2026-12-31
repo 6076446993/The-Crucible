@@ -436,9 +436,49 @@ const LEXICAL_REFINEMENT_RECIPE=Object.freeze({
   closing:"  assert.equal(claimFingerprint('The call succeeds.').negated, false);\n});",
   controls:"  assert.equal(claimFingerprint('The call succeeds.').negated, false);\n  const {measureTestCase}=require('../src/testLifecycle');\n  const contracted=claimFingerprint(\"The call doesn't fail.\");\n  const affirmative=claimFingerprint('The call succeeds.');\n  const decimal=claimFingerprint('The timeout lasts 3.5 seconds.');\n  const integer=claimFingerprint('The timeout lasts 3 seconds.');\n  assert.equal(contracted.negated,true);\n  assert.equal(affirmative.negated,false);\n  assert.deepEqual(decimal.numbers,['3.5']);\n  assert.deepEqual(integer.numbers,['3']);\n  const measured=(caseId,observed,negativeControl)=>measureTestCase({t,testFile:'test/semanticCorroboration.test.js',hypothesisId:'FINGERPRINT-LEXICAL-BOUNDARIES',caseId,metric:'preserved fingerprint boundary',unit:'count',operator:'eq',expected:1,observe:()=>observed,negativeControl:()=>negativeControl});\n  measured('contracted-negation',Number(contracted.negated),Number(affirmative.negated));\n  measured('fraction-preserved',Number(decimal.numbers.includes('3.5')),Number(integer.numbers.includes('3.5')));\n});",
 });
+const MATHEMATICAL_REFINEMENT_RECIPE=Object.freeze({
+  id:'test-relevance-semantic-mathematical-boundaries-v3',
+  workId:'test-relevance',
+  testPath:'test/semanticCorroboration.test.js',
+  sourcePath:'src/semanticCorroboration.js',
+  testSha256:'c939c11caee034d0e095cd88f117829b50fd90ef3c503a2c9032087da2029818',
+  sourceSha256:'7149904f876258c4e1694ee18e18d8f175b0940b39d6fc6ec6afc4368f170630',
+  failureMarker:'is symmetric and deterministic; exact mathematical acceptance boundaries',
+  faultVariants:source=>[
+    ['exclusive-overlap-threshold',replaceExactly(source,'if (overlap < minimumOverlap)','if (overlap <= minimumOverlap)')],
+    ['exclusive-minimum-term-count',replaceExactly(source,'if (a.terms.length < minimumTerms || b.terms.length < minimumTerms)','if (a.terms.length <= minimumTerms || b.terms.length <= minimumTerms)')],
+  ],
+  marker:"test('is symmetric and deterministic', () => {",
+  replacement:"test('is symmetric and deterministic; exact mathematical acceptance boundaries', (t) => {",
+  closing:"    assert.deepEqual(forward, repeat, 'the same input must always give the same result');\n  }\n});",
+  controls:`    assert.deepEqual(forward, repeat, 'the same input must always give the same result');
+  }
+  const {measureTestCase}=require('../src/testLifecycle');
+  const fp=terms=>({negated:false,numbers:[],entities:[],terms});
+  const a=fp(['alpha','bravo','charlie','delta']),b=fp(['alpha','bravo','charlie','echo']);
+  const intersection=new Set(a.terms.filter(x=>b.terms.includes(x))).size;
+  const union=new Set([...a.terms,...b.terms]).size;
+  const exact=intersection/union;
+  assert.equal(exact,3/5);
+  const atThreshold=compareFingerprints(a,b,{minimumOverlap:exact,minimumTerms:4});
+  const aboveThreshold=compareFingerprints(a,b,{minimumOverlap:exact+0.000001,minimumTerms:4});
+  const short=fp(['alpha','bravo','charlie']);
+  const minimum=compareFingerprints(a,a,{minimumOverlap:1,minimumTerms:4});
+  const insufficient=compareFingerprints(short,short,{minimumOverlap:1,minimumTerms:4});
+  assert.equal(atThreshold.overlap,exact);
+  assert.equal(atThreshold.corroborates,true);
+  assert.equal(aboveThreshold.corroborates,false);
+  assert.equal(minimum.corroborates,true);
+  assert.equal(insufficient.corroborates,false);
+  const measure=(caseId,observed,negativeControl)=>measureTestCase({t,testFile:'test/semanticCorroboration.test.js',hypothesisId:'EXACT-MATHEMATICAL-ACCEPTANCE-BOUNDARIES',caseId,metric:'boundary decision',unit:'count',operator:'eq',expected:1,observe:()=>observed,negativeControl:()=>negativeControl});
+  measure('inclusive-jaccard-threshold',Number(atThreshold.corroborates),Number(aboveThreshold.corroborates));
+  measure('inclusive-minimum-term-count',Number(minimum.corroborates),Number(insufficient.corroborates));
+});`,
+});
+
 // Ordered reviewed recipes on the existing work item. A completed or changed
 // predecessor is never replayed: only exact current bytes can select the next.
-const DEVELOPMENT_RECIPES=Object.freeze([NUMERIC_REFINEMENT_RECIPE,LEXICAL_REFINEMENT_RECIPE]);
+const DEVELOPMENT_RECIPES=Object.freeze([NUMERIC_REFINEMENT_RECIPE,LEXICAL_REFINEMENT_RECIPE,MATHEMATICAL_REFINEMENT_RECIPE]);
 function replaceExactly(text,from,to){if(text.split(from).length!==2)throw Error('Recipe source anchor absent or ambiguous');return text.replace(from,to);}
 function automatedDevelopmentCandidate({root=process.cwd(),outputDir,claimId}){
   const {execFileSync,spawnSync}=require('node:child_process'),os=require('node:os');
