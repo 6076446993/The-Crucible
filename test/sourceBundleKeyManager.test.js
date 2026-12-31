@@ -5,26 +5,51 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { inspect, fingerprint } = require('../src/sourceBundleKeyManager');
+const { inspect, inspectPreviousGeneration, fingerprint } = require('../src/sourceBundleKeyManager');
+const { measureTestCase } = require('../src/testLifecycle');
 
-function registry(dir, current, previous = null) {
-  const file = path.join(dir, 'registry.json');
-  fs.writeFileSync(file, JSON.stringify({ schemaVersion: 1, families: { 'raw-intake': { current: { id: 'raw-1', sha256: fingerprint(current) }, previous: previous ? { id: 'raw-0', sha256: fingerprint(previous) } : null } } }));
-  return file;
-}
-
-test('preflight validates the current key without exposing it', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'crucible-key-'));
-  const key = crypto.randomBytes(32);
-  const result = inspect('raw', { CRUCIBLE_SOURCE_BUNDLE_KEY: key.toString('base64') }, registry(dir, key));
-  assert.equal(result.currentKeyId, 'raw-1');
-  assert.equal(result.currentFingerprint, fingerprint(key));
+test('RAW and VETTED independent key-generation boundaries reject metadata drift without claiming restoration', t => {
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'crucible-key-family-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  const raw=crypto.randomBytes(32),vetted=crypto.randomBytes(32),rawPrev=crypto.randomBytes(32),vettedPrev=crypto.randomBytes(32);
+  const slot=(id,b)=>({id,sha256:fingerprint(b)});
+  const original={schemaVersion:1,families:{'raw-intake':{current:slot('raw-1',raw),previous:slot('raw-0',rawPrev)},'oversight-vetted':{current:slot('vetted-1',vetted),previous:slot('vetted-0',vettedPrev)}}};
+  const file=path.join(dir,'registry.json');fs.writeFileSync(file,JSON.stringify(original));
+  const env={CRUCIBLE_SOURCE_BUNDLE_KEY:raw.toString('base64'),CRUCIBLE_SOURCE_BUNDLE_KEY_PREVIOUS:rawPrev.toString('base64'),CRUCIBLE_VETTED_BUNDLE_KEY:vetted.toString('base64'),CRUCIBLE_VETTED_BUNDLE_KEY_PREVIOUS:vettedPrev.toString('base64')};
+  const rawResult=inspectPreviousGeneration('raw',env,file),vettedResult=inspectPreviousGeneration('vetted',env,file);
+  assert.equal(rawResult.currentKeyId,'raw-1');assert.equal(rawResult.currentFingerprint,fingerprint(raw));
+  assert.equal(vettedResult.currentKeyId,'vetted-1');assert.equal(vettedResult.currentFingerprint,fingerprint(vetted));
+  assert.equal(rawResult.historicalCustodyVerified,false);assert.equal(vettedResult.historicalCustodyVerified,false);
+  const accepts=(fn,pattern)=>{try{fn();return 1;}catch(e){assert.match(e.message,pattern);return 0;}};
+  assert.throws(()=>inspect('raw',{},file),/CRUCIBLE_SOURCE_BUNDLE_KEY is missing/);
+  assert.throws(()=>inspect('raw',{CRUCIBLE_SOURCE_BUNDLE_KEY:crypto.randomBytes(32).toString('base64')},file),/fingerprint does not match/);
+  for(const value of Object.values(env))assert.ok(!JSON.stringify([rawResult,vettedResult]).includes(value),'no material in report');
+  const rawMissing={...env,CRUCIBLE_SOURCE_BUNDLE_KEY_PREVIOUS:''};
+  assert.equal(inspect('raw',rawMissing,file).previousGenerationStatus,'MISSING');
+  assert.deepEqual(inspectPreviousGeneration('vetted',rawMissing,file),vettedResult,'RAW drift cannot alter VETTED status');
+  const vettedMissing={...env,CRUCIBLE_VETTED_BUNDLE_KEY_PREVIOUS:''};
+  assert.equal(inspect('vetted',vettedMissing,file).previousGenerationStatus,'MISSING');
+  assert.deepEqual(inspectPreviousGeneration('raw',vettedMissing,file),rawResult,'VETTED drift cannot alter RAW status');
+  const rawWrong={...env,CRUCIBLE_SOURCE_BUNDLE_KEY:env.CRUCIBLE_VETTED_BUNDLE_KEY};
+  const vettedWrong={...env,CRUCIBLE_VETTED_BUNDLE_KEY:env.CRUCIBLE_SOURCE_BUNDLE_KEY};
+  const measure=(caseId,observed,controlObserved)=>measureTestCase({t,testFile:'test/sourceBundleKeyManager.test.js',hypothesisId:'DIAG-036-FAMILY-LINEAGE',caseId,metric:'family preflight acceptance',unit:'count',operator:'eq',expected:1,observe:()=>observed,negativeControl:()=>controlObserved});
+  measure('raw-rejects-vetted-current',Number(rawResult.previousConfigured),accepts(()=>inspect('raw',rawWrong,file),/fingerprint does not match/));
+  measure('vetted-rejects-raw-current',Number(vettedResult.previousConfigured),accepts(()=>inspect('vetted',vettedWrong,file),/fingerprint does not match/));
+  measure('raw-missing-history-separate',Number(inspectPreviousGeneration('vetted',rawMissing,file).previousConfigured),accepts(()=>inspectPreviousGeneration('raw',rawMissing,file),/MISSING/));
+  measure('vetted-missing-history-separate',Number(inspectPreviousGeneration('raw',vettedMissing,file).previousConfigured),accepts(()=>inspectPreviousGeneration('vetted',vettedMissing,file),/MISSING/));
 });
 
-test('preflight fails closed when the secret is missing or mismatched', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'crucible-key-'));
-  const key = crypto.randomBytes(32);
-  const file = registry(dir, key);
-  assert.throws(() => inspect('raw', {}, file), /CRUCIBLE_SOURCE_BUNDLE_KEY is missing/);
-  assert.throws(() => inspect('raw', { CRUCIBLE_SOURCE_BUNDLE_KEY: crypto.randomBytes(32).toString('base64') }, file), /fingerprint does not match/);
+test('DIAG-008 synthetic metadata access and actual failed ciphertext authentication are distinct failures',t=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'crucible-metadata-v-auth-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  const raw=crypto.randomBytes(32);
+  const file=path.join(dir,'registry.json'),env={CRUCIBLE_SOURCE_BUNDLE_KEY:raw.toString('base64')};
+  fs.writeFileSync(file,JSON.stringify({schemaVersion:1,families:{'raw-intake':{current:{id:'fixture',sha256:fingerprint(raw)},previous:null}}}));
+  const state=inspect('raw',env,file);assert.equal(state.historicalCustodyVerified,false);
+  const metadataFailure=registryPath=>{try{inspect('raw',env,registryPath);return 0;}catch(e){assert.equal(e.code,'ENOENT');return 1;}};
+  const script=`const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),{encrypt,decrypt}=require(${JSON.stringify(path.resolve(__dirname,'../src/hostedSourceBundle.js'))});const root=process.argv[1],plain=path.join(root,'plain'),enc=path.join(root,'encrypted'),restored=path.join(root,'restored'),bad=path.join(root,'bad'),ref='refs/heads/development',repository='owner/repo',projectId='github:owner/repo';(async()=>{fs.writeFileSync(plain,'synthetic custody control');await encrypt({input:plain,output:enc,projectId,repository,ref});const good=await decrypt({input:enc,output:restored,repository,ref});const b=fs.readFileSync(enc);b[b.length-17]^=1;fs.writeFileSync(bad,b);let failed=0;try{await decrypt({input:bad,output:path.join(root,'denied'),repository,ref});}catch(e){if(/No configured key could authenticate/.test(e.message))failed=1;else throw e;}console.log(JSON.stringify({good:Number(fs.readFileSync(restored).equals(fs.readFileSync(plain))),failed,deniedExists:fs.existsSync(path.join(root,'denied')),metadataBytes:good.plaintextBytes}));})().catch(e=>{console.error(e.message);process.exitCode=1});`;
+  const result=require('node:child_process').spawnSync(process.execPath,['-e',script,dir],{env,encoding:'utf8',timeout:15000});assert.equal(result.status,0,result.stderr);
+  const actual=JSON.parse(result.stdout);assert.equal(actual.good,1);assert.equal(actual.failed,1);assert.equal(actual.deniedExists,false);
+  const measure=(caseId,observed,controlObserved)=>measureTestCase({t,testFile:'test/sourceBundleKeyManager.test.js',hypothesisId:'DIAG-008-METADATA-VS-AUTHENTICATION',caseId,metric:'observed distinct outcome',unit:'count',operator:'eq',expected:1,observe:()=>observed,negativeControl:()=>controlObserved});
+  measure('registry-unavailable-vs-present',metadataFailure(path.join(dir,'absent.json')),metadataFailure(file));
+  measure('actual-authentication-failure-vs-success',actual.failed,1-actual.good);
+  measure('actual-restored-bytes-vs-denied-output',actual.good,Number(actual.deniedExists));
 });
