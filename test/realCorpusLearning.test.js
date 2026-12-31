@@ -9,6 +9,8 @@ const { ClaimExtractionWorker } = require('../src/claimExtractionWorker');
 const { DurableScientificLearningStore } = require('../src/scientificLearning');
 const { readBundle, corpusCandidateStore, corroboratedClaims, reviewCorroborated, readScopeDeclarations, learnFromRealCorpus, oversightQuarantinedHashes } = require('../src/realCorpusLearning');
 const { ScopePreRegistrationLedger, screenDeclarations, declarationSha256 } = require('../src/scopePreRegistration');
+const { measureTestCase } = require('../src/testLifecycle');
+const measure = (t,hypothesisId,caseId,expected,observed,controlObserved) => measureTestCase({t,testFile:'test/realCorpusLearning.test.js',hypothesisId,caseId,metric:'observed count',unit:'count',operator:'eq',expected,observe:()=>observed,negativeControl:()=>controlObserved});
 
 const PROJECT = 'github:owner/repo';
 const AT = '2026-09-01T00:00:00.000Z';
@@ -67,7 +69,7 @@ function writeDeclaration(dir, overrides = {}) {
   return file;
 }
 
-test('finds only claims that two independently identified real sources actually assert', (t) => {
+test('two independently identified real sources corroborate; one repeated source cannot', (t) => {
   const dir = workspace(t);
   const { learningRoot } = buildBundle(dir, twoRealDocuments());
   const store = new DurableScientificLearningStore({ root: learningRoot, projectId: PROJECT });
@@ -78,14 +80,13 @@ test('finds only claims that two independently identified real sources actually 
   assert.ok(found, 'the claim both documents assert is corroborated');
   assert.equal(found.sourceCount, 2);
   assert.equal(new Set(found.sourceIds).size, 2, 'corroboration requires two distinct sources');
-});
-
-test('one document agreeing with itself is never corroboration', (t) => {
-  const dir = workspace(t);
+  const controlDir = workspace(t);
   const [first] = twoRealDocuments();
-  const { learningRoot } = buildBundle(dir, [{ ...first, content: `${first.content}\n${CLAIM} Repeating a sentence does not make it corroborated.` }]);
-  const store = new DurableScientificLearningStore({ root: learningRoot, projectId: PROJECT });
-  assert.deepEqual(corroboratedClaims(store), [], 'a single source can never corroborate itself');
+  const { learningRoot: singleRoot } = buildBundle(controlDir, [{ ...first, content: `${first.content}\n${CLAIM} Repeating a sentence does not make it corroborated.` }]);
+  const singleStore = new DurableScientificLearningStore({ root: singleRoot, projectId: PROJECT });
+  const single = corroboratedClaims(singleStore);
+  assert.deepEqual(single, [], 'a single source can never corroborate itself');
+  measure(t,'CORPUS-INDEPENDENCE','two-distinct-vs-single-source',2,new Set(found.sourceIds).size,single.length);
 });
 
 test('fails closed when the real corpus has nothing corroborated, and says so', async (t) => {
@@ -402,6 +403,8 @@ test('sources and stored files are counted separately, because several sources m
   assert.match(withoutContent.detail, /^1 source\(s\) have no stored content/);
   assert.equal(c.sources - c.documentsWithContent, 2, 'the wrong subtraction says two');
   assert.notEqual(c.sources - c.documentsWithContent, 1, 'and the right answer is one, which is why the two never had to agree');
+  const reportedMissing=Number(withoutContent.detail.match(/^(\d+) source/)[1]);
+  measure(t,'CORPUS-COUNTING','actual-missing-vs-file-subtraction',1,reportedMissing,c.sources-c.documentsWithContent);
 });
 
 // Deleting a harness does not retract what it already promoted. The first hosted run to print
@@ -410,7 +413,7 @@ test('sources and stored files are counted separately, because several sources m
 // experiment earned. hasRealCorpusKnowledge cannot tell them apart - it asks whether the store
 // holds any real knowledge, and one real version answers yes for the whole store. Per version is
 // the question that separates them.
-test('corpusBackedVersions names which knowledge versions the restored corpus actually backs', () => {
+test('corpusBackedVersions names which knowledge versions the restored corpus actually backs', (t) => {
   const { corpusBackedVersions, hasRealCorpusKnowledge } = require('../src/realCorpusLearning');
   const realHash = 'b'.repeat(64);
   const payload = {
@@ -437,6 +440,16 @@ test('corpusBackedVersions names which knowledge versions the restored corpus ac
 
   // And the store-wide question still answers yes, which is exactly why it cannot be the one asked.
   assert.equal(hasRealCorpusKnowledge({ read: () => payload }, bundle), true);
+  // Exercise each independent custody witness alone. The old combined fixture could
+  // not detect omission of either admissible witness. Missing candidate stays excluded.
+  const hashOnly = corpusBackedVersions({ payload, bundle:{manifest:{sourceFiles:[{sha256:realHash}]},sources:[]} });
+  const idOnly = corpusBackedVersions({ payload, bundle:{manifest:{sourceFiles:[]},sources:[{id:'linked-source:one'}]} });
+  const neither = corpusBackedVersions({ payload, bundle:{manifest:{sourceFiles:[{sha256:'d'.repeat(64)}]},sources:[{id:'unrelated'}]} });
+  assert.deepEqual([...hashOnly],[2]);
+  assert.deepEqual([...idOnly],[2]);
+  assert.equal(neither.size,0);
+  measure(t,'CORPUS-PROVENANCE','hash-only-custody-witness',1,hashOnly.size,neither.size);
+  measure(t,'CORPUS-PROVENANCE','source-id-only-custody-witness',1,idOnly.size,neither.size);
 });
 
 // Refused content does not get to teach anything, whoever failed to remove it. Oversight records a
@@ -481,4 +494,5 @@ test('content the independent vetting organ refused is excluded from learning, w
   // The refused source is gone from what learning saw; the approved one is not.
   assert.equal(withReport.corpus.sources, withoutReport.corpus.sources - 1, 'exactly the refused source was excluded');
   assert.ok(withoutReport.corpus.sources >= 2, 'the unfiltered corpus really did carry both');
+  measure(t,'CORPUS-VETTING','refused-source-excluded',withoutReport.corpus.sources-1,withReport.corpus.sources,withoutReport.corpus.sources);
 });
