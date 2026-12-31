@@ -34,13 +34,25 @@ test('never corroborates across a negation, however similar the wording', () => 
   assert.equal(overlap, 1, 'the two differ only in polarity, so wording alone would have matched');
 });
 
-test('never corroborates across different numbers', () => {
+test('never corroborates across different numbers; numeric fingerprint ordering and multiplicity are controlled', (t) => {
   const decision = semanticallyCorroborates(
     'The retry policy attempts the request 3 times before failing the operation.',
     'The retry policy attempts the request 5 times before failing the operation.',
   );
   assert.equal(decision.corroborates, false);
   assert.match(decision.reason, /different numbers/);
+  const { measureTestCase }=require('../src/testLifecycle');
+  const first=claimFingerprint('The retry policy uses 5 attempts and 3 seconds.');
+  const reordered=claimFingerprint('The retry policy uses 3 seconds and 5 attempts.');
+  const repeated=claimFingerprint('The policy uses 5 attempts, 3 seconds and 3 warnings.');
+  const distinct=claimFingerprint('The policy uses 5 attempts, 3 seconds and 4 warnings.');
+  assert.deepEqual(first.numbers,['3','5']);
+  assert.deepEqual(reordered.numbers,['3','5']);
+  assert.deepEqual(repeated.numbers,['3','3','5']);
+  assert.deepEqual(distinct.numbers,['3','4','5']);
+  const measured=(caseId,expected,observed,negativeControl)=>measureTestCase({t,testFile:'test/semanticCorroboration.test.js',hypothesisId:'NUMERIC-FINGERPRINT-MULTISET',caseId,metric:'numeric fingerprint observation',unit:'count',operator:'eq',expected,observe:()=>observed,negativeControl:()=>negativeControl});
+  measured('sorted-numeric-identity',1,Number(first.numbers.join(',')===reordered.numbers.join(',')),Number(first.numbers.join(',')===distinct.numbers.join(',')));
+  measured('retained-numeric-occurrences',2,repeated.numbers.filter(n=>n==='3').length,distinct.numbers.filter(n=>n==='3').length);
 });
 
 test('refuses to judge sentences too short to carry meaning', () => {

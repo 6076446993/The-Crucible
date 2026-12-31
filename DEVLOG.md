@@ -359,6 +359,14 @@ Released mutation claims remain durable facts even after their detailed session 
 
 ## Command log archive
 
+### Session: char-autonomous-development-continuation-20261231 — 2026-12-31T06:51:33.983Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
+
+Plain-language summary: Integrated the exact previously hosted test-only candidate and removed the automation dead end after its predecessor is integrated.
+
+- Verified original GitHub hosted artifact and current exact native tree; actual patch SHA and resulting test blob match, focused tests passed. Existing generator chooses second exact reviewed recipe, retains preceding measured controls, catches two candidate-only lexical faults; actual automation repeat and full exact runs pending — started 2026-12-31T06:47:18Z, finished 2026-12-31T06:51:33.983Z, exit 0.
+- Nov13/14 original OpenBao KMS/WIF evidence and current existing GitLab pipeline 3107153621 establish no genuine persistent escrow acceptance. No new authority, keys, infrastructure or hold release.
+- Explicit repository and branch instruction selected 6076446993/The-Crucible:development. category=crucible-core; repositoryId=1344890806; repository=6076446993/The-Crucible; branch=development.
+
 ### Session: char-receipt-repair-scope-20261231 — 2026-12-31T06:35:40.177Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
 
 Plain-language summary: Recorded the owner-approved two-file receipt verifier repair, preserving all remaining original ownership.
@@ -433,14 +441,6 @@ Plain-language summary: Corrected the Perplexity CLI recovery-only hold before a
 - Exact scope readback, isolated patch, focus and actual guard mutations — started 2026-12-30T18:54:00Z, finished 2026-12-30T18:54:56.642Z, exit 0.
 - Owner-approved exact two-path scope published natively at 37cb6257289200926e56e8be9ede9f43840c7982 before source edits. Root isolated reproduction showed real canonical P0 hold init succeeded and created empty queue; keyed run denied but wrote queue and missing-key error masked hold. Applied exact two-file candidate patch sha256 ab867ecce2e36593b567aa0322452136c1ac13848227ae073e3320aef62eaca7 only; init and run now require existing recovery-policy normal-activity guard before queue creation, provider setup or key handling. No change to read-only report or unrelated project paths. Isolated synthetic canonical and alias hold, init and run with and without inert key, zero queue/admission/provider effects, actual unrelated-project positive control. Focused 8/8. Two actual separate guard omission mutations detected 0/2 old, 2/2 refined; restored exact source. No real custody/provider access, independent historical restoration or P0 release. Whole exact suite repeat and native hosted confirmation pending.
 - Existing claim and all 75 work ledger IDs/owners/statuses unchanged; no main/promotion or live key changes.
-- Explicit repository and branch instruction selected 6076446993/The-Crucible:development. category=crucible-core; repositoryId=1344890806; repository=6076446993/The-Crucible; branch=development.
-
-### Session: char-p0-perplexity-scope-20261230 — 2026-12-30T18:52:34.727Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
-
-Plain-language summary: Recorded the owner's exact two-file permission to repair the Perplexity P0 hold boundary before applying any source change.
-
-- Exact baseline and claim audit — started 2026-12-30T18:52:34.727Z, finished 2026-12-30T18:52:34.727Z, exit 0.
-- Owner explicitly approved exact two-file P0 repair scope at 2026-12-30 13:51:36 EST. Existing Char claim extended by exactly src/automatedPerplexityResearchCli.js and test/automatedPerplexityResearch.test.js; original prior scope retained in checkpoint, released historical claim records retained. Other claimant controls, all 75 work ledger records, original ages and owners, P0 recovery-only restrictions, rights, independent Oversight and production authority unchanged. Scope-only publication must precede isolated source repair; no source, provider, key, queue or workflow effects in this commit.
 - Explicit repository and branch instruction selected 6076446993/The-Crucible:development. category=crucible-core; repositoryId=1344890806; repository=6076446993/The-Crucible; branch=development.
 
 

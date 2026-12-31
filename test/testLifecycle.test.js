@@ -318,7 +318,7 @@ test('automated development candidate refuses unauthorized, stale and modified g
   const run=(claimId,n)=>automatedDevelopmentCandidate({root,claimId,outputDir:path.join(root,'out-'+n)});
   // If the native exact recipe is superseded, stale is the expected refusal.
   const originalHash=require('node:crypto').createHash('sha256').update(fs.readFileSync(path.join(root,testPath))).digest('hex');
-  if(originalHash==='9abf165feb37e197218c2a49de8e6705d26eac68fd850f350c262c81e2eb748f')assert.throws(()=>run('other-scope','wrong'),/Explicit active path scope required|Unowned/);
+  if(['9abf165feb37e197218c2a49de8e6705d26eac68fd850f350c262c81e2eb748f','d73bfa2a10324ebab1f6e607610cf4c82f3d92eae371e7ecf92e75031ea5037b'].includes(originalHash))assert.throws(()=>run('other-scope','wrong'),/Explicit active path scope required|Unowned/);
   else assert.equal(run('other-scope','wrong').status,'stale-recipe');
   fs.writeFileSync(path.join(root,'AI-HANDOFF.json'),'{}');
   assert.throws(()=>run('owner-scope','metadata'),/Governance evidence differs/);
