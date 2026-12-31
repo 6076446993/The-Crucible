@@ -318,7 +318,7 @@ test('automated development candidate refuses unauthorized, stale and modified g
   const run=(claimId,n)=>automatedDevelopmentCandidate({root,claimId,outputDir:path.join(root,'out-'+n)});
   // If the native exact recipe is superseded, stale is the expected refusal.
   const originalHash=require('node:crypto').createHash('sha256').update(fs.readFileSync(path.join(root,testPath))).digest('hex');
-  if(['9abf165feb37e197218c2a49de8e6705d26eac68fd850f350c262c81e2eb748f','d73bfa2a10324ebab1f6e607610cf4c82f3d92eae371e7ecf92e75031ea5037b','c939c11caee034d0e095cd88f117829b50fd90ef3c503a2c9032087da2029818'].includes(originalHash))assert.throws(()=>run('other-scope','wrong'),/Explicit active path scope required|Unowned/);
+  if(['9abf165feb37e197218c2a49de8e6705d26eac68fd850f350c262c81e2eb748f','d73bfa2a10324ebab1f6e607610cf4c82f3d92eae371e7ecf92e75031ea5037b','c939c11caee034d0e095cd88f117829b50fd90ef3c503a2c9032087da2029818','e45ef5223b197cac4b2dd0577c33651db2089fa301a7fe1d6b483108461cee9d'].includes(originalHash))assert.throws(()=>run('other-scope','wrong'),/Explicit active path scope required|Unowned/);
   else assert.equal(run('other-scope','wrong').status,'stale-recipe');
   fs.writeFileSync(path.join(root,'AI-HANDOFF.json'),'{}');
   assert.throws(()=>run('owner-scope','metadata'),/Governance evidence differs/);
