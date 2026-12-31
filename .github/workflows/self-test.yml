@@ -72,6 +72,18 @@ jobs:
         env:
           CRUCIBLE_TEST_MEASURE_COVERAGE: '1'
         run: node src/testCadence.js all
+      # One bounded, report-only development candidate on the existing Linux leg.
+      # It edits and tests a disposable source archive, never the native checkout.
+      - name: Generate and verify an authorized development candidate
+        id: development_candidate
+        if: github.ref == 'refs/heads/development' && github.event_name == 'push' && matrix.os == 'ubuntu-latest' && matrix.node == 24
+        continue-on-error: true
+        timeout-minutes: 2
+        env:
+          GITHUB_TOKEN: ''
+          CRUCIBLE_SECURITY_READ_TOKEN: ''
+          CRUCIBLE_FAILURE_LOG: '0'
+        run: node src/testLifecycle.js development-candidate "${{ runner.temp }}/crucible-test-measurements" char-test-refinement-proof-20261228
       - name: Run critical Code cadence on every push and PR
         if: github.event_name != 'workflow_dispatch'
         run: node src/testCadence.js scheduled-tests every-push

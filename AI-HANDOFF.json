@@ -140,7 +140,7 @@
   },
   "sessionPolicy": {
     "recheckGoverningDocuments": "Re-read every file listed in governingDocuments at the start of every session and again any time more than 10 minutes have passed since lastActionAt, even if it is the same agent continuing the same conversation.",
-    "lastActionAt": "2026-12-31T05:55:18.715Z"
+    "lastActionAt": "2026-12-31T06:10:54.670Z"
   },
   "repairSelectionPolicy": {
     "rule": "Always select the correct fix, never the one that merely makes the symptom go away. 'It works now' is not the standard; 'this is the right change, and here is why the alternatives are wrong' is.",
@@ -222,7 +222,7 @@
   "activePlan": {
     "agent": "char-8ba442d2aafb54ada5f52f8b",
     "objective": "P0 recovery system only: preserve all committed knowledge and source custody across interruption, with independently verified restoration before restart authorization.",
-    "currentPrompt": "Can you analyze all plans and automate as much of its implementation as possible?",
+    "currentPrompt": "Verify this actually works and will automate some development",
     "executionMode": {
       "mode": "regular/default",
       "agent": "char-8ba442d2aafb54ada5f52f8b",
@@ -237,9 +237,9 @@
       "branch": "development",
       "reason": "Explicit repository and branch instruction selected 6076446993/The-Crucible:development.",
       "explicitOverride": true,
-      "selectedAt": "2026-12-31T05:55:18.462Z",
-      "promptSha256": "1db2e35af24821d70a07d12ab046025b5b1e6882b8ba2870b296fe25909fe304",
-      "affectedPathsSha256": "8973e37539e57ad16ec375dd4f8c0fc9c8d8723698fb64185814604014585a09"
+      "selectedAt": "2026-12-31T06:10:54.352Z",
+      "promptSha256": "c3f1b26510f80319cf83ce517871b4d6f7b572628184511d5926f8dd5a44d7f6",
+      "affectedPathsSha256": "1bcb880f90f79343608a92842f228cb4e2dd36fa27f265f97becfae5cb0fe3e2"
     },
     "steps": [
       "FIRST unresolved prerequisite: independently protected versioned escrow and real recovery evidence; only recovery-scoped research, preservation and isolated verification may proceed.",
@@ -255,7 +255,7 @@
     ],
     "status": "active",
     "startedAt": "2026-10-15T19:04:36.000Z",
-    "lastUpdatedAt": "2026-12-31T05:55:18.715Z",
+    "lastUpdatedAt": "2026-12-31T06:10:54.670Z",
     "currentStep": "Scoped #49-03/#49-07 code verified locally; exact native publication and hosted source CI pending. Default workflow remains disabled and main/canonical branch unchanged.",
     "priority": "Preserve candidate-only research boundaries while making human and machine credential risks explicit.",
     "ownership": {
@@ -557,7 +557,7 @@
         "detail": "No distinct security principal has restored the live corpus and signed its exact state. No independent gate is set passed."
       }
     ],
-    "nextAction": "After independently verified source/CI and user-authorized original ownership, use existing oldestRelevantWork and continuityAudit/reconcileCoverage for 150 links, read-only source and incident mapping, exact test refinement queue; resolve escrow first, retain 21 primary/90 gap separate namespaces and archive cursor. No new tracker or authority.",
+    "nextAction": "Read exact current hosted candidate artifact and run evidence, not mere task status. Existing Self-Test Ubuntu24 report-only step automatically creates and tests a bounded candidate in disposable archive under exact work ID/claim/source bytes. After independent attended review, apply verified patch to approved test file and continue existing oldest eligible backlog and P0 prerequisite; no unattended native push or other-owner mutation.",
     "evidenceReferences": {
       "plan": "Owner-supplied ChatGPT share 6aa654ab-27f4-83ea-857d-a81324160ea6, title 'Work Refresh Probe 6:04', 726 messages spanning 2026-09-07 to 2026-09-13.",
       "mergedPromotion": "Pull request 19 merged 2026-09-15T09:29Z; main is 8162707."
@@ -866,7 +866,7 @@
         "r2Restart": false
       }
     },
-    "priorCurrentPrompt": "Do it also figure out how to automate this",
+    "priorCurrentPrompt": "Can you analyze all plans and automate as much of its implementation as possible?",
     "archiveReplacementPriorPrompt": "Read-only raw key compatibility probe to unblock oldest owner intake",
     "archiveReplacementPriorRouting": {
       "category": "crucible-core",
@@ -8910,6 +8910,30 @@
         "diag062": "Original-owner CI diagnostic test proves successful decrypt evidence survives R8 fail; accepted postmortem regression receipt mapping remains OPEN."
       },
       "next": "After independently verified source/CI and user-authorized original ownership, use existing oldestRelevantWork and continuityAudit/reconcileCoverage for 150 links, read-only source and incident mapping, exact test refinement queue; resolve escrow first, retain 21 primary/90 gap separate namespaces and archive cursor. No new tracker or authority."
+    },
+    "automatedDevelopmentVerification20261231": {
+      "at": "2026-12-31T06:10:54.670Z",
+      "baseCommit": "815631f90c9364148322bf045cda854994b38878",
+      "ownerMessage": "Sentinel_7fec937339f08191b732bae472163d45",
+      "actualContinuationRun": {
+        "id": "8f0ff8df-21a8-8326-a91a-d8e30e93586e",
+        "startedAt": "2026-12-31T06:06:14.576256Z",
+        "completedAt": "2026-12-31T06:06:33.732631Z",
+        "result": "read-only status; no new plan scan or implementation, failed execution proof"
+      },
+      "planDelta": "Actual fresh metadata scan found exact two changed continuity/integration docs; no cursor advancement from incomplete background run.",
+      "recipe": {
+        "id": "test-relevance-semantic-numeric-controls-v1",
+        "workId": "test-relevance",
+        "claimId": "char-test-refinement-proof-20261228",
+        "scope": "test/semanticCorroboration.test.js exact precondition only; source subject is read-only and mutations confined to disposable archive",
+        "pilot": "16/16 original, 16/16 candidate twice, old0/2 new2/2 actual omitted sort and deduplicated source faults",
+        "patchSha256": "9378e0c20456a9c3b3320184d2fbf8dfbc351f7fd4d9b1fe6f6bea96b6dbe35e",
+        "nativeArtifact": "existing Self-Test Ubuntu24 development push only; report-only; candidate.patch and actual tests/JSON in existing artifact directory; no native source mutation, no production, no schedule or worker creation, no secrets inherited by child",
+        "review": "attended original claim and independent proof; no automatic merge or release"
+      },
+      "state": "local-pilot-proved-hosted-pending",
+      "next": "Read exact current hosted candidate artifact and run evidence, not mere task status. Existing Self-Test Ubuntu24 report-only step automatically creates and tests a bounded candidate in disposable archive under exact work ID/claim/source bytes. After independent attended review, apply verified patch to approved test file and continue existing oldest eligible backlog and P0 prerequisite; no unattended native push or other-owner mutation."
     }
   },
   "handoffNotes": {
@@ -14422,10 +14446,10 @@
         "id": "test-relevance",
         "deliverable": "Supply measured test relevance and replacement evidence",
         "status": "pending",
-        "evidence": "Exact native prior f1e7269a0364696c901e9e4e5ea5a2c292636ce0. All eight remaining execution-only cases inside the existing approved Char claim addressed: seven Perplexity cases consolidated to four controlled groups, and current real Git clutter audit retained with an isolated index duplicate-content control. All original assertions retained; captured actual transport kill-switch call counts, due scheduler/interval, tamper rejection and readiness key/queue cases. Actual omitted missing-queue guard source fault old suite missed; refined suite detects; exact source restored, no permanent source or workflow changes. Focused 15/15 vs previous 18; three alternating time pairs median scoped CPU 25192.457 to 27842.700 ms (+10.5%), wall 9699.797 to 10868.463 ms (+12.0%); no efficiency improvement claimed. Global 99% targets and independently verified acceptance remain open; no provider, custody, recovery release, key or production effect. Existing P0 canonical and alias hold regression preserved. Local whole-system exact repeat receipts pending.",
-        "nextAction": "Verify exact source twice; claim exhausted for execution-only cases, preserve all other original work until explicit owner-approved scope and independent evidence.",
+        "evidence": "Exact prior 815631f90c9364148322bf045cda854994b38878 source proof 1236/1236 twice, 103 measured, 1133 execution-only, 739 current claimed/394 original-owner; all 75 native IDs have 150 exact source links. Actual immediate existing Nexus continuation run 8f0ff8df-21a8-8326-a91a-d8e30e93586e completed read-only and reported no code or plan-delta implementation; automation verification failed. Actual local executable pilot generated test-only patch 9378e0c20456a9c3b3320184d2fbf8dfbc351f7fd4d9b1fe6f6bea96b6dbe35e for existing semantic numeric controls, 16/16 original and twice candidate, two real isolated source variants detected 0/2 original→2/2 candidate. Native source checkout unchanged; candidate is not applied to native source. Independent acceptance and hosted proof pending.",
+        "nextAction": "Read exact current hosted candidate artifact and run evidence, not mere task status. Existing Self-Test Ubuntu24 report-only step automatically creates and tests a bounded candidate in disposable archive under exact work ID/claim/source bytes. After independent attended review, apply verified patch to approved test file and continue existing oldest eligible backlog and P0 prerequisite; no unattended native push or other-owner mutation.",
         "owner": "Codex",
-        "observedAt": "2026-12-30T19:03:43.353Z",
+        "observedAt": "2026-12-31T06:10:54.670Z",
         "maxEvidenceAgeHours": 24,
         "freshness": "current",
         "originatedAt": "2026-10-11",
@@ -14469,6 +14493,10 @@
           {
             "at": "2026-12-30T18:40:26.573Z",
             "evidence": "Exact native predecessor 24bb8dd5cfa4ce62eb4584b1217d44777ce9fb47. Existing scoped doc synchronization, owner intake, diagnostic council and repair learning tests consolidated from 22 to 12 focused cases; all original behavior assertions retained, 9 newly measured groups/cases, 19 fewer execution-only tests in scope. Controlled actual inputs exercise documentation drift/missing markers, isolated deduplication and refusal/queue lock, advisory authority denial, repair activity hold and prevention mapping schema. Deliberately removed actual preventionCandidateCli schema-version guard in isolated local source: old test suite passes, new test suite detects fault, source restored exactly. Repair workflow textual controls are static policy proof, not hosted runtime. Five paired scope timings median CPU 4013.798 to 4552.485 ms and wall 1669.543 to 1821.897 ms, higher cost; no resource efficiency improvement claimed. Global 99% targets remain open. No live custody mutation or rights, P0 or production permission change. Independent review caught strict directive displacement; restored directive prologue, and reused already observed owner admission/refusal and advisory results rather than repeating those operations, preserving original assertions. Original first candidate full 1238/1238 with 90 measured, 363 controls is historical only; interrupted second run. Corrected five alternating pairs against exact native predecessor median CPU 3859.973 to 4075.338 ms (+5.58%), wall 1651.305 to 1665.633 ms (+0.87%), so no efficiency gain. Corrected exact whole suite must run twice."
+          },
+          {
+            "at": "2026-12-30T19:03:43.353Z",
+            "evidence": "Exact native prior f1e7269a0364696c901e9e4e5ea5a2c292636ce0. All eight remaining execution-only cases inside the existing approved Char claim addressed: seven Perplexity cases consolidated to four controlled groups, and current real Git clutter audit retained with an isolated index duplicate-content control. All original assertions retained; captured actual transport kill-switch call counts, due scheduler/interval, tamper rejection and readiness key/queue cases. Actual omitted missing-queue guard source fault old suite missed; refined suite detects; exact source restored, no permanent source or workflow changes. Focused 15/15 vs previous 18; three alternating time pairs median scoped CPU 25192.457 to 27842.700 ms (+10.5%), wall 9699.797 to 10868.463 ms (+12.0%); no efficiency improvement claimed. Global 99% targets and independently verified acceptance remain open; no provider, custody, recovery release, key or production effect. Existing P0 canonical and alias hold regression preserved. Local whole-system exact repeat receipts pending."
           }
         ],
         "sourceLinks": [

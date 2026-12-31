@@ -208,7 +208,7 @@ function lifecycleAudit({root = process.cwd(), now = Date.now(), maxAgeDays = 30
     retirementAuthorized:false};
 }
 module.exports.lifecycleAudit = lifecycleAudit;
-if (require.main === module && process.argv[2] !== 'refinement-queue') console.log(JSON.stringify(lifecycleAudit(), null, 2));
+if (require.main === module && !['refinement-queue','development-candidate'].includes(process.argv[2])) console.log(JSON.stringify(lifecycleAudit(), null, 2));
 
 // Owner's minimum quality target. Missing empirical data is unknown, not a pass.
 // "Efficiency" is useful nonduplicate measured test executions / all executions;
@@ -382,5 +382,107 @@ if(require.main===module&&process.argv[2]==='refinement-queue'){
     const conflictLedger=policyFile('AI-CONFLICTS.json');
     const result=planTestRefinementQueue({first:read(firstFile),second:read(secondFile),root,expectedCommit:head,claims:handoff.mutationClaims,conflicts:conflictLedger.conflicts,claimId,approvedPaths:claim.scope.paths.filter(isTestSourcePath)});
     console.log(JSON.stringify(result,null,2));
+  }catch(error){console.error(error.message);process.exitCode=1;}
+}
+
+// A narrow, reviewed, exact-byte recipe. It can generate a test-only development
+// candidate, test it and deliberately altered source in a disposable archive;
+// it never applies the patch to the checkout or grants production authority.
+const NUMERIC_REFINEMENT_RECIPE=Object.freeze({
+  id:'test-relevance-semantic-numeric-controls-v1',
+  workId:'test-relevance',
+  testPath:'test/semanticCorroboration.test.js',
+  sourcePath:'src/semanticCorroboration.js',
+  testSha256:'9abf165feb37e197218c2a49de8e6705d26eac68fd850f350c262c81e2eb748f',
+  sourceSha256:'7149904f876258c4e1694ee18e18d8f175b0940b39d6fc6ec6afc4368f170630',
+  marker:"test('never corroborates across different numbers', () => {",
+  replacement:"test('never corroborates across different numbers; numeric fingerprint ordering and multiplicity are controlled', (t) => {",
+  closing:"  assert.match(decision.reason, /different numbers/);\n});",
+  controls:`  assert.match(decision.reason, /different numbers/);
+  const { measureTestCase }=require('../src/testLifecycle');
+  const first=claimFingerprint('The retry policy uses 5 attempts and 3 seconds.');
+  const reordered=claimFingerprint('The retry policy uses 3 seconds and 5 attempts.');
+  const repeated=claimFingerprint('The policy uses 5 attempts, 3 seconds and 3 warnings.');
+  const distinct=claimFingerprint('The policy uses 5 attempts, 3 seconds and 4 warnings.');
+  assert.deepEqual(first.numbers,['3','5']);
+  assert.deepEqual(reordered.numbers,['3','5']);
+  assert.deepEqual(repeated.numbers,['3','3','5']);
+  assert.deepEqual(distinct.numbers,['3','4','5']);
+  const measured=(caseId,expected,observed,negativeControl)=>measureTestCase({t,testFile:'test/semanticCorroboration.test.js',hypothesisId:'NUMERIC-FINGERPRINT-MULTISET',caseId,metric:'numeric fingerprint observation',unit:'count',operator:'eq',expected,observe:()=>observed,negativeControl:()=>negativeControl});
+  measured('sorted-numeric-identity',1,Number(first.numbers.join(',')===reordered.numbers.join(',')),Number(first.numbers.join(',')===distinct.numbers.join(',')));
+  measured('retained-numeric-occurrences',2,repeated.numbers.filter(n=>n==='3').length,distinct.numbers.filter(n=>n==='3').length);
+});`,
+});
+function replaceExactly(text,from,to){if(text.split(from).length!==2)throw Error('Recipe source anchor absent or ambiguous');return text.replace(from,to);}
+function automatedDevelopmentCandidate({root=process.cwd(),outputDir,claimId}){
+  const {execFileSync,spawnSync}=require('node:child_process'),os=require('node:os');
+  const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
+  const recipe=NUMERIC_REFINEMENT_RECIPE;
+  const rootPath=fs.realpathSync(root),git=(args,opts={})=>execFileSync('git',args,{cwd:rootPath,maxBuffer:32*1024*1024,...opts});
+  if(typeof outputDir!=='string'||!outputDir||!claimId)throw Error('An existing claim and candidate artifact directory are required');
+  const head=git(['rev-parse','HEAD'],{encoding:'utf8'}).trim();
+  if(!require('./testMeasurementReporter').verifyCheckoutSourceBytes(rootPath).verified)throw Error('Exact source/test checkout required');
+  const policyFile=file=>{const bytes=git(['show',head+':'+file]);if(!bytes.equals(fs.readFileSync(path.join(rootPath,file))))throw Error('Governance evidence differs from HEAD: '+file);return JSON.parse(bytes.toString('utf8'));};
+  const handoff=policyFile('AI-HANDOFF.json'),conflicts=policyFile('AI-CONFLICTS.json').conflicts;
+  const policy=policyFile('governingDocuments/recovery-operation-policy.json');
+  if(!((policy.mode==='recovery-only'&&policy.permitted?.includes('read-only diagnostics'))||(policy.mode==='normal'&&policy.independentRecoveryAccepted===true&&policy.normalWorkResumptionAuthorized===true)))throw Error('Diagnostic candidate is not permitted by operating policy');
+  const row=handoff.workLedger?.items?.find(x=>x.id===recipe.workId);
+  const exactTest=fs.readFileSync(path.join(rootPath,recipe.testPath)),exactSource=fs.readFileSync(path.join(rootPath,recipe.sourcePath));
+  const base={schemaVersion:1,recipeId:recipe.id,workId:recipe.workId,sourceCommit:head,claimId,testPath:recipe.testPath,sourcePath:recipe.sourcePath,authorizesMutation:false,authorizesPromotion:false,independentAcceptance:false};
+  const resultFile=path.join(outputDir,'automated-development-candidate.json');
+  const persist=(result)=>{fs.mkdirSync(outputDir,{recursive:true});fs.writeFileSync(resultFile,JSON.stringify(result,null,2)+'\n',{flag:'wx'});return result;};
+  if(!row||['verified','rejected'].includes(row.status)||row.relevant===false||!row.sourceLinks?.length)return persist({...base,status:'not-eligible',reason:'Original obligation is not open and linked'});
+  if(hash(exactTest)!==recipe.testSha256||hash(exactSource)!==recipe.sourceSha256)return persist({...base,status:'stale-recipe',reason:'Exact test or subject source changed; review rather than replay'});
+  const {testRefinementOwnership}=require('./repairLearningGateway');
+  const ownership=testRefinementOwnership({claims:handoff.mutationClaims,conflicts,claimId,approvedPaths:[recipe.testPath]});
+  if(ownership.blocked.has(recipe.testPath))return persist({...base,status:'held',reason:'Original test mutation scope contested'});
+  const candidate=replaceExactly(replaceExactly(exactTest.toString('utf8'),recipe.marker,recipe.replacement),recipe.closing,recipe.controls);
+  const source=exactSource.toString('utf8'),numberLine="const numbers = tokens.filter((token) => /^\\d+(?:\\.\\d+)?$/.test(token.replace(/\\.$/, ''))).map((token) => token.replace(/\\.$/, '')).sort();";
+  const mutantA=replaceExactly(source,numberLine,numberLine.replace('.sort();',';'));
+  const mutantB=replaceExactly(source,numberLine,numberLine.replace('tokens.filter(','[...new Set(tokens.filter(').replace('.sort();',')].sort();'));
+  const temp=fs.mkdtempSync(path.join(os.tmpdir(),'crucible-development-candidate-'));
+  const logs=[],trials=[];
+  const cleanEnv={PATH:process.env.PATH||'',HOME:temp,TMPDIR:temp,TEMP:temp,TMP:temp,GIT_CONFIG_NOSYSTEM:'1',GIT_CONFIG_GLOBAL:process.platform==='win32'?'NUL':'/dev/null'};
+  if(process.env.SystemRoot)cleanEnv.SystemRoot=process.env.SystemRoot;
+  const runId=crypto.randomUUID(),deadline=performance.now()+45000;
+  try{
+    execFileSync('tar',['-xf','-','-C',temp],{input:git(['archive','--format=tar','HEAD']),maxBuffer:32*1024*1024,env:cleanEnv});
+    const target=path.join(temp,recipe.testPath),subject=path.join(temp,recipe.sourcePath);
+    const run=(label,testBytes,sourceBytes)=>{
+      fs.writeFileSync(target,testBytes);fs.writeFileSync(subject,sourceBytes);
+      const start=performance.now(),remaining=Math.floor(deadline-start);if(remaining<=0)throw Error('Bounded candidate budget expired');
+      const r=spawnSync(process.execPath,['--test','--test-reporter=tap',recipe.testPath],{cwd:temp,env:cleanEnv,encoding:'utf8',timeout:Math.min(15000,remaining),maxBuffer:4*1024*1024});
+      if(r.error||r.signal||typeof r.status!=='number')throw Error('Candidate proof did not execute: '+label);
+      const out=r.stdout||'',err=r.stderr||'',get=k=>Number(out.match(new RegExp('^# '+k+' (\\d+)','m'))?.[1]);
+      const controls=out.split('\n').filter(x=>x.includes(MEASUREMENT_PREFIX)).map(x=>validateMeasurement(JSON.parse(x.slice(x.indexOf(MEASUREMENT_PREFIX)+MEASUREMENT_PREFIX.length))));
+      const result={label,runId:crypto.randomUUID(),exit:r.status,tests:get('tests'),passed:get('pass'),failed:get('fail'),wallMs:performance.now()-start,testSha256:hash(testBytes),sourceSha256:hash(sourceBytes),stdoutSha256:hash(out),stderrSha256:hash(err),controls:controls.map(x=>({caseId:x.caseId,observed:x.observed,controlObserved:x.controlObserved,passed:x.passed,controlFailed:x.controlFailed})),numericFailure:/not ok \d+ - never corroborates across different numbers; numeric fingerprint/.test(out)};
+      if(!Number.isInteger(result.tests)||result.tests<=0||!Number.isInteger(result.passed)||!Number.isInteger(result.failed))throw Error('Actual test count receipt missing: '+label);
+      logs.push({label,out,err});trials.push(result);return result;
+    };
+    const old=run('original',exactTest,exactSource),new1=run('candidate-1',candidate,exactSource),new2=run('candidate-2',candidate,exactSource);
+    const success=x=>x.exit===0&&x.passed===x.tests&&x.failed===0;
+    if(![old,new1,new2].every(success)||old.tests!==new1.tests||new1.tests!==new2.tests||![new1,new2].every(x=>x.controls.length===2&&x.controls.every(m=>m.passed&&m.controlFailed)))throw Error('Candidate does not retain real focused tests and measured controls twice');
+    for(const [id,mutant] of [['unsorted-numbers',mutantA],['deduplicated-numbers',mutantB]]){
+      const a=run('old-'+id,exactTest,mutant),b=run('new-'+id,candidate,mutant);
+      if(!success(a)||b.exit!==1||b.failed<1||!b.numericFailure)throw Error('No independently executed new fault boundary for '+id);
+    }
+    fs.writeFileSync(target,exactTest);fs.writeFileSync(subject,exactSource);
+    const g=(args)=>execFileSync('git',args,{cwd:temp,env:cleanEnv,maxBuffer:4*1024*1024});
+    g(['init','-q']);g(['config','core.autocrlf','false']);g(['add',recipe.testPath]);
+    fs.writeFileSync(target,candidate);
+    const patch=g(['diff','--',recipe.testPath]);
+    if(!patch.length||!patch.toString('utf8').includes('diff --git a/'+recipe.testPath+' b/'+recipe.testPath))throw Error('Expected an exact test-only patch');
+    fs.mkdirSync(outputDir,{recursive:true});
+    fs.writeFileSync(path.join(outputDir,'automated-development-candidate.patch'),patch,{flag:'wx'});
+    for(const l of logs)fs.writeFileSync(path.join(outputDir,'candidate-'+l.label+'.tap'),l.out+l.err,{flag:'wx'});
+    if(!exactTest.equals(fs.readFileSync(path.join(rootPath,recipe.testPath)))||!exactSource.equals(fs.readFileSync(path.join(rootPath,recipe.sourcePath))))throw Error('Original checkout changed');
+    return persist({...base,status:'candidate-tested',runId,originalAge:row.originatedAt,originalOwner:row.owner,sourceLinks:row.sourceLinks,patchSha256:hash(patch),candidateTestSha256:hash(candidate),originalFaultsDetected:0,refinedFaultsDetected:2,focusedTests:old.tests,distinctControlledRuns:[new1.runId,new2.runId],trials,needsAttendedReview:true});
+  }finally{fs.rmSync(temp,{recursive:true,force:true});}
+}
+module.exports.automatedDevelopmentCandidate=automatedDevelopmentCandidate;
+if(require.main===module&&process.argv[2]==='development-candidate'){
+  try{
+    const [outputDir,claimId]=process.argv.slice(3);
+    console.log(JSON.stringify(automatedDevelopmentCandidate({outputDir,claimId}),null,2));
   }catch(error){console.error(error.message);process.exitCode=1;}
 }
