@@ -151,6 +151,8 @@ Plain-language summary: The Crucible PR monitor is now the aggregate PR gate wit
 
 ## Shared AI handoff
 
+- Owner-approved one-file preflight scope: AI-HANDOFF.json activePlan.recoveryPreflightScope20261231.
+
 - 2026-12-31T10:51:49.630Z, char-8ba442d2aafb54ada5f52f8b: See dev plan AI-HANDOFF.json.activePlan.recentConversationReconciliation20261231 and autonomousDevelopmentContinuation20261231.lexicalAndMathematicalContinuation. All original work and claims preserved; verified exact lexical candidate, new mathematical threshold candidate 0/2 to 2/2, scope-only final repeat and hosted evidence pending. Independent recovery and rights holds remain.
 
 - 2026-12-31T06:27:26.170Z, char-8ba442d2aafb54ada5f52f8b: See dev plan AI-HANDOFF.json.activePlan.learningPipelineOrchestrationRepair20261231 and recoveryClearanceContinuation20261231. Corrected timestamp-only false green and direct proof dispatch; all three organs separately observed, recovery policy first, exact authenticated distinct process/Oversight/proof lineage required. Owner directs eventual recovery completion, explicit escrow→all-history auth→independent cold restore→owner resumption. Original receipt 40-SHA defect isolated candidate, no original-owner transfer.
@@ -361,6 +363,12 @@ Released mutation claims remain durable facts even after their detailed session 
 
 ## Command log archive
 
+### Session: char-one-file-recovery-preflight-scope-20261231 — 2026-12-31T11:05:00.329Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
+
+Plain-language summary: Owner explicitly approved transfer of exactly one hosted learning proof workflow to the existing Char claim; original owner retains 28 other paths.
+
+- Native mutation claim audit, exact owner approval, isolated two repeat preflight checks — started 2026-12-31T11:05:00.329Z, finished 2026-12-31T11:05:00.329Z, exit 0. Original scope record preserved, all work obligations unchanged, P0 recovery hold and independent Oversight unchanged. category=crucible-core; repositoryId=1344890806; repository=6076446993/The-Crucible; branch=development.
+
 ### Session: char-recent-dialogue-mathematical-continuation-20261231 — 2026-12-31T10:51:49.630Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
 
 Plain-language summary: Reconciled recent requests with all original work identities, integrated the previously generated lexical test candidate, and added a mathematical-first candidate for two exact threshold faults without changing production.
@@ -434,15 +442,6 @@ Plain-language summary: Recorded the owner’s exact 100-file test-only scope an
 
 - Exact native tree, existing inventory and two receipt joins, native routing and claim audit — started 2026-12-31T05:36:50Z, finished 2026-12-31T05:38:34.973Z, exit 0.
 - 42 prior paths + 100 new test-only, 746 cases; 394 remain original-owner, all 75 work records unchanged; original held production and custody unchanged. No new source changes or unattended mutation.
-- Explicit repository and branch instruction selected 6076446993/The-Crucible:development. category=crucible-core; repositoryId=1344890806; repository=6076446993/The-Crucible; branch=development.
-
-### Session: char-final-claimed-test-controls-20261230 — 2026-12-30T19:03:43.353Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
-
-Plain-language summary: Addressed the remaining claimed unmeasured tests with actual controlled Perplexity and Git index evidence, preserving every original test boundary and prior recovery hold.
-
-- Exact checkout, focused tests, actual source fault and alternating cost comparisons — started 2026-12-30T19:00:00Z, finished 2026-12-30T19:03:43.353Z, exit 0.
-- Exact native prior f1e7269a0364696c901e9e4e5ea5a2c292636ce0. All eight remaining execution-only cases inside the existing approved Char claim addressed: seven Perplexity cases consolidated to four controlled groups, and current real Git clutter audit retained with an isolated index duplicate-content control. All original assertions retained; captured actual transport kill-switch call counts, due scheduler/interval, tamper rejection and readiness key/queue cases. Actual omitted missing-queue guard source fault old suite missed; refined suite detects; exact source restored, no permanent source or workflow changes. Focused 15/15 vs previous 18; three alternating time pairs median scoped CPU 25192.457 to 27842.700 ms (+10.5%), wall 9699.797 to 10868.463 ms (+12.0%); no efficiency improvement claimed. Global 99% targets and independently verified acceptance remain open; no provider, custody, recovery release, key or production effect. Existing P0 canonical and alias hold regression preserved. Local whole-system exact repeat receipts pending.
-- Existing claim and all 75 work identities/owners/statuses unchanged; no rights, custody or production release.
 - Explicit repository and branch instruction selected 6076446993/The-Crucible:development. category=crucible-core; repositoryId=1344890806; repository=6076446993/The-Crucible; branch=development.
 
 
