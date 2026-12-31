@@ -317,6 +317,8 @@ Plain-language summary: The Crucible PR monitor is now the aggregate PR gate wit
 
 ## Released mutation claim accountability
 
+- owner-transfer-20261022-2d32551ea5e1-retained-20261231 — released 2026-12-31T06:39:32.773Z; owner-transfer-20261022-2d32551ea5e1-retained-20261231-pin preserves original owner and 26 remaining paths; exactly one digest-only registry path transferred.
+
 - owner-transfer-20261022-2d32551ea5e1 — released 2026-12-31T06:35:40.177Z; 27 paths retained in owner-transfer-20261022-2d32551ea5e1-retained-20261231 with same owner; exactly two paths transferred per owner approval.
 
 This section is intentionally outside the bounded Command log archive. Released ownership records remain auditable after their original session is pruned; pruning a session does not retire or delete the mutation-claim record.
@@ -363,6 +365,7 @@ Plain-language summary: Recorded the owner-approved two-file receipt verifier re
 
 - Exact approval, scope and live monitor readback — started 2026-12-31T06:28:22Z, finished 2026-12-31T06:35:40.177Z, exit 0.
 - Original claim owner-transfer-20261022-2d32551ea5e1 released with 29-path record intact; successor owner-transfer-20261022-2d32551ea5e1-retained-20261231 under same original owner retains 27; two paths transferred to existing Char claim 143→145. Existing monitor actually ran 52916430550 and reported recovery-held, false health, no dispatch, and independent Oversight review. No key, policy, custody, source or production changes from scope commit.
+- Full candidate run detected 9 real pinned digest refusals; isolated correct pin restored 23/23 relevant tests. Owner explicitly approved sole registry pin scope; all non-receipt registry fields/authorities and untouched owners remain unchanged — started 2026-12-31T06:36:00Z, finished 2026-12-31T06:39:32.773Z, exit 0.
 - Explicit repository and branch instruction selected 6076446993/The-Crucible:development. category=crucible-core; repositoryId=1344890806; repository=6076446993/The-Crucible; branch=development.
 
 ### Session: char-learning-monitor-and-recovery-completion-20261231 — 2026-12-31T06:27:26.170Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default

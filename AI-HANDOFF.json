@@ -222,7 +222,7 @@
   "activePlan": {
     "agent": "char-8ba442d2aafb54ada5f52f8b",
     "objective": "P0 recovery system only: preserve all committed knowledge and source custody across interruption, with independently verified restoration before restart authorization.",
-    "currentPrompt": "Approve two-file receipt repair",
+    "currentPrompt": "Approve receipt registry pin",
     "executionMode": {
       "mode": "regular/default",
       "agent": "char-8ba442d2aafb54ada5f52f8b",
@@ -237,8 +237,8 @@
       "branch": "development",
       "reason": "Explicit repository and branch instruction selected 6076446993/The-Crucible:development.",
       "explicitOverride": true,
-      "selectedAt": "2026-12-31T06:35:19.482Z",
-      "promptSha256": "3a522b24da786d3abc3544dcdaa185732cdfd5a1e7f118de5f1ca03e7adfc48c",
+      "selectedAt": "2026-12-31T06:39:32.622Z",
+      "promptSha256": "5cb2839202f849a73bc680ffb85dce52365cf01f1e446486314935d72639d5c3",
       "affectedPathsSha256": "94ba672b6cc5a9947754e5b18f7e92edbf3b4fdada8797fe38966211c972d429"
     },
     "steps": [
@@ -255,7 +255,7 @@
     ],
     "status": "active",
     "startedAt": "2026-10-15T19:04:36.000Z",
-    "lastUpdatedAt": "2026-12-31T06:35:40.177Z",
+    "lastUpdatedAt": "2026-12-31T06:39:32.773Z",
     "currentStep": "Scoped #49-03/#49-07 code verified locally; exact native publication and hosted source CI pending. Default workflow remains disabled and main/canonical branch unchanged.",
     "priority": "Preserve candidate-only research boundaries while making human and machine credential risks explicit.",
     "ownership": {
@@ -410,12 +410,13 @@
         "test/offlineGpuGate.test.js",
         "src/learningPipelineMonitor.js",
         "tools/testing/signed-recovery-receipt.js",
-        "test/signed-recovery-receipt.test.js"
+        "test/signed-recovery-receipt.test.js",
+        "tools/testing/registry.json"
       ],
-      "rule": "Owner approved exact two-file receipt verifier repair; existing original owner retains 27 paths and recovery/custody authority; no new worker, key operations or promotion.",
+      "rule": "Exact prior approved two-file receipt repair; transfer solely registry receipt source/test digest values, retain all other governance and original custody responsibility.",
       "currentAuthorizedExecution": "char-8ba442d2aafb54ada5f52f8b",
       "previousAuthorizedExecution": "char-8ba442d2aafb54ada5f52f8b",
-      "ownerOrderAt": "2026-12-31T06:35:40.177Z"
+      "ownerOrderAt": "2026-12-31T06:39:32.773Z"
     },
     "trustedBoundary": {
       "commit": "259cf60ce2fc9127a2a8277df172dff39d3b59a0",
@@ -8979,6 +8980,17 @@
         "pipelineHealthy": false,
         "authorizesDispatch": false,
         "independentOversightNeedsReview": true
+      },
+      "liveRunRepeat": {
+        "runId": 52916727408,
+        "jobId": 163826927214,
+        "development": "b14836186ffe14afd9c6d34c78a55276821b2743",
+        "conclusion": "success",
+        "state": "recovery-held",
+        "code": "OPS-0049",
+        "pipelineHealthy": false,
+        "authorizesDispatch": false,
+        "independentOversightNeedsReview": true
       }
     },
     "recoveryClearanceContinuation20261231": {
@@ -9046,7 +9058,22 @@
       ],
       "status": "scope-only",
       "base": "b14836186ffe14afd9c6d34c78a55276821b2743",
-      "defect": "Existing receipt code erroneously requires 64 hex for native GitHub SHA-1 HEAD; valid 40-character exact revision rejected before signature verification. Manifest remains SHA-256. No independent recovery acceptance."
+      "defect": "Existing receipt code erroneously requires 64 hex for native GitHub SHA-1 HEAD; valid 40-character exact revision rejected before signature verification. Manifest remains SHA-256. No independent recovery acceptance.",
+      "registryPinApproval": {
+        "ownerMessage": "Sentinel_e02a7f5f574881919dda5e5e2f4e9ca4",
+        "ownerWords": "Approve receipt registry pin",
+        "approvedAt": "2026-12-31T06:39:05Z",
+        "recordedAt": "2026-12-31T06:39:32.773Z",
+        "base": "28198688bc0b617c5506bcaedbb6af270e4f8de8",
+        "originalClaim": "owner-transfer-20261022-2d32551ea5e1-retained-20261231",
+        "retainedClaim": "owner-transfer-20261022-2d32551ea5e1-retained-20261231-pin",
+        "originalAcquiredAt": "2026-12-31T06:35:40.177Z",
+        "retainedPaths": 26,
+        "charPaths": 146,
+        "path": "tools/testing/registry.json",
+        "scope": "Only signed-recovery-receipt codeSha256 and testSha256; preserve all other registry fields, pins and read-only/non-promoting authority.",
+        "firstFullRun": "1236 cases; 9 registry pin errors; isolated candidate 23/23 passed, no guard weakened"
+      }
     }
   },
   "handoffNotes": {
@@ -13603,7 +13630,8 @@
           "test/offlineGpuGate.test.js",
           "src/learningPipelineMonitor.js",
           "tools/testing/signed-recovery-receipt.js",
-          "test/signed-recovery-receipt.test.js"
+          "test/signed-recovery-receipt.test.js",
+          "tools/testing/registry.json"
         ],
         "regions": []
       },
@@ -13653,8 +13681,52 @@
         "regions": []
       },
       "purpose": "Continue existing owner-requested P0 workshop/Testing Organ adapter; no new runner or activation authority.",
-      "status": "active",
+      "status": "released",
       "acquiredAt": "2026-12-31T06:35:40.177Z",
+      "handedOffTo": "char-test-refinement-proof-20261228",
+      "releasedAt": "2026-12-31T06:39:32.773Z"
+    },
+    {
+      "taskId": "owner-transfer-20261022-2d32551ea5e1-retained-20261231-pin",
+      "owner": {
+        "provider": "openai",
+        "agent": "01a15f5f-9f1a-71eb-bf6d-31d0462920e7",
+        "sessionId": "01a15f5f-9f1a-71eb-bf6d-31d0462920e7"
+      },
+      "scope": {
+        "paths": [
+          "src/repairWorkshop.js",
+          "src/orchestratorToolBuilder.js",
+          "src/testingToolSuite.js",
+          "src/recoveryTestIntegration.js",
+          "fixtures/key-lineage-fix.patch",
+          "fixtures/historical-key-registry-history.json",
+          "test/repairWorkshop.test.js",
+          "test/recoveryTestIntegration.test.js",
+          "test/testing-tool-suite.test.js",
+          "tools/testing/historical-key-readiness.js",
+          "test/historical-key-readiness.test.js",
+          "tools/testing/key-workflow-order.js",
+          "test/key-workflow-order.test.js",
+          "tools/testing/recovery-proof-readiness.js",
+          "test/recovery-proof-readiness.test.js",
+          "tools/testing/key-lineage-patch-audit.js",
+          "test/key-lineage-patch-audit.test.js",
+          "tools/testing/repair-regression-evidence.js",
+          "test/repair-regression-evidence.test.js",
+          "src/testingOrgan.js",
+          "test/testingOrgan.test.js",
+          "fixtures/key-lineage-fix.json",
+          "test/fixtures/key-lineage-fix.json",
+          "test/fixtures/historical-key-registry-history.json",
+          "test/.gitattributes",
+          "tools/testing/.gitattributes"
+        ],
+        "regions": []
+      },
+      "purpose": "Continue existing owner-requested P0 workshop/Testing Organ adapter; no new runner or activation authority.",
+      "status": "active",
+      "acquiredAt": "2026-12-31T06:39:32.773Z",
       "handedOffTo": null,
       "releasedAt": null
     }
@@ -13874,6 +13946,17 @@
       "scope": [
         "tools/testing/signed-recovery-receipt.js",
         "test/signed-recovery-receipt.test.js"
+      ],
+      "authorizesPromotion": false
+    },
+    {
+      "recordedAt": "2026-12-31T06:39:32.773Z",
+      "mandate": "Exact pinned registry receipt dependency",
+      "decision": "Owner approved only two digest values on same receipt row; retain other 26 paths under original owner and same session; no new worker, release or keys.",
+      "ownerWords": "Approve receipt registry pin",
+      "ownerMessage": "Sentinel_e02a7f5f574881919dda5e5e2f4e9ca4",
+      "scope": [
+        "tools/testing/registry.json"
       ],
       "authorizesPromotion": false
     }
