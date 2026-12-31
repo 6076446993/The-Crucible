@@ -140,7 +140,7 @@
   },
   "sessionPolicy": {
     "recheckGoverningDocuments": "Re-read every file listed in governingDocuments at the start of every session and again any time more than 10 minutes have passed since lastActionAt, even if it is the same agent continuing the same conversation.",
-    "lastActionAt": "2026-12-31T06:20:48.787Z"
+    "lastActionAt": "2026-12-31T06:27:26.170Z"
   },
   "repairSelectionPolicy": {
     "rule": "Always select the correct fix, never the one that merely makes the symptom go away. 'It works now' is not the standard; 'this is the right change, and here is why the alternatives are wrong' is.",
@@ -222,7 +222,7 @@
   "activePlan": {
     "agent": "char-8ba442d2aafb54ada5f52f8b",
     "objective": "P0 recovery system only: preserve all committed knowledge and source custody across interruption, with independently verified restoration before restart authorization.",
-    "currentPrompt": "Verify and automate the learning pipeline, if needed make required repairs to it. all automation should be part of orchestration and verified by Oversight, orchestrator should verify its processes and oversight should verify it separately",
+    "currentPrompt": "The recovery hold cant be indefinitely we need to clear it eventually that also needs to be part of this work so we can actually have our systems learn",
     "executionMode": {
       "mode": "regular/default",
       "agent": "char-8ba442d2aafb54ada5f52f8b",
@@ -237,9 +237,9 @@
       "branch": "development",
       "reason": "Explicit repository and branch instruction selected 6076446993/The-Crucible:development.",
       "explicitOverride": true,
-      "selectedAt": "2026-12-31T06:20:48.566Z",
-      "promptSha256": "f65bd1834121b0004f874a20e18e28acbd0c726ebb323e0aff0b5266cfd35738",
-      "affectedPathsSha256": "94ba672b6cc5a9947754e5b18f7e92edbf3b4fdada8797fe38966211c972d429"
+      "selectedAt": "2026-12-31T06:27:25.968Z",
+      "promptSha256": "9c31fa264c4f766559e801398fedc19d34ec3ff627faa43c97ee07f787b16f2d",
+      "affectedPathsSha256": "0dccd508066e3b9ecd5b0d78c2f6f51989d4af6938bf048818027510d6e92101"
     },
     "steps": [
       "FIRST unresolved prerequisite: independently protected versioned escrow and real recovery evidence; only recovery-scoped research, preservation and isolated verification may proceed.",
@@ -255,7 +255,7 @@
     ],
     "status": "active",
     "startedAt": "2026-10-15T19:04:36.000Z",
-    "lastUpdatedAt": "2026-12-31T06:20:48.787Z",
+    "lastUpdatedAt": "2026-12-31T06:27:26.170Z",
     "currentStep": "Scoped #49-03/#49-07 code verified locally; exact native publication and hosted source CI pending. Default workflow remains disabled and main/canonical branch unchanged.",
     "priority": "Preserve candidate-only research boundaries while making human and machine credential risks explicit.",
     "ownership": {
@@ -558,7 +558,7 @@
         "detail": "No distinct security principal has restored the live corpus and signed its exact state. No independent gate is set passed."
       }
     ],
-    "nextAction": "Publish this exact scope record; isolated test and repair source monitor only; verify actual scheduled monitor readback and keep original independent verification blocked until native owner provides exact authenticated anchor.",
+    "nextAction": "Owner/original custodian secure executor and independent protected versioned escrow proof first; continue other scope-safe evidence and repair work; no fabricated independent acceptance.",
     "evidenceReferences": {
       "plan": "Owner-supplied ChatGPT share 6aa654ab-27f4-83ea-857d-a81324160ea6, title 'Work Refresh Probe 6:04', 726 messages spanning 2026-09-07 to 2026-09-13.",
       "mergedPromotion": "Pull request 19 merged 2026-09-15T09:29Z; main is 8162707."
@@ -867,7 +867,7 @@
         "r2Restart": false
       }
     },
-    "priorCurrentPrompt": "Verify this actually works and will automate some development",
+    "priorCurrentPrompt": "Verify and automate the learning pipeline, if needed make required repairs to it. all automation should be part of orchestration and verified by Oversight, orchestrator should verify its processes and oversight should verify it separately",
     "archiveReplacementPriorPrompt": "Read-only raw key compatibility probe to unblock oldest owner intake",
     "archiveReplacementPriorRouting": {
       "category": "crucible-core",
@@ -8962,7 +8962,59 @@
       },
       "scope": "report-only monitor; do not dispatch proof during hold or infer healthy from timestamps. Orchestrator process receipt and distinct authenticated Oversight receipt must bind exact run/attempt/SHA/export digest, then proof exact vetted lineage. No native independent trust adapter or signer created. Current live monitor main workflow checks out development, so fail-closed source correction is intentional under owner request; no workflow/main/keys/custody/promotion/other-claim change.",
       "status": "scope-only",
-      "next": "Publish this exact scope record; isolated test and repair source monitor only; verify actual scheduled monitor readback and keep original independent verification blocked until native owner provides exact authenticated anchor."
+      "next": "Publish this exact scope record; isolated test and repair source monitor only; verify actual scheduled monitor readback and keep original independent verification blocked until native owner provides exact authenticated anchor.",
+      "state": "isolated-fixed-awaiting-native-verification",
+      "correctedAt": "2026-12-31T06:27:26.170Z",
+      "scopeCommit": "ce53cadc58cddbb2e47bb47d0ff41239c01a16d9",
+      "proof": "Existing monitor now GET only, reports all three stages independently including access errors, policy first; exact run/attempt/head and worker export/output lineage, separate authenticator identities and key fingerprints, actual signed synthetic fixtures; no live receipt verifier adapter and no dispatch authority. Old chronological false-green and dispatch reproduced. Actual six source guard mutations detected (hold, exact run identity, distinct signer, signed parent link, vetted proof input, independent reads); three focused tests passed twice. No real credentials, no independent acceptance, no workflow or main edits. Full exact repeats pending."
+    },
+    "recoveryClearanceContinuation20261231": {
+      "at": "2026-12-31T06:27:26.170Z",
+      "ownerMessage": "Sentinel_08117a631a948191b5581423f9e1f02b",
+      "ownerWords": "The recovery hold cant be indefinitely we need to clear it eventually that also needs to be part of this work so we can actually have our systems learn",
+      "policy": "Existing recovery-only policy remains until independently accepted full recovery and governed owner decision; no indefinite deferral; always advance first changed/eligible prerequisite.",
+      "capsule": {
+        "fileId": "1BFqa88Ra7sYEfAvHmoju_qkdN3TuxVQ2",
+        "size": 1176557656,
+        "sha256": "c64dac92086d6aecb1c8ed8abc00e597f43a41adb5365d317128015e96134d67",
+        "ownerOnly": true,
+        "status": "preserved-not-independent-restoration"
+      },
+      "steps": [
+        {
+          "id": "versioned-escrow",
+          "status": "held",
+          "originalOwner": "existing authorized custody executor and independent custodian",
+          "next": "In existing secure host locate each retained original RAW/VETTED key version and compare nonsecret fingerprints to existing registry/history pins (including shadowed repo/org slots and existing Render candidate names), not export values; establish versioned retention, deletion denial, independent custody/wrapping-key survival and real recovery drill. No rotation or replacement.",
+          "blocker": "Original executor 01a15f5f-9f1a-71eb-bf6d-31d0462920e7 unavailable for sends; protected escrow provider/independent wrapping key not verified."
+        },
+        {
+          "id": "historical-authentication",
+          "status": "held",
+          "next": "Only after actual escrow and changed candidate evidence, existing independent Oversight historical-key-authentication operation on six pinned RAW ciphertexts, five currently unauthenticated; full VETTED exact history, not metadata-only or latest signature."
+        },
+        {
+          "id": "independent-cold-restore",
+          "status": "held",
+          "next": "Existing authorized recovery controller registered restore/verify/authorize-restart operation IDs, actual protected full-population same-scope cold restoration, exact independently signed receipt and provider evidence; no self-certification."
+        },
+        {
+          "id": "governed-resumption",
+          "status": "held",
+          "next": "After independently accepted full restoration and existing owner decision, update canonical recovery-policy through authorized native path then actual original Orchestrator self-verifies stages and distinct Oversight authenticates exact Worker/vetted/proof chain. No normal learning before."
+        }
+      ],
+      "receiptVerifier": {
+        "source": "tools/testing/signed-recovery-receipt.js",
+        "test": "test/signed-recovery-receipt.test.js",
+        "originalClaim": "owner-transfer-20261022-2d32551ea5e1",
+        "actualDefect": "Valid synthetic Ed25519 receipt with exact native 40-character GitHub head rejected as context invalid because expected HEAD required 64-character digest.",
+        "candidatePatchSha256": "785b3c3da0ec3a305006db0147d8983a657f72038f9ce64bfbed45174e8af1ed",
+        "isolatedProof": "6/6 twice, signature-valid-only not cold restoration, original owner must review/integrate; no source claim transfer."
+      },
+      "renderLead": "Current existing My Workspace ai-collaboration service name-only readback confirms CRUCIBLE_SOURCE_BUNDLE_KEY, Crucible-raw-custody, The-Crucible-source-bundle present; not key possession or match, no values read.",
+      "automated": "Existing orchestration/Failure Auto-Repair/independent Oversight: observe exact prerequisites and new candidate disposition, not retry unchanged held failures; only verified existing secure controller executes registered recovery operation.",
+      "next": "Owner/original custodian secure executor and independent protected versioned escrow proof first; continue other scope-safe evidence and repair work; no fabricated independent acceptance."
     }
   },
   "handoffNotes": {
@@ -14327,12 +14379,12 @@
         "id": "pipeline-diagnostics",
         "deliverable": "Publish tested extraction and evidence-bound diagnosis upgrades",
         "status": "in-progress",
-        "evidence": "Same original continuation: graceful compiler-timeout refusal, zero-execution proof refusal and required full-suite CI restoration published through60aedca;1186native tests pass. Hosted full matrix39000301685 is authoritative, results linked from existing issue49.",
-        "nextAction": "Read exact-source hosted full-suite/security results; preserve any failure, repair through the existing plan, and maintain production recovery hold.",
+        "evidence": "Actual monitor original source false healthy on unrelated runs and dispatch-proof under recovery-only; existing Worker latest 52890973512 OPS-0049, independent Oversight 52877877091 job163699083199 AES-GCM auth failure, proof 52888585478 held and monitor CRU-0056 hid independent issue. Exact unclaimed source scope ce53cadc. Isolated corrected monitor tests 3/3 twice, six deliberate source guard mutations detected; all three stages separate; live receipt adapters absent and real custody hold retained.",
+        "nextAction": "Verify exact corrected native Self-Test and actual next existing hosted monitor run; require separate authentic process/Oversight receipt lineage; preserve original owner routing and real escrow prerequisite.",
         "owner": "Codex",
-        "observedAt": "2026-10-17T03:52:25.935Z",
+        "observedAt": "2026-12-31T06:27:26.170Z",
         "maxEvidenceAgeHours": 24,
-        "freshness": "historical",
+        "freshness": "current",
         "originatedAt": "2026-10-11",
         "sourceLinks": [
           {
@@ -14345,18 +14397,24 @@
             "revision": "b4b6016b6711f19c25c582996acc5c08cc97541b",
             "locator": "https://github.com/6076446993/The-Crucible/blob/8aac4ad2d6360d7d1f97f1446eee7b734cf86436/AI-HANDOFF.json (workLedger.items[0], id=pipeline-diagnostics)"
           }
+        ],
+        "priorEvidence": [
+          {
+            "at": "2026-10-17T03:52:25.935Z",
+            "evidence": "Same original continuation: graceful compiler-timeout refusal, zero-execution proof refusal and required full-suite CI restoration published through60aedca;1186native tests pass. Hosted full matrix39000301685 is authoritative, results linked from existing issue49."
+          }
         ]
       },
       {
         "id": "pipeline-backup",
         "deliverable": "Preserve all pending/current live pipeline state before writes",
         "status": "in-progress",
-        "evidence": "Actual encrypted uploaded backup38841669400 restored and replayed on fresh runner,1290files/1701311962bytes, digest1278e7ffdb357d8a96ff9874efc0b6591dcd476f9c95650589f2024cf17ba23f. Distinct principal/protected retention remain unverified; dual-family encryption follow-up under verification. Same original continuation f686ee6 integrates ACK retention/atomic outbox under native writer lock with three real crash cuts and clean-process child replay;60aedca source/plan/history checkpoint restores453files exactly. Neither proves independent all-history live recovery.",
-        "nextAction": "Verify dual-family hosted capsule, preserve historical state/receipt coverage, obtain independent retention/key custody and signed acceptance before release.",
+        "evidence": "Drive original recovery capsule 1BFqa88Ra7sYEfAvHmoju_qkdN3TuxVQ2 current metadata independently rechecked owner-only, exact 1176557656 bytes SHA256 c64dac92086d6aecb1c8ed8abc00e597f43a41adb5365d317128015e96134d67. Original manifest and separate preservation receipt unchanged; independent full restoration and versioned key escrow not proved. Actual RAW history remains one of six authenticated, five held; VETTED 270 metadata versions/263 ciphertext digests/789 chunks not full decrypt. Current independent Oversight AES-GCM auth failure confirmed. Original custodian Work executor is inaccessible for sends and latest usage failure; no verified protected escrow/wrapping key host. Isolated original-owner receipt checker defect actual native SHA40 refused; staged two-file candidate 6/6 twice patch SHA256 785b3c3da0ec3a305006db0147d8983a657f72038f9ce64bfbed45174e8af1ed, no original-owner mutation.",
+        "nextAction": "Existing authorized recovery custodian/secure host: protect retained key generations under separately controlled versioned escrow and wrapping key, authenticate remaining exact historical originals, independently perform cold restoration and sign exact-scope receipt; route original-owner SHA40 repair before accepting receipts; no blind reruns, key export/rotation or release based on capsule only.",
         "owner": "Codex",
-        "observedAt": "2026-10-17T03:52:25.935Z",
+        "observedAt": "2026-12-31T06:27:26.170Z",
         "maxEvidenceAgeHours": 24,
-        "freshness": "historical",
+        "freshness": "current",
         "reason": "Proof artifact is not full pipeline backup",
         "originatedAt": "2026-10-11",
         "priorEvidence": [
@@ -14364,6 +14422,10 @@
             "at": "2026-10-11T16:34:00Z",
             "evidence": "Recovered proof ZIP only; full live backup is unverified",
             "reason": "Proof artifact is not full pipeline backup"
+          },
+          {
+            "at": "2026-10-17T03:52:25.935Z",
+            "evidence": "Actual encrypted uploaded backup38841669400 restored and replayed on fresh runner,1290files/1701311962bytes, digest1278e7ffdb357d8a96ff9874efc0b6591dcd476f9c95650589f2024cf17ba23f. Distinct principal/protected retention remain unverified; dual-family encryption follow-up under verification. Same original continuation f686ee6 integrates ACK retention/atomic outbox under native writer lock with three real crash cuts and clean-process child replay;60aedca source/plan/history checkpoint restores453files exactly. Neither proves independent all-history live recovery."
           }
         ],
         "sourceLinks": [
@@ -16220,12 +16282,12 @@
         "deliverable": "Submit original owner PDFs and supporting catalogs through authenticated governed intake",
         "status": "blocked",
         "owner": "Codex",
-        "nextAction": "Read hosted raw key probe result, then verify full private custody backup before request staging",
+        "nextAction": "Resolve versioned escrow and independent full historical restoration through existing original custody executor; record separately verified exact recovery receipt and governed owner resumption before intake; retain original request age and owner.",
         "reason": "Full custody backup and raw-key compatibility remain unverified; hosted read-only key probe is now being deployed",
-        "evidence": "Default-branch owner-file-intake.yml readable on 2026-10-11; local transport roundtrip verified previously; no actual live receipt",
-        "observedAt": "2026-10-11T16:44:00Z",
+        "evidence": "Oldest original intake remains held: exact latest Worker run 52890973512 OPS-0049 recovery-only refusal, capsule preservation verified but independently protected escrow and historical restoration not accepted. Current recovery policy first prerequisite versioned-escrow; no normal intake authorized.",
+        "observedAt": "2026-12-31T06:27:26.170Z",
         "maxEvidenceAgeHours": 24,
-        "freshness": "historical",
+        "freshness": "current",
         "sourceLinks": [
           {
             "key": "crucible-master-20261019:owner-file-live-intake",
@@ -16236,6 +16298,12 @@
             "key": "crucible-native-ledger-20261223:owner-file-live-intake",
             "revision": "b4b6016b6711f19c25c582996acc5c08cc97541b",
             "locator": "https://github.com/6076446993/The-Crucible/blob/8aac4ad2d6360d7d1f97f1446eee7b734cf86436/AI-HANDOFF.json (workLedger.items[71], id=owner-file-live-intake)"
+          }
+        ],
+        "priorEvidence": [
+          {
+            "at": "2026-10-11T16:44:00Z",
+            "evidence": "Default-branch owner-file-intake.yml readable on 2026-10-11; local transport roundtrip verified previously; no actual live receipt"
           }
         ]
       },
