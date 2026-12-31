@@ -21,9 +21,53 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  recovery-policy-preflight:
+    name: Verify recovery eligibility before accessing proof custody
+    if: github.ref == 'refs/heads/development'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Fail closed before restoring state or accessing credentials
+        run: |
+          set -euo pipefail
+          node - <<'POLICY'
+          const fs = require('node:fs');
+          const {execFileSync} = require('node:child_process');
+          let p=null, head=null, eligible=false;
+          try {
+            head=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
+            p=JSON.parse(fs.readFileSync('governingDocuments/recovery-operation-policy.json','utf8'));
+            eligible=/^[a-f0-9]{40}$/.test(process.env.GITHUB_SHA || '') &&
+              head===process.env.GITHUB_SHA && process.env.GITHUB_REPOSITORY==='6076446993/The-Crucible' &&
+              process.env.GITHUB_REF==='refs/heads/development' &&
+              p.schemaVersion===1 && p.repository===process.env.GITHUB_REPOSITORY && p.branch==='development' &&
+              p.mode==='normal' && p.independentRecoveryAccepted===true && p.normalWorkResumptionAuthorized===true;
+          } catch { /* unreadable or invalid exact policy fails closed */ }
+          const report={schemaVersion:1,repository:process.env.GITHUB_REPOSITORY||null,sourceCommit:head,expectedCommit:process.env.GITHUB_SHA||null,runId:process.env.GITHUB_RUN_ID||null,eligible,status:eligible?'ELIGIBLE':'HELD',proofStageSatisfied:false,repairAuthorized:false,promotionAuthorized:false};
+          fs.mkdirSync('hosted-learning-policy-receipt',{recursive:true});
+          fs.writeFileSync('hosted-learning-policy-receipt/report.json',JSON.stringify(report,null,2)+'\n');
+          if(!eligible){console.error('[OPS-0049] Recovery policy preflight refused normal proof before any retained-state restore, credentials or decryption.');process.exitCode=1;}
+          POLICY
+      - name: Retain distinct preflight evidence (not restorable proof)
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: hosted-learning-policy-receipt-${{ github.run_id }}-${{ github.run_attempt }}
+          path: hosted-learning-policy-receipt/report.json
+          if-no-files-found: error
+          retention-days: 90
+
   prove:
     name: Prove R4-R8 on encrypted durable state
-    if: github.ref == 'refs/heads/development'
+    needs: recovery-policy-preflight
+    if: github.ref == 'refs/heads/development' && needs.recovery-policy-preflight.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -205,7 +249,8 @@ jobs:
 
   prove-r2-failover:
     name: Prove R2 isolated worker failover
-    if: github.ref == 'refs/heads/development'
+    needs: recovery-policy-preflight
+    if: github.ref == 'refs/heads/development' && needs.recovery-policy-preflight.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

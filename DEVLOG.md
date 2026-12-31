@@ -363,11 +363,17 @@ Released mutation claims remain durable facts even after their detailed session 
 
 ## Command log archive
 
+### Session: char-one-file-recovery-preflight-repair-20261231 — 2026-12-31T11:06:02.844Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
+
+Plain-language summary: Move the recovery hold check ahead of both credential-bearing hosted learning proof jobs; no custody read or decrypt on blocked normal execution.
+
+- Exact source candidate isolated checks twice (3/3 each including negative policy boundaries), workflow permissions lint, native exact owner scope — started 2026-12-31T11:06:02.844Z, finished 2026-12-31T11:06:02.844Z, exit 0. Initial full run diagnosed missing explicit released claim identity and wrapper rather than route record; corrected both evidence fields (without weakening tests). Full suite and hosted evidence must be verified separately; recovery release remains prohibited. category=crucible-core; repositoryId=1344890806; repository=6076446993/The-Crucible; branch=development.
+
 ### Session: char-one-file-recovery-preflight-scope-20261231 — 2026-12-31T11:05:00.329Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
 
 Plain-language summary: Owner explicitly approved transfer of exactly one hosted learning proof workflow to the existing Char claim; original owner retains 28 other paths.
 
-- Native mutation claim audit, exact owner approval, isolated two repeat preflight checks — started 2026-12-31T11:05:00.329Z, finished 2026-12-31T11:05:00.329Z, exit 0. Original scope record preserved, all work obligations unchanged, P0 recovery hold and independent Oversight unchanged. category=crucible-core; repositoryId=1344890806; repository=6076446993/The-Crucible; branch=development.
+- Native mutation claim audit, exact owner approval, isolated two repeat preflight checks — started 2026-12-31T11:05:00.329Z, finished 2026-12-31T11:05:00.329Z, exit 0. Original scope record original-retained-20261228-a5779931d29f preserved, all work obligations unchanged, P0 recovery hold and independent Oversight unchanged. category=crucible-core; repositoryId=1344890806; repository=6076446993/The-Crucible; branch=development.
 
 ### Session: char-recent-dialogue-mathematical-continuation-20261231 — 2026-12-31T10:51:49.630Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
 
@@ -434,14 +440,6 @@ Plain-language summary: Refined the first authorized real-corpus tests and built
 
 - Exact baseline, focused repeats, isolated guard mutations, corrected circulation and matched alternating timing — started 2026-12-31T05:39:00Z, finished 2026-12-31T05:48:40.452Z, exit 0.
 - Real-corpus suite 17→16 (four measured cases, five controls), retained real extraction/corroboration, domain custody, vetting and content-count boundaries. Two actual independent membership-witness omission mutations old 0/2 vs refined 2/2, source restored. Three matched alternating Node24 pairs median CPU 8.252849→6.817228 s (-17.40%), wall 3.991663→3.535124 s (-11.44%), focused only. Existing test lifecycle and repair-learning circulation gateway automate exact repeat/checkout hash/ownership/contested-path audit and read-only ranked candidate queue; current native scope 142 paths, no new source paths outside existing 42 authorization. Three actual guard omission mutants (other owner, contested scope, source hash) detected 3/3; refined test suite twice 13/13, corpus twice 16/16. Corrected first direct brain linkage via existing circulation gateway, ratchet unchanged 57. Actual entry-point then revealed redundant legacy JSON output; corrected dispatch, preserved legacy audit, added measured CLI output test. Two earlier full runs are superseded. Corrected repeats and real queue passed; hardened exact HEAD governance metadata and actual CLI tamper rejection (one additional detected omission). Final exact repeats pending. No production/custody/rights/hold/independent authority.
-- Explicit repository and branch instruction selected 6076446993/The-Crucible:development. category=crucible-core; repositoryId=1344890806; repository=6076446993/The-Crucible; branch=development.
-
-### Session: char-approved-fixed-100-test-scope-20261231 — 2026-12-31T05:38:34.973Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
-
-Plain-language summary: Recorded the owner’s exact 100-file test-only scope and verified the remaining case ownership twice before implementation.
-
-- Exact native tree, existing inventory and two receipt joins, native routing and claim audit — started 2026-12-31T05:36:50Z, finished 2026-12-31T05:38:34.973Z, exit 0.
-- 42 prior paths + 100 new test-only, 746 cases; 394 remain original-owner, all 75 work records unchanged; original held production and custody unchanged. No new source changes or unattended mutation.
 - Explicit repository and branch instruction selected 6076446993/The-Crucible:development. category=crucible-core; repositoryId=1344890806; repository=6076446993/The-Crucible; branch=development.
 
 
