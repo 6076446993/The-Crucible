@@ -151,6 +151,8 @@ Plain-language summary: The Crucible PR monitor is now the aggregate PR gate wit
 
 ## Shared AI handoff
 
+- 2026-12-31T06:20:48.787Z, char-8ba442d2aafb54ada5f52f8b: See dev plan AI-HANDOFF.json.activePlan.learningPipelineOrchestrationRepair20261231. Actual learning monitor false-green and unguarded proof dispatch reproduced; owner directs required repair. Exact unclaimed monitor source added, existing test retained; no original owner or independent Oversight transfer. Scope-only, fail-closed P0 remains.
+
 - 2026-12-31T06:10:54.670Z, char-8ba442d2aafb54ada5f52f8b: See dev plan AI-HANDOFF.json.activePlan.automatedDevelopmentVerification20261231. Actual immediate continuation run returned status only, no development. Corrected with exact approved recipe that generates and tests actual source candidate in isolated archive; pilot 16/16 twice, old0/2→new2/2. Existing Self-Test one report-only Ubuntu24 step; no native patch application or authority, all P0 holds remain.
 
 - 2026-12-31T05:55:18.715Z, char-8ba442d2aafb54ada5f52f8b: See dev plan AI-HANDOFF.json.activePlan.allPlanAutomation20261231. All 75 original native work records retain status/owner/age/deliverable; 150 exact immutable provenance links mapped from original Oct19 plan and Dec23 native baseline, independent population authentication still OPEN. Existing plan tasks updated; scoped DIAG-008/036 isolated measured controls, no live custody changes.
@@ -351,6 +353,14 @@ Released mutation claims remain durable facts even after their detailed session 
 
 ## Command log archive
 
+### Session: char-learning-monitor-required-repair-scope-20261231 — 2026-12-31T06:20:48.787Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
+
+Plain-language summary: Recorded the owner’s narrowly scoped learning-pipeline monitor repair after reproducing false healthy and unsafe dispatch behavior.
+
+- Exact current source/claims, actual pipeline run and synthetic false-green reproduction, scope audit and route — started 2026-12-31T06:17:46Z, finished 2026-12-31T06:20:48.787Z, exit 0.
+- Scope only adds previously unclaimed src/learningPipelineMonitor.js to existing Char claim (142→143). Existing test path and all 75 work records/150 source origins unchanged. Independent Oversight, Worker, original orchestrator source, live keys, workflows and main unchanged. Monitor code changes only after scope publication.
+- Explicit repository and branch instruction selected 6076446993/The-Crucible:development. category=crucible-core; repositoryId=1344890806; repository=6076446993/The-Crucible; branch=development.
+
 ### Session: char-actual-automated-development-verification-20261231 — 2026-12-31T06:10:54.670Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
 
 Plain-language summary: A real continuation run performed no development, so added a bounded native candidate generator that produces and tests a real patch against two isolated faults automatically.
@@ -426,15 +436,6 @@ Plain-language summary: Refined larger existing test groups with controlled actu
 - Local exact checkout, controlled scope review, regression reproduction, route and readiness grouping, workflow static controls, focused test and three real source mutation runs — started 2026-12-30T12:05:00Z, finished 2026-12-30T12:13:24.382Z, exit 0.
 - Exact native predecessor 8b77e86bf846754edf1b9ae18c341507cd20df4d current; its local and actual hosted repeat receipts verified and Windows exact checkout gates passed. Remaining hosted terminal matrix/Windows artifact must be checked before native successor publication. Scoped regression reproduced permissive non-GitHub remote admission and fixed exact host/HTTPS+SSH endpoint and repository syntax without exposing rejected input; actual baseline red, all documented supported forms green, three independent deliberately weakened real-source parser variants old tests 0/3 detected vs new 3/3. Consolidated prior 116 scoped executable cases (14 measured, 84 controls) to 41/41 focused pass with 40 measured, 189 controlled boundaries, 75 fewer invocations and 101 fewer execution-only. All original assertions retained. 38 source-fixture static workflow/policy controls separately identified; these prove static source-contract sensitivity, not hosted runtime. Other controlled groups use actual routing, cadence and readiness API outcomes; no live custody, promotion, keys or workflow activation. Five candidate paths of tests, one existing claimed source path. Independent actual resource timing and whole-suite 99% targets remain open; exact final full repeat evidence pending.
 - Prior 75 IDs, claim, independent custody gates, owner and production restrictions unchanged. No new worker or schedule.
-- Explicit repository and branch instruction selected 6076446993/The-Crucible:development. category=crucible-core; repositoryId=1344890806; repository=6076446993/The-Crucible; branch=development.
-
-### Session: char-cadence-exact-coverage-20261230 — 2026-12-30T11:59:27.350Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
-
-Plain-language summary: Reproduced missing-test false assurance and tightened the cadence verifier while preserving scheduled and bounded test execution. Consolidated three redundant invocations, measured exact controls, and compared old/new fault detection and resource timing.
-
-- Scoped exact source checkout, routing, red-green regression, three guard mutations and five alternating timing pairs — started 2026-12-30T11:55:04Z, finished 2026-12-30T11:59:27.350Z, exit 0.
-- Native predecessor c36032b42367be9c3f8bb8bfddab83aee7b7c848 run 52414120717 all 9 original artifact ZIPs verified; exact checkout source bytes and eight repeat comparisons match. Scoped cadence proof: real candidate regression red on predecessor because omitted due individual Code file was certified, green 45/45 after exact discovered-file check. Retain category coverage, unresolved-classification overall failure, exact original Orchestrator test execution and escalation. New verifier rejects omitted due file, duplicate, non-due or undiscovered file; three isolated deliberately bypassed source guards missed by old 48-case focused suite (0/3 detected) and caught by refined 45-case suite (3/3 detected), no global fault representativeness claim. 8 focused measured cases including one incumbent, 22 numeric controlled boundaries (7 more measured cases, 21 new controls), 3 fewer test executions. Five alternating Node24 same-host focused runs each: median CPU 2913.526 to 2934.313 ms (+0.71%); wall 1535.520 to 1554.498 ms (+1.24%). No efficiency improvement asserted. Exact final full double-run receipt and native hosted proof pending; resource efficiency and global 99% coverage remain open.
-- Existing claim and all 75 original work ledger IDs and owners unchanged; no new worker, schedule, native promotion, live key mutation or independent acceptance.
 - Explicit repository and branch instruction selected 6076446993/The-Crucible:development. category=crucible-core; repositoryId=1344890806; repository=6076446993/The-Crucible; branch=development.
 
 ## Historical mutation accountability
