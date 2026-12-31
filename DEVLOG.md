@@ -151,6 +151,8 @@ Plain-language summary: The Crucible PR monitor is now the aggregate PR gate wit
 
 ## Shared AI handoff
 
+- 2026-12-31T05:38:34.973Z, char-8ba442d2aafb54ada5f52f8b: See dev plan AI-HANDOFF.json.activePlan.testRefinement9920261228.fixedScope20261231. Owner approved exact 100 additional unclaimed test-only paths (746 execution-only cases); 394 original-owner cases retained. Latest 42-path 1236/1236 full repeats and 9/9 hosted original jobs verified. Automated read-only receipt/ownership/cadence triage; actual test edits attended in fixed scope only, global 99% and P0 remain OPEN.
+
 - 2026-12-28T15:52:23.826Z, char-8ba442d2aafb54ada5f52f8b: See dev plan AI-HANDOFF.json.activePlan.testRefinement9920261228.currentCheckpoint. Actual Windows catalog failure, incorrect test attribution and cross-file measurement claim reproduced and repaired locally; Node20/24 full 1363/1363. 99% remains OPEN.
 
 - 2026-12-28T15:44:16.452Z, char-8ba442d2aafb54ada5f52f8b: See dev plan AI-HANDOFF.json.activePlan.testRefinement9920261228.currentCheckpoint. Node20/24 full local 1362/1362; six source gaps now exercised, 12 measured cases, 99% NOT achieved. Hosted verification needed. Existing P0 and independent holds unchanged.
@@ -343,6 +345,14 @@ Released mutation claims remain durable facts even after their detailed session 
 
 ## Command log archive
 
+### Session: char-approved-fixed-100-test-scope-20261231 — 2026-12-31T05:38:34.973Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
+
+Plain-language summary: Recorded the owner’s exact 100-file test-only scope and verified the remaining case ownership twice before implementation.
+
+- Exact native tree, existing inventory and two receipt joins, native routing and claim audit — started 2026-12-31T05:36:50Z, finished 2026-12-31T05:38:34.973Z, exit 0.
+- 42 prior paths + 100 new test-only, 746 cases; 394 remain original-owner, all 75 work records unchanged; original held production and custody unchanged. No new source changes or unattended mutation.
+- Explicit repository and branch instruction selected 6076446993/The-Crucible:development. category=crucible-core; repositoryId=1344890806; repository=6076446993/The-Crucible; branch=development.
+
 ### Session: char-final-claimed-test-controls-20261230 — 2026-12-30T19:03:43.353Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
 
 Plain-language summary: Addressed the remaining claimed unmeasured tests with actual controlled Perplexity and Git index evidence, preserving every original test boundary and prior recovery hold.
@@ -423,17 +433,6 @@ Plain-language summary: Measured actual task-routing failure detection before an
 - Actual predecessor 1065ffe40706ed485dc18102e0e6f409d494d9fa hosted Self-Test 52330549898: Linux and Windows 20/22/24 six passes and measurement artifacts; all three macOS legs cancelled before runner allocation, no test execution. Scoped task-routing test refinement consolidated 2 route tests into one with 10 controlled scenarios, added 30 distinct registry/record/access controls. Local Node24 full 1365/1365, 17 measured cases (40 new diagnostic controls within 4 measured test cases), 1348 execution-only, no skips/unverified. Useful case ratio 17/1365=1.245%; previous 13/1363=0.954%. All 183 source modules covered by inventory measurement; 22182/24184 lines (91.722%), 8391/10727 branches (78.223%), 2517/2786 funcs (90.345%). Same unchanged taskRouting.js SHA: 244/247→247/247 lines, 120/167→183/204 branches (71.86→89.71%; instrumented denominator increased), 48/51→50/51 funcs. Eight deliberately altered independent source guards: predecessor focused tests caught 0/8, successor caught 8/8, source restored exact; not a global mutation score. Seven alternating focused trials each median wall 200.31→254.33 ms; CPU 234.97→295.13 ms. Higher cost, no resource efficiency claim. First local run without origin/Archive had 2 real coordination audit failures; authentic Archive blob 47f53ff1312bc674aaea888446b65294a80d6694 restored in local-only remote ref; full retest 1365/1365. Full receipt SHA256 32cdabd328189944ae839f153435bca54a8b7f1d024bb188fa5bbe52cbe8483f. 99% goals unresolved; independent acceptance and P0 holds preserved.
 - Existing claim char-test-refinement-proof-20261228 unchanged; all 75 work ledger IDs preserved. All independent gates and production restrictions unchanged.
 - Explicit repository and branch instruction selected 6076446993/The-Crucible:development. category=crucible-core; repositoryId=1344890806; repository=6076446993/The-Crucible; branch=development.
-
-### Session: char-test-refinement-proof-20261228 — 2026-12-28T15:52:23.826Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
-
-Plain-language summary: The newly meaningful tests exposed incorrect cross-directory failure attribution and cross-file measurement claims; both now fail closed. Hosted Windows catalog failures reproduced using actual CRLF checkout and fixed by preserving exact source bytes.
-
-- Source and hosted job audit, actual isolated negative and positive executions, exact scoped claim and local full proof; started 2026-12-28T15:46:30Z, finished 2026-12-28T15:52:23.826Z, exit 0.
-- Verified source-bound red→green: actual governed child pass and fail from separate cwd wrongly implicated both selected tests; now 1 exact failing test/2 selected and receipts 1+2 cases. Reporter originally accepted another file diagnostic claim; exact event file, line and nesting now required. All three hosted Windows failures in run 52329125348 reproduced by actual autocrlf checkout (1044 CRLF, catalog check exit1); only catalog path eol=lf retained exact bytes and check exit0, zero CRLF. Node20 and Node24 full 1363/1363, 13 measured claims, 1350 execution-only, 0 unverified/unattributed/skip; exact per-file coverage 183/183. Node24 22179/24184 lines 91.709%, 8328/10690 branches 77.905%, 2515/2786 functions 90.273%; testRunGovernance 199/298→295/298 lines, 40→55 covered branches, 22→32 covered functions. 13/1363=0.954% useful cases. Broad fault score and independent proof remain unknown; prior 11 controlled faults preserved. Receipt sha256 cfc1805bb6042332d6047b8fe38ac4bf47ac1cf877015398826490df5de6b074 Node24, 9ed61b96af3c3231e20770a4b84bccca9ac6b1df34b7a12ff5e098357f71c3d0 Node20.
-- Claim char-test-refinement-gap-20261228 retained in predecessor history; current char-test-refinement-proof-20261228; all 75 original work items preserved.
-- Explicit repository and branch instruction selected 6076446993/The-Crucible:development. category=crucible-core; repositoryId=1344890806; repository=6076446993/The-Crucible; branch=development.
-
-
 
 ## Historical mutation accountability
 
