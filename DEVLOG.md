@@ -363,6 +363,12 @@ Released mutation claims remain durable facts even after their detailed session 
 
 ## Command log archive
 
+### Session: char-indexed-mathematical-candidate-application-20261231 — 2026-12-31T15:35:33.055Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
+
+Plain-language summary: Attended application of the exact hosted fourth mathematical boundary candidate under the existing test-refinement claim.
+
+- Exact predecessor 9/9 all hosted jobs and 90 source-bound receipts verified; generated patch digest matched, old 0/2 and new 2/2 actual fault controls, 16/16 focused tests twice. Test-only change; no source semantic change, key/hold release, independent acceptance or promotion. category=crucible-core; repositoryId=1344890806; repository=6076446993/The-Crucible; branch=development. started 2026-12-31T15:35:33.055Z, finished 2026-12-31T15:35:33.055Z, exit 0.
+
 ### Session: char-mathematical-indexed-generator-20261231 — 2026-12-31T11:56:02.942Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
 
 Plain-language summary: Reuse the fourth mathematical indexed boundary recipe; exact predecessor hosted verification is complete.
@@ -428,14 +434,6 @@ Plain-language summary: Recorded the owner’s narrowly scoped learning-pipeline
 
 - Exact current source/claims, actual pipeline run and synthetic false-green reproduction, scope audit and route — started 2026-12-31T06:17:46Z, finished 2026-12-31T06:20:48.787Z, exit 0.
 - Scope only adds previously unclaimed src/learningPipelineMonitor.js to existing Char claim (142→143). Existing test path and all 75 work records/150 source origins unchanged. Independent Oversight, Worker, original orchestrator source, live keys, workflows and main unchanged. Monitor code changes only after scope publication.
-- Explicit repository and branch instruction selected 6076446993/The-Crucible:development. category=crucible-core; repositoryId=1344890806; repository=6076446993/The-Crucible; branch=development.
-
-### Session: char-actual-automated-development-verification-20261231 — 2026-12-31T06:10:54.670Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
-
-Plain-language summary: A real continuation run performed no development, so added a bounded native candidate generator that produces and tests a real patch against two isolated faults automatically.
-
-- Immediate automation run, changed-plan readback, exact candidate pilot, focused safety repeats, routing and governance — started 2026-12-31T06:05:34Z, finished 2026-12-31T06:10:54.670Z, exit 0.
-- Actual run 8f0ff8df-21a8-8326-a91a-d8e30e93586e status-only, no implementation. Existing native testing code generates test-only candidate for original test-relevance work ID, 16/16 twice, measured two controls and two real mutant faults, no checkout mutation, sanitized isolated child environment and bounded budget. Single existing Self-Test Ubuntu24 report-only step produces candidate artifacts; no new schedule or source mutation by workflow. Exact final full repeats and actual hosted step remain pending. Original work status/owner/age, all other rows, 150 links and all claims preserved.
 - Explicit repository and branch instruction selected 6076446993/The-Crucible:development. category=crucible-core; repositoryId=1344890806; repository=6076446993/The-Crucible; branch=development.
 
 ## Historical mutation accountability

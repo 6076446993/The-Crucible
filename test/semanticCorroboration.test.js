@@ -148,7 +148,7 @@ test('groups agreeing claims and keeps contradictions apart, in a stable order',
   assert.deepEqual(groupCorroborating([...entries].reverse()), groups, 'input order does not change the grouping');
 });
 
-test('indexed grouping is exactly equivalent to the exhaustive first-match algorithm', () => {
+test('indexed grouping is exactly equivalent to the exhaustive first-match algorithm; inclusive index and zero-overlap controls', (t) => {
   const exhaustive = (entries, options = {}) => {
     const ordered = [...entries].map((entry) => ({ entry, fingerprint:claimFingerprint(entry.claim) })).sort((a,b) => String(a.entry.id) < String(b.entry.id) ? -1 : 1);
     const groups=[]; const buckets=new Map();
@@ -167,6 +167,22 @@ test('indexed grouping is exactly equivalent to the exhaustive first-match algor
   for(let index=0;index<1200;index+=1){const subject=subjects[index%subjects.length];const verb=verbs[Math.floor(index/subjects.length)%verbs.length];entries.push({id:`c-${String(index).padStart(4,'0')}`,claim:`The ${subject} method ${verb} a bounded result for input group ${index%7} while retaining deterministic runtime behavior.`});}
   entries.push({id:'z-map-a',claim:MAP_A},{id:'z-map-b',claim:MAP_B},{id:'z-map-p',claim:MAP_PARAPHRASE},{id:'z-map-o',claim:MAP_OPPOSITE});
   for(const minimumOverlap of [0.8,0.74,0.5,0,-1,Number.NaN]) assert.deepEqual(groupCorroborating(entries,{minimumOverlap}),exhaustive(entries,{minimumOverlap}));
+  const {measureTestCase}=require('../src/testLifecycle');
+  const pair=[{id:'a',claim:'alpha bravo charlie delta'},{id:'b',claim:'alpha bravo charlie echo'}];
+  const zero=[{id:'a',claim:'alpha bravo charlie delta'},{id:'b',claim:'echo foxtrot golf hotel'}];
+  const exact=groupCorroborating(pair,{minimumOverlap:3/5,minimumTerms:4});
+  const above=groupCorroborating(pair,{minimumOverlap:3/5+0.000001,minimumTerms:4});
+  const atZero=groupCorroborating(zero,{minimumOverlap:0,minimumTerms:4});
+  const positive=groupCorroborating(zero,{minimumOverlap:0.000001,minimumTerms:4});
+  assert.equal(exact.length,1);
+  assert.equal(above.length,2);
+  assert.equal(atZero.length,1);
+  assert.equal(positive.length,2);
+  assert.deepEqual(exact,exhaustive(pair,{minimumOverlap:3/5,minimumTerms:4}));
+  assert.deepEqual(atZero,exhaustive(zero,{minimumOverlap:0,minimumTerms:4}));
+  const measure=(caseId,observed,negativeControl)=>measureTestCase({t,testFile:'test/semanticCorroboration.test.js',hypothesisId:'INDEXED-GROUPING-EXACT-BOUNDARIES',caseId,metric:'group count',unit:'count',operator:'eq',expected:1,observe:()=>observed,negativeControl:()=>negativeControl});
+  measure('inclusive-index-threshold',exact.length,above.length);
+  measure('zero-overlap-without-index',atZero.length,positive.length);
 });
 
 // Found by running against the real corpus, not by imagining a case. All four of these were
