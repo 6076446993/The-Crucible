@@ -222,7 +222,7 @@
   "activePlan": {
     "agent": "char-8ba442d2aafb54ada5f52f8b",
     "objective": "P0 recovery system only: preserve all committed knowledge and source custody across interruption, with independently verified restoration before restart authorization.",
-    "currentPrompt": "Get ot done and also make sure nothing has been forgotten from all our recent conversations",
+    "currentPrompt": "Approve one-file recovery preflight repair",
     "executionMode": {
       "mode": "regular/default",
       "agent": "char-8ba442d2aafb54ada5f52f8b",
@@ -231,15 +231,55 @@
       "distinction": "Execution mode is separate from agent identity and workflow."
     },
     "taskRouting": {
+      "status": "ready",
       "category": "crucible-core",
       "repositoryId": 1344890806,
       "repository": "6076446993/The-Crucible",
       "branch": "development",
+      "nextBranch": null,
+      "access": "write",
       "reason": "Explicit repository and branch instruction selected 6076446993/The-Crucible:development.",
-      "explicitOverride": true,
-      "selectedAt": "2026-12-31T10:52:09.026Z",
-      "promptSha256": "9560092266009655a4cdf1909a16747f4338e5fdd70d9e3c07623a1f57958837",
-      "affectedPathsSha256": "701eabccfbd908bb9a7ea1a47f552e92f4b4bf78651fe152e1730ada70ea10d3"
+      "evidence": {
+        "paths": [
+          {
+            "file": "AI-HANDOFF.json",
+            "categories": []
+          },
+          {
+            "file": "DEVLOG.md",
+            "categories": []
+          },
+          {
+            "file": ".github/workflows/hosted-learning-proof.yml",
+            "categories": [
+              "crucible-core"
+            ]
+          }
+        ],
+        "promptTerms": [],
+        "projectTerms": [],
+        "explicit": {
+          "branch": "development",
+          "repository": "6076446993/The-Crucible"
+        }
+      },
+      "requiresQuestion": false,
+      "current": {
+        "repository": "6076446993/The-Crucible",
+        "branch": "development",
+        "detachedAtExactTip": false
+      },
+      "record": {
+        "category": "crucible-core",
+        "repositoryId": 1344890806,
+        "repository": "6076446993/The-Crucible",
+        "branch": "development",
+        "reason": "Explicit repository and branch instruction selected 6076446993/The-Crucible:development.",
+        "explicitOverride": true,
+        "selectedAt": "2026-12-31T11:05:00.071Z",
+        "promptSha256": "54ceda5bd36f0d46b70ce1228aa7c687b40a7ca6729c4ff486d34a80f1feff5b",
+        "affectedPathsSha256": "23e6ca9759d9edbf96d0b2e01aa8a3b5dda1f94dbbbd510478a976ba8e9f9246"
+      }
     },
     "steps": [
       "FIRST unresolved prerequisite: independently protected versioned escrow and real recovery evidence; only recovery-scoped research, preservation and isolated verification may proceed.",
@@ -255,7 +295,7 @@
     ],
     "status": "active",
     "startedAt": "2026-10-15T19:04:36.000Z",
-    "lastUpdatedAt": "2026-12-31T10:51:49.630Z",
+    "lastUpdatedAt": "2026-12-31T11:05:00.329Z",
     "currentStep": "Scoped #49-03/#49-07 code verified locally; exact native publication and hosted source CI pending. Default workflow remains disabled and main/canonical branch unchanged.",
     "priority": "Preserve candidate-only research boundaries while making human and machine credential risks explicit.",
     "ownership": {
@@ -9164,6 +9204,24 @@
       },
       "state": "in-progress",
       "next": "Continue the oldest original obligations, source review and independent acceptance; verify distinct source revisions and not merely counts."
+    },
+    "recoveryPreflightScope20261231": {
+      "at": "2026-12-31T11:05:00.329Z",
+      "priorPrompt": "Get ot done and also make sure nothing has been forgotten from all our recent conversations",
+      "ownerApproval": "Approve one-file recovery preflight repair",
+      "approvalMessage": "Sentinel_2af0a3e0b7e881918ad8a68086196290",
+      "path": ".github/workflows/hosted-learning-proof.yml",
+      "originalClaim": "original-retained-20261228-a5779931d29f",
+      "residualClaim": "original-retained-20261228-a5779931d29f-preflight-20261231",
+      "originalOtherPaths": 28,
+      "retainedOwner": {
+        "provider": "openai",
+        "agent": "01a15f5f-9f1a-71eb-bf6d-31d0462920e7",
+        "sessionId": "01a15f5f-9f1a-71eb-bf6d-31d0462920e7"
+      },
+      "existingCharClaim": "char-test-refinement-proof-20261228",
+      "status": "scope-approved; source candidate verified twice; no production or custody release",
+      "sourceCandidateSha256": "9935ff4f10da78a7704b2f65d082f97d48417e1dd8df2d3fa0bb478831fc035f"
     }
   },
   "handoffNotes": {
@@ -13453,10 +13511,10 @@
         "regions": []
       },
       "purpose": "Return original custody scope to its actual holder after bounded NVIDIA integration; no new authority or automatic activation; original owner retained outside explicitly scoped temporary handoff; original owner retained outside explicit scoped repair extension; retained original scope after two-path approval",
-      "status": "active",
+      "status": "released",
       "acquiredAt": "2026-12-28T15:25:04.956Z",
-      "handedOffTo": null,
-      "releasedAt": null
+      "handedOffTo": "char-test-refinement-proof-20261228",
+      "releasedAt": "2026-12-31T11:05:00.329Z"
     },
     {
       "taskId": "char-test-refinement-99-20261228",
@@ -13721,7 +13779,8 @@
           "src/learningPipelineMonitor.js",
           "tools/testing/signed-recovery-receipt.js",
           "test/signed-recovery-receipt.test.js",
-          "tools/testing/registry.json"
+          "tools/testing/registry.json",
+          ".github/workflows/hosted-learning-proof.yml"
         ],
         "regions": []
       },
@@ -13817,6 +13876,52 @@
       "purpose": "Continue existing owner-requested P0 workshop/Testing Organ adapter; no new runner or activation authority.",
       "status": "active",
       "acquiredAt": "2026-12-31T06:39:32.773Z",
+      "handedOffTo": null,
+      "releasedAt": null
+    },
+    {
+      "taskId": "original-retained-20261228-a5779931d29f-preflight-20261231",
+      "owner": {
+        "provider": "openai",
+        "agent": "01a15f5f-9f1a-71eb-bf6d-31d0462920e7",
+        "sessionId": "01a15f5f-9f1a-71eb-bf6d-31d0462920e7"
+      },
+      "scope": {
+        "paths": [
+          "src/ownerFileTransport.js",
+          "test/ownerFileTransport.test.js",
+          ".github/workflows/owner-file-intake.yml",
+          "governingDocuments/owner-file-transport.md",
+          "governingDocuments/known-bugs/KNOWN-BUGS.json",
+          "governingDocuments/owner-file-intake-release.json",
+          "governingDocuments/owner-file-intake-main-compatibility.patch",
+          "src/hostedSourceBundle.js",
+          "test/hostedSourceBundle.test.js",
+          "src/claimExtractionWorker.js",
+          "test/claimExtractionWorker.test.js",
+          "test/pdfTextExtraction.test.js",
+          "src/ciDiagnosticOrgan.js",
+          "test/ciDiagnosticOrgan.test.js",
+          "test/handoffPolicy.test.js",
+          "test/sourceBundleKeyAutomation.test.js",
+          "test/aiHandoffContinuation.test.js",
+          ".github/workflows/hosted-source-bootstrap.yml",
+          "test/rawCustodyRebuildWorkflow.test.js",
+          "README.md",
+          ".github/workflows/raw-custody-publisher.yml",
+          "test/rawCustodyPublisher.test.js",
+          ".github/workflows/r8-executable-canary-publisher.yml",
+          "src/safeInformationRetrieval.js",
+          "test/safeInformationRetrieval.test.js",
+          "src/r8ExecutableCanaryPublisher.js",
+          "test/r8ExecutableCanaryPublisher.test.js",
+          "src/rawCustodyPublisher.js"
+        ],
+        "regions": []
+      },
+      "purpose": "Return original custody scope to its actual holder after bounded NVIDIA integration; no new authority or automatic activation; original owner retained outside explicitly scoped temporary handoff; original owner retained outside explicit scoped repair extension; retained original scope after two-path approval",
+      "status": "active",
+      "acquiredAt": "2026-12-31T11:05:00.329Z",
       "handedOffTo": null,
       "releasedAt": null
     }
