@@ -363,6 +363,12 @@ Released mutation claims remain durable facts even after their detailed session 
 
 ## Command log archive
 
+### Session: char-mathematical-indexed-generator-20261231 — 2026-12-31T11:56:02.942Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
+
+Plain-language summary: Reuse the fourth mathematical indexed boundary recipe; exact predecessor hosted verification is complete.
+
+- Predecessor 9/9 hosted jobs and 90 byte-bound receipts; candidate generated twice with old 0/2 and new 2/2 guard faults. Native recipe source staged within existing Char claim; no generated test change, independent acceptance or hold release. category=crucible-core; repositoryId=1344890806; repository=6076446993/The-Crucible; branch=development. started 2026-12-31T11:56:02.942Z, finished 2026-12-31T11:56:02.942Z, exit 0.
+
 ### Session: char-math-candidate-and-24hour-repair-verification-20261231 — 2026-12-31T11:22:47.387Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
 
 Plain-language summary: Exact generated mathematical boundary candidate reviewed and tested twice; owner 24-hour post-repair deadline preserved in existing automated lanes.
@@ -431,15 +437,6 @@ Plain-language summary: A real continuation run performed no development, so add
 - Immediate automation run, changed-plan readback, exact candidate pilot, focused safety repeats, routing and governance — started 2026-12-31T06:05:34Z, finished 2026-12-31T06:10:54.670Z, exit 0.
 - Actual run 8f0ff8df-21a8-8326-a91a-d8e30e93586e status-only, no implementation. Existing native testing code generates test-only candidate for original test-relevance work ID, 16/16 twice, measured two controls and two real mutant faults, no checkout mutation, sanitized isolated child environment and bounded budget. Single existing Self-Test Ubuntu24 report-only step produces candidate artifacts; no new schedule or source mutation by workflow. Exact final full repeats and actual hosted step remain pending. Original work status/owner/age, all other rows, 150 links and all claims preserved.
 - Explicit repository and branch instruction selected 6076446993/The-Crucible:development. category=crucible-core; repositoryId=1344890806; repository=6076446993/The-Crucible; branch=development.
-
-### Session: char-all-plan-provenance-and-diagnostics-20261231 — 2026-12-31T05:55:18.715Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
-
-Plain-language summary: Linked the existing 75 work records to both original plan sources without changing any work identity or status, and refined synthetic custody tests for metadata and separate key-family failures.
-
-- Verify two original plan populations and current source, native continuity/ownership mapping and actual two synthetic family binding faults, focused repeats — started 2026-12-31T05:51:00Z, finished 2026-12-31T05:55:18.715Z, exit 0.
-- Exact 150 source links, zero missing or ambiguous map entries; independent population authentication and two legacy terminal receipts remain OPEN. Scoped DIAG-008/036 real isolated metadata versus AES-GCM refusal and RAW/VETTED slot distinction; old 0/2 new 2/2 mutation controls. No actual key/custody/production access or operational release. Whole exact suite pending.
-- Explicit repository and branch instruction selected 6076446993/The-Crucible:development. category=crucible-core; repositoryId=1344890806; repository=6076446993/The-Crucible; branch=development.
-
 
 ## Historical mutation accountability
 

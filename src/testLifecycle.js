@@ -476,9 +476,44 @@ const MATHEMATICAL_REFINEMENT_RECIPE=Object.freeze({
 });`,
 });
 
+const INDEXED_BOUNDARY_REFINEMENT_RECIPE=Object.freeze({
+  id:'test-relevance-semantic-indexed-mathematical-boundaries-v4',
+  workId:'test-relevance',
+  testPath:'test/semanticCorroboration.test.js',
+  sourcePath:'src/semanticCorroboration.js',
+  testSha256:'e45ef5223b197cac4b2dd0577c33651db2089fa301a7fe1d6b483108461cee9d',
+  sourceSha256:'7149904f876258c4e1694ee18e18d8f175b0940b39d6fc6ec6afc4368f170630',
+  failureMarker:'indexed grouping is exactly equivalent to the exhaustive first-match algorithm; inclusive index and zero-overlap controls',
+  faultVariants:source=>[
+    ['exclusive-index-threshold',replaceExactly(source,'return shared / (otherTerms + fingerprint.terms.length - shared) >= threshold;','return shared / (otherTerms + fingerprint.terms.length - shared) > threshold;')],
+    ['zero-threshold-indexed',replaceExactly(source,'Number.isFinite(threshold) && threshold > 0','Number.isFinite(threshold) && threshold >= 0')],
+  ],
+  marker:"test('indexed grouping is exactly equivalent to the exhaustive first-match algorithm', () => {",
+  replacement:"test('indexed grouping is exactly equivalent to the exhaustive first-match algorithm; inclusive index and zero-overlap controls', (t) => {",
+  closing:"  for(const minimumOverlap of [0.8,0.74,0.5,0,-1,Number.NaN]) assert.deepEqual(groupCorroborating(entries,{minimumOverlap}),exhaustive(entries,{minimumOverlap}));\n});",
+  controls:`  for(const minimumOverlap of [0.8,0.74,0.5,0,-1,Number.NaN]) assert.deepEqual(groupCorroborating(entries,{minimumOverlap}),exhaustive(entries,{minimumOverlap}));
+  const {measureTestCase}=require('../src/testLifecycle');
+  const pair=[{id:'a',claim:'alpha bravo charlie delta'},{id:'b',claim:'alpha bravo charlie echo'}];
+  const zero=[{id:'a',claim:'alpha bravo charlie delta'},{id:'b',claim:'echo foxtrot golf hotel'}];
+  const exact=groupCorroborating(pair,{minimumOverlap:3/5,minimumTerms:4});
+  const above=groupCorroborating(pair,{minimumOverlap:3/5+0.000001,minimumTerms:4});
+  const atZero=groupCorroborating(zero,{minimumOverlap:0,minimumTerms:4});
+  const positive=groupCorroborating(zero,{minimumOverlap:0.000001,minimumTerms:4});
+  assert.equal(exact.length,1);
+  assert.equal(above.length,2);
+  assert.equal(atZero.length,1);
+  assert.equal(positive.length,2);
+  assert.deepEqual(exact,exhaustive(pair,{minimumOverlap:3/5,minimumTerms:4}));
+  assert.deepEqual(atZero,exhaustive(zero,{minimumOverlap:0,minimumTerms:4}));
+  const measure=(caseId,observed,negativeControl)=>measureTestCase({t,testFile:'test/semanticCorroboration.test.js',hypothesisId:'INDEXED-GROUPING-EXACT-BOUNDARIES',caseId,metric:'group count',unit:'count',operator:'eq',expected:1,observe:()=>observed,negativeControl:()=>negativeControl});
+  measure('inclusive-index-threshold',exact.length,above.length);
+  measure('zero-overlap-without-index',atZero.length,positive.length);
+});`,
+});
+
 // Ordered reviewed recipes on the existing work item. A completed or changed
 // predecessor is never replayed: only exact current bytes can select the next.
-const DEVELOPMENT_RECIPES=Object.freeze([NUMERIC_REFINEMENT_RECIPE,LEXICAL_REFINEMENT_RECIPE,MATHEMATICAL_REFINEMENT_RECIPE]);
+const DEVELOPMENT_RECIPES=Object.freeze([NUMERIC_REFINEMENT_RECIPE,LEXICAL_REFINEMENT_RECIPE,MATHEMATICAL_REFINEMENT_RECIPE,INDEXED_BOUNDARY_REFINEMENT_RECIPE]);
 function replaceExactly(text,from,to){if(text.split(from).length!==2)throw Error('Recipe source anchor absent or ambiguous');return text.replace(from,to);}
 function automatedDevelopmentCandidate({root=process.cwd(),outputDir,claimId}){
   const {execFileSync,spawnSync}=require('node:child_process'),os=require('node:os');
