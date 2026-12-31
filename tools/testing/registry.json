@@ -83,8 +83,8 @@
       "ownerScope": "recovery-p0",
       "code": "tools/testing/signed-recovery-receipt.js",
       "test": "test/signed-recovery-receipt.test.js",
-      "codeSha256": "f0c9d0a8055141c8cb7d1ab9eaa62b290eac971f1a1e84d8e9c82ec3412a441e",
-      "testSha256": "9a20e0e44121c5a673f0e9ac5f54e948e63edc0e0fe777364c988c70037c5074",
+      "codeSha256": "18bbfd3b8c937828008a1484c5ef4f8e9ca976eb6fc3f05bc03d3f891123247c",
+      "testSha256": "a83cda549580fcf6319441b230a4b054301d4618a69c92a9b3c06f4e3c4b7a82",
       "evidenceRequirements": [
         "Independently pinned public verification key",
         "Exact-hash bound signed raw receipt bytes",

@@ -237,9 +237,9 @@
       "branch": "development",
       "reason": "Explicit repository and branch instruction selected 6076446993/The-Crucible:development.",
       "explicitOverride": true,
-      "selectedAt": "2026-12-31T06:39:32.622Z",
+      "selectedAt": "2026-12-31T06:40:01.481Z",
       "promptSha256": "5cb2839202f849a73bc680ffb85dce52365cf01f1e446486314935d72639d5c3",
-      "affectedPathsSha256": "94ba672b6cc5a9947754e5b18f7e92edbf3b4fdada8797fe38966211c972d429"
+      "affectedPathsSha256": "8367c7e2449857057482cc2adb65710e8d3c7881f6bc2ad269ed450c55124417"
     },
     "steps": [
       "FIRST unresolved prerequisite: independently protected versioned escrow and real recovery evidence; only recovery-scoped research, preservation and isolated verification may proceed.",
@@ -255,7 +255,7 @@
     ],
     "status": "active",
     "startedAt": "2026-10-15T19:04:36.000Z",
-    "lastUpdatedAt": "2026-12-31T06:39:32.773Z",
+    "lastUpdatedAt": "2026-12-31T06:40:01.706Z",
     "currentStep": "Scoped #49-03/#49-07 code verified locally; exact native publication and hosted source CI pending. Default workflow remains disabled and main/canonical branch unchanged.",
     "priority": "Preserve candidate-only research boundaries while making human and machine credential risks explicit.",
     "ownership": {
@@ -9056,7 +9056,7 @@
         "tools/testing/signed-recovery-receipt.js",
         "test/signed-recovery-receipt.test.js"
       ],
-      "status": "scope-only",
+      "status": "corrected-awaiting-exact-hosted-proof",
       "base": "b14836186ffe14afd9c6d34c78a55276821b2743",
       "defect": "Existing receipt code erroneously requires 64 hex for native GitHub SHA-1 HEAD; valid 40-character exact revision rejected before signature verification. Manifest remains SHA-256. No independent recovery acceptance.",
       "registryPinApproval": {
@@ -9073,7 +9073,11 @@
         "path": "tools/testing/registry.json",
         "scope": "Only signed-recovery-receipt codeSha256 and testSha256; preserve all other registry fields, pins and read-only/non-promoting authority.",
         "firstFullRun": "1236 cases; 9 registry pin errors; isolated candidate 23/23 passed, no guard weakened"
-      }
+      },
+      "scopeCommit": "28198688bc0b617c5506bcaedbb6af270e4f8de8",
+      "pinScopeCommit": "749a8dc9e9c1f6c8cba9039c7a0c5f4224fea072",
+      "correctedAt": "2026-12-31T06:40:01.706Z",
+      "proof": "Consolidated five original cases to three, eight numeric controls, five deliberate source fault variants caught. First complete candidate 9 expected registry digest refusals, 23/23 isolated integration tests after exact two-value pin correction. Existing read-only tool contract and unrelated registry rows identical. Full exact repeats required; no independent acceptance."
     }
   },
   "handoffNotes": {
