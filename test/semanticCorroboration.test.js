@@ -17,10 +17,22 @@ test('a claim is reduced to polarity, numbers, and content terms', () => {
   assert.ok(!fingerprint.terms.includes('not'), 'polarity is not subject matter');
 });
 
-test('a double negative reads as affirmative rather than negative', () => {
+test('a double negative reads as affirmative rather than negative; contraction and decimal boundaries', (t) => {
   assert.equal(claimFingerprint('The call does not fail.').negated, true);
   assert.equal(claimFingerprint('The call does not never fail.').negated, false);
   assert.equal(claimFingerprint('The call succeeds.').negated, false);
+  const {measureTestCase}=require('../src/testLifecycle');
+  const contracted=claimFingerprint("The call doesn't fail.");
+  const affirmative=claimFingerprint('The call succeeds.');
+  const decimal=claimFingerprint('The timeout lasts 3.5 seconds.');
+  const integer=claimFingerprint('The timeout lasts 3 seconds.');
+  assert.equal(contracted.negated,true);
+  assert.equal(affirmative.negated,false);
+  assert.deepEqual(decimal.numbers,['3.5']);
+  assert.deepEqual(integer.numbers,['3']);
+  const measured=(caseId,observed,negativeControl)=>measureTestCase({t,testFile:'test/semanticCorroboration.test.js',hypothesisId:'FINGERPRINT-LEXICAL-BOUNDARIES',caseId,metric:'preserved fingerprint boundary',unit:'count',operator:'eq',expected:1,observe:()=>observed,negativeControl:()=>negativeControl});
+  measured('contracted-negation',Number(contracted.negated),Number(affirmative.negated));
+  measured('fraction-preserved',Number(decimal.numbers.includes('3.5')),Number(integer.numbers.includes('3.5')));
 });
 
 // The failure that would matter most: two claims that share almost every word and mean
