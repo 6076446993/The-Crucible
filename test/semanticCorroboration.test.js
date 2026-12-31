@@ -92,7 +92,7 @@ test('does not corroborate unrelated claims of the same polarity that share a fe
   assert.match(affirmative.reason, /opposite polarity/);
 });
 
-test('is symmetric and deterministic', () => {
+test('is symmetric and deterministic; exact mathematical acceptance boundaries', (t) => {
   const pairs = [[MAP_A, MAP_B], [MAP_A, MAP_OPPOSITE], [MAP_A, MAP_PARAPHRASE], [MAP_B, 'Something entirely different about network sockets and timeouts.']];
   for (const [left, right] of pairs) {
     const forward = semanticallyCorroborates(left, right);
@@ -101,6 +101,26 @@ test('is symmetric and deterministic', () => {
     const repeat = semanticallyCorroborates(left, right);
     assert.deepEqual(forward, repeat, 'the same input must always give the same result');
   }
+  const {measureTestCase}=require('../src/testLifecycle');
+  const fp=terms=>({negated:false,numbers:[],entities:[],terms});
+  const a=fp(['alpha','bravo','charlie','delta']),b=fp(['alpha','bravo','charlie','echo']);
+  const intersection=new Set(a.terms.filter(x=>b.terms.includes(x))).size;
+  const union=new Set([...a.terms,...b.terms]).size;
+  const exact=intersection/union;
+  assert.equal(exact,3/5);
+  const atThreshold=compareFingerprints(a,b,{minimumOverlap:exact,minimumTerms:4});
+  const aboveThreshold=compareFingerprints(a,b,{minimumOverlap:exact+0.000001,minimumTerms:4});
+  const short=fp(['alpha','bravo','charlie']);
+  const minimum=compareFingerprints(a,a,{minimumOverlap:1,minimumTerms:4});
+  const insufficient=compareFingerprints(short,short,{minimumOverlap:1,minimumTerms:4});
+  assert.equal(atThreshold.overlap,exact);
+  assert.equal(atThreshold.corroborates,true);
+  assert.equal(aboveThreshold.corroborates,false);
+  assert.equal(minimum.corroborates,true);
+  assert.equal(insufficient.corroborates,false);
+  const measure=(caseId,observed,negativeControl)=>measureTestCase({t,testFile:'test/semanticCorroboration.test.js',hypothesisId:'EXACT-MATHEMATICAL-ACCEPTANCE-BOUNDARIES',caseId,metric:'boundary decision',unit:'count',operator:'eq',expected:1,observe:()=>observed,negativeControl:()=>negativeControl});
+  measure('inclusive-jaccard-threshold',Number(atThreshold.corroborates),Number(aboveThreshold.corroborates));
+  measure('inclusive-minimum-term-count',Number(minimum.corroborates),Number(insufficient.corroborates));
 });
 
 // The property that makes a wording judgement acceptable here at all.
