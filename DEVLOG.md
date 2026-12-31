@@ -363,6 +363,12 @@ Released mutation claims remain durable facts even after their detailed session 
 
 ## Command log archive
 
+### Session: char-math-candidate-and-24hour-repair-verification-20261231 — 2026-12-31T11:22:47.387Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
+
+Plain-language summary: Exact generated mathematical boundary candidate reviewed and tested twice; owner 24-hour post-repair deadline preserved in existing automated lanes.
+
+- Real hosted artifact 18325820550 on exact e5acc2813ddcac4c08f2efe66ca267cc3694336c contained the same candidate patch, old 0/2 versus new 2/2 threshold faults, exact 16/16 focused twice. Initial audit across 16 recent native revisions found 15 verified hosted regression checks within 24 hours and one pending. Owner directs failed repair verification to reopen the same original incident and repeat eligible corrected repair until verification. No new worker, schedule, authority, hold release or promotion. category=crucible-core; repositoryId=1344890806; repository=6076446993/The-Crucible; branch=development. started 2026-12-31T11:22:47.387Z, finished 2026-12-31T11:22:47.387Z, exit 0.
+
 ### Session: char-one-file-recovery-preflight-repair-20261231 — 2026-12-31T11:06:02.844Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
 
 Plain-language summary: Move the recovery hold check ahead of both credential-bearing hosted learning proof jobs; no custody read or decrypt on blocked normal execution.
@@ -432,14 +438,6 @@ Plain-language summary: Linked the existing 75 work records to both original pla
 
 - Verify two original plan populations and current source, native continuity/ownership mapping and actual two synthetic family binding faults, focused repeats — started 2026-12-31T05:51:00Z, finished 2026-12-31T05:55:18.715Z, exit 0.
 - Exact 150 source links, zero missing or ambiguous map entries; independent population authentication and two legacy terminal receipts remain OPEN. Scoped DIAG-008/036 real isolated metadata versus AES-GCM refusal and RAW/VETTED slot distinction; old 0/2 new 2/2 mutation controls. No actual key/custody/production access or operational release. Whole exact suite pending.
-- Explicit repository and branch instruction selected 6076446993/The-Crucible:development. category=crucible-core; repositoryId=1344890806; repository=6076446993/The-Crucible; branch=development.
-
-### Session: char-fixed-scope-first-refinement-and-queue-20261231 — 2026-12-31T05:48:40.452Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
-
-Plain-language summary: Refined the first authorized real-corpus tests and built a read-only automated queue that rejects stale evidence, preserves claim ownership and routes through the existing circulation boundary.
-
-- Exact baseline, focused repeats, isolated guard mutations, corrected circulation and matched alternating timing — started 2026-12-31T05:39:00Z, finished 2026-12-31T05:48:40.452Z, exit 0.
-- Real-corpus suite 17→16 (four measured cases, five controls), retained real extraction/corroboration, domain custody, vetting and content-count boundaries. Two actual independent membership-witness omission mutations old 0/2 vs refined 2/2, source restored. Three matched alternating Node24 pairs median CPU 8.252849→6.817228 s (-17.40%), wall 3.991663→3.535124 s (-11.44%), focused only. Existing test lifecycle and repair-learning circulation gateway automate exact repeat/checkout hash/ownership/contested-path audit and read-only ranked candidate queue; current native scope 142 paths, no new source paths outside existing 42 authorization. Three actual guard omission mutants (other owner, contested scope, source hash) detected 3/3; refined test suite twice 13/13, corpus twice 16/16. Corrected first direct brain linkage via existing circulation gateway, ratchet unchanged 57. Actual entry-point then revealed redundant legacy JSON output; corrected dispatch, preserved legacy audit, added measured CLI output test. Two earlier full runs are superseded. Corrected repeats and real queue passed; hardened exact HEAD governance metadata and actual CLI tamper rejection (one additional detected omission). Final exact repeats pending. No production/custody/rights/hold/independent authority.
 - Explicit repository and branch instruction selected 6076446993/The-Crucible:development. category=crucible-core; repositoryId=1344890806; repository=6076446993/The-Crucible; branch=development.
 
 

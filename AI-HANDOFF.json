@@ -222,7 +222,7 @@
   "activePlan": {
     "agent": "char-8ba442d2aafb54ada5f52f8b",
     "objective": "P0 recovery system only: preserve all committed knowledge and source custody across interruption, with independently verified restoration before restart authorization.",
-    "currentPrompt": "Approve one-file recovery preflight repair",
+    "currentPrompt": "Verify then do the remaining. All completed repairs must be verified within 24 hours if a verification fails the repair must be redone until it verifies",
     "executionMode": {
       "mode": "regular/default",
       "agent": "char-8ba442d2aafb54ada5f52f8b",
@@ -237,9 +237,9 @@
       "branch": "development",
       "reason": "Explicit repository and branch instruction selected 6076446993/The-Crucible:development.",
       "explicitOverride": true,
-      "selectedAt": "2026-12-31T11:05:00.071Z",
-      "promptSha256": "54ceda5bd36f0d46b70ce1228aa7c687b40a7ca6729c4ff486d34a80f1feff5b",
-      "affectedPathsSha256": "23e6ca9759d9edbf96d0b2e01aa8a3b5dda1f94dbbbd510478a976ba8e9f9246"
+      "selectedAt": "2026-12-31T11:22:47.188Z",
+      "promptSha256": "a6dd2ce57e128198af7697fe4ecf750d1e3edd63aaa33821d08168c624e28352",
+      "affectedPathsSha256": "59b4690a045853a9b609931e710dd9d6a3f431df08f708b056e61391115ede37"
     },
     "steps": [
       "FIRST unresolved prerequisite: independently protected versioned escrow and real recovery evidence; only recovery-scoped research, preservation and isolated verification may proceed.",
@@ -255,7 +255,7 @@
     ],
     "status": "active",
     "startedAt": "2026-10-15T19:04:36.000Z",
-    "lastUpdatedAt": "2026-12-31T11:06:02.844Z",
+    "lastUpdatedAt": "2026-12-31T11:22:47.387Z",
     "currentStep": "Scoped #49-03/#49-07 code verified locally; exact native publication and hosted source CI pending. Default workflow remains disabled and main/canonical branch unchanged.",
     "priority": "Preserve candidate-only research boundaries while making human and machine credential risks explicit.",
     "ownership": {
@@ -9184,6 +9184,37 @@
       "sourceCandidateSha256": "9935ff4f10da78a7704b2f65d082f97d48417e1dd8df2d3fa0bb478831fc035f",
       "scopeRevision": "fe09452f041632abdf2ebde230d2a185a7198ec1",
       "sourceChange": "Recovery-policy-preflight checks canonical exact development policy before R4-R8 or R2 secret-bearing proof jobs can start; blocked receipt is separate from proof data; no release."
+    },
+    "repairVerification24h20261231": {
+      "at": "2026-12-31T11:22:47.387Z",
+      "ownerDirective": "All completed repairs must be verified within 24 hours if a verification fails the repair must be redone until it verifies",
+      "ownerMessage": "Sentinel_e6b709610a6c819194d062246d918077",
+      "priorPrompt": "Approve one-file recovery preflight repair",
+      "scope": "Existing repair identities, owners and schedules; all completed repair applications have a 24-hour deadline, exact source and measured outcome; failed/missing goes open; redo eligible with changed strategy and verify twice; original age preserved; blocked/overdue escalated, no hold bypass or self-approval.",
+      "initialAudit": {
+        "exactRevisions": 16,
+        "hostedRegressionWithin24Hours": 15,
+        "pendingLatest": 1,
+        "independentAcceptanceOpen": true
+      },
+      "existingAutomations": [
+        "6abfcfc40d248191a0d67302e931ec3e",
+        "6ae40c5f173c8191bffe55ea6f705119",
+        "6b362bd31ccc8191864ec87aa877d5a4"
+      ]
+    },
+    "mathematicalRefinement20261231": {
+      "at": "2026-12-31T11:22:47.387Z",
+      "workId": "test-relevance",
+      "parent": "e5acc2813ddcac4c08f2efe66ca267cc3694336c",
+      "candidatePatchSha256": "4b09b1e706d4382ea0f7322841aa925c40411c3e6b5d3708d63036a3992712eb",
+      "priorHostedArtifact": "18325820550",
+      "priorHostedRun": "52953919450",
+      "focusedPassedTwice": 16,
+      "previousFaultsDetected": 0,
+      "newFaultsDetected": 2,
+      "promotionAuthorized": false,
+      "status": "locally integrated exact candidate; full and hosted verification independently required"
     }
   },
   "handoffNotes": {
