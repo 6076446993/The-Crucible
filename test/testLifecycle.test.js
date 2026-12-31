@@ -302,3 +302,31 @@ test('automated refinement queue binds actual file bytes, repeat and original ow
   fs.writeFileSync(path.join(root,files[0]),'changed bytes');
   measureTestCase({t,testFile:'test/testLifecycle.test.js',hypothesisId:'REPEAT-BOUND-REFINEMENT-QUEUE',caseId:'changed-source-bytes',metric:'refused mismatched checkout',unit:'count',operator:'eq',expected:1,observe:()=>rejected(options),negativeControl:()=>Number(selected.authorizesMutation)});
 });
+
+test('automated development candidate refuses unauthorized, stale and modified governance inputs',t=>{
+  const {automatedDevelopmentCandidate}=require('../src/testLifecycle');
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'crucible-auto-candidate-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+  const testPath='test/semanticCorroboration.test.js',sourcePath='src/semanticCorroboration.js';
+  for(const f of [testPath,sourcePath]){fs.mkdirSync(path.dirname(path.join(root,f)),{recursive:true});fs.copyFileSync(path.resolve(__dirname,'..',f),path.join(root,f));}
+  fs.mkdirSync(path.join(root,'governingDocuments'));
+  const claim={taskId:'owner-scope',owner:{provider:'openai',agent:'fixture-original-owner'},scope:{paths:[testPath],regions:[]},purpose:'isolated synthetic scope',status:'active',acquiredAt:'2026-12-31T00:00:00.000Z',releasedAt:null,handedOffTo:null};
+  const plan={mutationClaims:[claim],workLedger:{items:[{id:'test-relevance',status:'pending',originatedAt:'2026-10-11',owner:'fixture',sourceLinks:[{key:'fixture',revision:'r',locator:'fixture'}]}]}};
+  const files={'AI-HANDOFF.json':plan,'AI-CONFLICTS.json':{conflicts:[]},'governingDocuments/recovery-operation-policy.json':{mode:'recovery-only',permitted:['read-only diagnostics']}};
+  for(const [f,v] of Object.entries(files))fs.writeFileSync(path.join(root,f),JSON.stringify(v));
+  const git=args=>require('node:child_process').execFileSync('git',args,{cwd:root,stdio:['ignore','pipe','pipe']});
+  git(['init','-q']);git(['config','user.name','Synthetic fixture']);git(['config','user.email','[REDACTED_EMAIL]']);git(['config','core.autocrlf','false']);git(['add','.']);git(['commit','-qm','Synthetic candidate ownership']);
+  const run=(claimId,n)=>automatedDevelopmentCandidate({root,claimId,outputDir:path.join(root,'out-'+n)});
+  // If the native exact recipe is superseded, stale is the expected refusal.
+  const originalHash=require('node:crypto').createHash('sha256').update(fs.readFileSync(path.join(root,testPath))).digest('hex');
+  if(originalHash==='9abf165feb37e197218c2a49de8e6705d26eac68fd850f350c262c81e2eb748f')assert.throws(()=>run('other-scope','wrong'),/Explicit active path scope required|Unowned/);
+  else assert.equal(run('other-scope','wrong').status,'stale-recipe');
+  fs.writeFileSync(path.join(root,'AI-HANDOFF.json'),'{}');
+  assert.throws(()=>run('owner-scope','metadata'),/Governance evidence differs/);
+  fs.writeFileSync(path.join(root,'AI-HANDOFF.json'),JSON.stringify(plan));
+  fs.appendFileSync(path.join(root,testPath),'\n// fixture changed\n');git(['add',testPath]);git(['commit','-qm','Changed recipe']);
+  const stale=run('owner-scope','stale');assert.equal(stale.status,'stale-recipe');
+  assert.equal(stale.authorizesMutation,false);assert.equal(stale.authorizesPromotion,false);
+  assert.equal(fs.existsSync(path.join(root,'out-stale','automated-development-candidate.patch')),false);
+  const changed=()=>{try{fs.writeFileSync(path.join(root,'AI-HANDOFF.json'),'{}');run('owner-scope','untrusted');return 0;}catch(e){assert.match(e.message,/Governance evidence differs/);return 1;}};
+  measureTestCase({t,testFile:'test/testLifecycle.test.js',hypothesisId:'AUTOMATED-CANDIDATE-FAIL-CLOSED',caseId:'modified-governance-refused',metric:'ownership refusal',unit:'count',operator:'eq',expected:1,observe:changed,negativeControl:()=>Number(stale.authorizesMutation)});
+});
