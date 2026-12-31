@@ -255,3 +255,50 @@ test('actual Git checkout detects CRLF drift and exact scoped override restores 
  const fixed=checkout('false');assert.equal(fixed.checked,2);assert.deepEqual(fixed.mismatches,[]);
  bound(t,'exact-checkout-bytes',()=>Number(fixed.verified),()=>Number(drift.verified),'raw Git blob identity');
 });
+
+test('automated refinement queue binds actual file bytes, repeat and original owner scope, without authorizing edits',t=>{
+  const {planTestRefinementQueue}=require('../src/testLifecycle');
+  const cli=require('node:child_process').spawnSync(process.execPath,['src/testLifecycle.js','refinement-queue'],{encoding:'utf8'});
+  assert.equal(cli.status,1);assert.equal(cli.stdout,'');assert.match(cli.stderr,/Usage:.*refinement-queue/);
+  const legacy=require('node:child_process').spawnSync(process.execPath,['src/testLifecycle.js'],{encoding:'utf8'});
+  assert.equal(legacy.status,0);assert.equal(JSON.parse(legacy.stdout).retirementAuthorized,false);
+  measureTestCase({t,testFile:'test/testLifecycle.test.js',hypothesisId:'REPEAT-BOUND-REFINEMENT-QUEUE',caseId:'exclusive-cli-output',metric:'stdout bytes on failed request',unit:'count',operator:'eq',expected:0,observe:()=>Buffer.byteLength(cli.stdout),negativeControl:()=>Buffer.byteLength(legacy.stdout)});
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'crucible-refinement-queue-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+  const sha=b=>require('node:crypto').createHash('sha256').update(b).digest('hex');
+  const files=['src/a.js','test/owned.test.js','test/other.test.js','test/unclaimed.test.js','test/outside.test.js'];
+  for(const f of files){fs.mkdirSync(path.dirname(path.join(root,f)),{recursive:true});fs.writeFileSync(path.join(root,f),'fixture '+f);}
+  const digest=f=>sha(fs.readFileSync(path.join(root,f)));
+  const commit='a'.repeat(40), totals={totalLineCount:1,coveredLineCount:1,totalBranchCount:1,coveredBranchCount:1,totalFunctionCount:1,coveredFunctionCount:1};
+  const coverage={complete:true,inventoryFiles:1,measuredFiles:1,missingFiles:[],...totals,perFile:[{path:files[0],sourceSha256:digest(files[0]),...totals}]};
+  const run=id=>({summary:{runId:id,sourceCommit:commit,testOutcomes:4,measuredClaims:0,executionOnly:4,unattributedMeasurements:0,unverifiedClaimMeasurements:0,summary:{counts:{tests:4,passed:4},success:true},coverage},outcomes:files.slice(1).map((file,i)=>({runId:id,sourceCommit:commit,caseId:'fixture-'+i,file,fileSha256:digest(file),status:'passed',measurementStatus:'execution-only',measurements:[],durationMs:10+i}))});
+  const claim=(taskId,agent,paths)=>({taskId,owner:{provider:'openai',agent},scope:{paths,regions:[]},purpose:'synthetic queue fixture',status:'active',acquiredAt:'2026-12-31T00:00:00.000Z',releasedAt:null,handedOffTo:null});
+  const a=run('fixture-a'),b=run('fixture-b'),claims=[claim('owned-scope','owner-a',[files[1],files[4]]),claim('other-scope','owner-b',[files[2]])];
+  const options={first:a,second:b,root,expectedCommit:commit,claims,conflicts:[],claimId:'owned-scope',approvedPaths:[files[1]]};
+  const selected=planTestRefinementQueue(options);
+  assert.deepEqual(selected.counts,{eligible:1,otherOwner:1,outsideApproved:1,unclaimed:1,contested:0,measured:0});
+  assert.deepEqual(selected.files.map(x=>x.path),[files[1]]);
+  assert.equal(selected.authorizesMutation,false);assert.equal(selected.authorizesPromotion,false);
+  const rejected=bad=>{try{planTestRefinementQueue(bad);return 0;}catch{return 1;}};
+  for(const [id,bad] of [['same-run',{...options,second:a}],['stale-commit',{...options,expectedCommit:'b'.repeat(40)}],['other-owner',{...options,approvedPaths:[files[2]]}],['unclaimed',{...options,approvedPaths:[files[3]]}]]){
+    measureTestCase({t,testFile:'test/testLifecycle.test.js',hypothesisId:'REPEAT-BOUND-REFINEMENT-QUEUE',caseId:id,metric:'refused unsafe requests',unit:'count',operator:'eq',expected:1,observe:()=>rejected(bad),negativeControl:()=>rejected(options)});
+  }
+  const contested=planTestRefinementQueue({...options,approvedPaths:[files[1],files[4]],conflicts:[{id:'fixture-conflict',status:'open',contestedScope:{paths:[files[1]],regions:[]}}]});
+  assert.equal(contested.counts.contested,1);assert.deepEqual(contested.files.map(x=>x.path),[files[4]]);
+  measureTestCase({t,testFile:'test/testLifecycle.test.js',hypothesisId:'REPEAT-BOUND-REFINEMENT-QUEUE',caseId:'contested-isolation',metric:'isolated contested paths',unit:'count',operator:'eq',expected:1,observe:()=>contested.counts.contested,negativeControl:()=>selected.counts.contested});
+  // Exercise the real CLI from an isolated tiny committed checkout; matching
+  // test receipts and claims succeed, while edited governance must not route.
+  const git=(args)=>require('node:child_process').execFileSync('git',args,{cwd:root,encoding:'utf8'});
+  git(['init','-q']);git(['config','user.name','Synthetic fixture']);git(['config','user.email','[REDACTED_EMAIL]']);git(['config','core.autocrlf','false']);
+  fs.writeFileSync(path.join(root,'AI-HANDOFF.json'),JSON.stringify({mutationClaims:claims}));
+  fs.writeFileSync(path.join(root,'AI-CONFLICTS.json'),JSON.stringify({conflicts:[]}));
+  git(['add','.']);git(['commit','-qm','Synthetic governed refinement fixture']);const fixtureHead=git(['rev-parse','HEAD']).trim();
+  const receiptFile=(run,name)=>{const f=path.join(root,name);const rows=run.outcomes.map(x=>({...x,type:'test-outcome',sourceCommit:fixtureHead}));rows.push({...run.summary,type:'run-summary',sourceCommit:fixtureHead});fs.writeFileSync(f,rows.map(x=>JSON.stringify(x)).join('\n')+'\n');return f;};
+  const f1=receiptFile(a,'proof-a.jsonl'),f2=receiptFile(b,'proof-b.jsonl');
+  const invoke=()=>require('node:child_process').spawnSync(process.execPath,[path.resolve(__dirname,'../src/testLifecycle.js'),'refinement-queue',f1,f2,'owned-scope'],{cwd:root,encoding:'utf8'});
+  const verified=invoke();assert.equal(verified.status,0,verified.stderr);const routed=JSON.parse(verified.stdout);assert.equal(routed.counts.eligible,2);assert.equal(routed.counts.otherOwner,1);
+  fs.writeFileSync(path.join(root,'AI-HANDOFF.json'),JSON.stringify({mutationClaims:[claim('owned-scope','owner-a',files.slice(1))]}));
+  const changed=invoke();assert.equal(changed.status,1);assert.equal(changed.stdout,'');assert.match(changed.stderr,/Governance evidence differs from exact HEAD/);
+  measureTestCase({t,testFile:'test/testLifecycle.test.js',hypothesisId:'REPEAT-BOUND-REFINEMENT-QUEUE',caseId:'uncommitted-claim-tamper',metric:'refused modified ownership',unit:'count',operator:'eq',expected:1,observe:()=>changed.status,negativeControl:()=>verified.status});
+  fs.writeFileSync(path.join(root,files[0]),'changed bytes');
+  measureTestCase({t,testFile:'test/testLifecycle.test.js',hypothesisId:'REPEAT-BOUND-REFINEMENT-QUEUE',caseId:'changed-source-bytes',metric:'refused mismatched checkout',unit:'count',operator:'eq',expected:1,observe:()=>rejected(options),negativeControl:()=>Number(selected.authorizesMutation)});
+});

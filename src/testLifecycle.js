@@ -208,7 +208,7 @@ function lifecycleAudit({root = process.cwd(), now = Date.now(), maxAgeDays = 30
     retirementAuthorized:false};
 }
 module.exports.lifecycleAudit = lifecycleAudit;
-if (require.main === module) console.log(JSON.stringify(lifecycleAudit(), null, 2));
+if (require.main === module && process.argv[2] !== 'refinement-queue') console.log(JSON.stringify(lifecycleAudit(), null, 2));
 
 // Owner's minimum quality target. Missing empirical data is unknown, not a pass.
 // "Efficiency" is useful nonduplicate measured test executions / all executions;
@@ -314,3 +314,73 @@ function evaluateTestQuality({coverage, outcomes, faultTrials, resourceReceipt, 
 module.exports.evaluateTestQuality=evaluateTestQuality;
 module.exports.isTestSourcePath=isTestSourcePath;
 module.exports.compareTestVerificationRuns=compareTestVerificationRuns;
+
+// Read-only batch selection from two actual, source-bound full runs. This is
+// diagnostic routing, never a claim acquisition or acceptance of test quality.
+function planTestRefinementQueue({first,second,root=process.cwd(),expectedCommit,claims,conflicts,claimId,approvedPaths}) {
+  const repeat=compareTestVerificationRuns(first,second);
+  if(!repeat.verified||repeat.sourceCommit!==expectedCommit)throw Error('Refinement needs two distinct exact-current full receipts: '+repeat.reason);
+  if(!Array.isArray(approvedPaths)||approvedPaths.some(file=>!isTestSourcePath(file)))throw Error('Explicit test-only paths required');
+  const {testRefinementOwnership}=require('./repairLearningGateway');
+  const ownership=testRefinementOwnership({claims,conflicts,claimId,approvedPaths});
+  const approved=new Set(approvedPaths);
+  const base=fs.realpathSync(root),hashes=new Map();
+  function exactHash(relative,expected) {
+    if(relative.split('/').some(p=>!p||p==='.'||p==='..')||path.isAbsolute(relative))throw Error('Unsafe evidence path');
+    const file=path.join(base,...relative.split('/'));
+    if(!hashes.has(relative)){
+      if(!fs.lstatSync(file).isFile()||fs.realpathSync(file)!==file)throw Error('Nonregular or linked evidence path: '+relative);
+      hashes.set(relative,crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex'));
+    }
+    if(hashes.get(relative)!==expected)throw Error('Evidence bytes do not match checkout: '+relative);
+  }
+  const liveSource=fs.readdirSync(path.join(base,'src'),{recursive:true}).filter(x=>typeof x==='string'&&/\.(?:js|cjs|mjs)$/.test(x)).map(x=>'src/'+x.split(path.sep).join('/')).sort();
+  const reported=first.summary.coverage.perFile.map(x=>x.path).sort();
+  if(JSON.stringify(liveSource)!==JSON.stringify(reported))throw Error('Incomplete checkout source inventory');
+  for(const f of first.summary.coverage.perFile)exactHash(f.path,f.sourceSha256);
+  const secondById=new Map(second.outcomes.map(x=>[x.caseId,x]));
+  const counts={eligible:0,otherOwner:0,outsideApproved:0,unclaimed:0,contested:0,measured:0}, byFile=new Map();
+  for(const row of first.outcomes){
+    exactHash(row.file,row.fileSha256);
+    if(row.measurementStatus==='measured-claim'){counts.measured++;continue;}
+    const holder=ownership.ownerOf(row.file);
+    if(holder!==claimId){counts[holder?'otherOwner':'unclaimed']++;continue;}
+    if(!approved.has(row.file)){counts.outsideApproved++;continue;}
+    if(ownership.blocked.has(row.file)){counts.contested++;continue;}
+    counts.eligible++;
+    const paired=secondById.get(row.caseId);
+    const durations=[row.durationMs,paired.durationMs];
+    if(durations.some(x=>typeof x!=='number'||!Number.isFinite(x)||x<0))throw Error('Missing actual timing for '+row.caseId);
+    const group=byFile.get(row.file)||{path:row.file,executionOnly:0,caseIds:[],meanSummedCaseDurationMs:0};
+    group.executionOnly++;group.caseIds.push(row.caseId);group.meanSummedCaseDurationMs+=(durations[0]+durations[1])/2;byFile.set(row.file,group);
+  }
+  const files=[...byFile.values()].map(x=>({...x,caseIds:x.caseIds.sort()})).sort((a,b)=>b.meanSummedCaseDurationMs-a.meanSummedCaseDurationMs||a.path.localeCompare(b.path));
+  return {sourceCommit:expectedCommit,runIds:repeat.runIds,coverageFloor:repeat.coverageFloor,counts,files,rankingBasis:'Mean of two summed individual case durations; not CPU, wall-clock, priority override, or evidence of efficiency.',authorizesMutation:false,authorizesPromotion:false};
+}
+module.exports.planTestRefinementQueue=planTestRefinementQueue;
+
+if(require.main===module&&process.argv[2]==='refinement-queue'){
+  try{
+    const [firstFile,secondFile,claimId]=process.argv.slice(3);
+    if(!firstFile||!secondFile||!claimId)throw Error('Usage: node src/testLifecycle.js refinement-queue <first.jsonl> <second.jsonl> <existing-claim-id>');
+    const root=process.cwd(),git=require('node:child_process').execFileSync,head=git('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim();
+    if(!require('./testMeasurementReporter').verifyCheckoutSourceBytes(root).verified)throw Error('Source/test checkout bytes differ from HEAD');
+    const policyFile=file=>{
+      const bytes=git('git',['show',head+':'+file],{cwd:root,maxBuffer:16*1024*1024});
+      if(!bytes.equals(fs.readFileSync(path.join(root,file))))throw Error('Governance evidence differs from exact HEAD: '+file);
+      return JSON.parse(bytes.toString('utf8'));
+    };
+    const handoff=policyFile('AI-HANDOFF.json');
+    const claim=handoff.mutationClaims.find(x=>x.taskId===claimId&&x.status==='active');
+    if(!claim)throw Error('No active claim');
+    const read=file=>{
+      const rows=fs.readFileSync(file,'utf8').trim().split(/\r?\n/).map(JSON.parse);
+      const summary=rows.filter(x=>x.type==='run-summary');
+      if(summary.length!==1)throw Error('Expected exactly one run summary');
+      return {summary:summary[0],outcomes:rows.filter(x=>x.type==='test-outcome')};
+    };
+    const conflictLedger=policyFile('AI-CONFLICTS.json');
+    const result=planTestRefinementQueue({first:read(firstFile),second:read(secondFile),root,expectedCommit:head,claims:handoff.mutationClaims,conflicts:conflictLedger.conflicts,claimId,approvedPaths:claim.scope.paths.filter(isTestSourcePath)});
+    console.log(JSON.stringify(result,null,2));
+  }catch(error){console.error(error.message);process.exitCode=1;}
+}

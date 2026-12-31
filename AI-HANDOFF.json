@@ -140,7 +140,7 @@
   },
   "sessionPolicy": {
     "recheckGoverningDocuments": "Re-read every file listed in governingDocuments at the start of every session and again any time more than 10 minutes have passed since lastActionAt, even if it is the same agent continuing the same conversation.",
-    "lastActionAt": "2026-12-31T05:38:34.973Z"
+    "lastActionAt": "2026-12-31T05:48:40.452Z"
   },
   "repairSelectionPolicy": {
     "rule": "Always select the correct fix, never the one that merely makes the symptom go away. 'It works now' is not the standard; 'this is the right change, and here is why the alternatives are wrong' is.",
@@ -237,9 +237,9 @@
       "branch": "development",
       "reason": "Explicit repository and branch instruction selected 6076446993/The-Crucible:development.",
       "explicitOverride": true,
-      "selectedAt": "2026-12-31T05:38:34.372Z",
+      "selectedAt": "2026-12-31T05:43:42.676Z",
       "promptSha256": "72e4971b908faa86cf694d90b6f3bc1904fad92669a6fa6ce13a838e1da8856d",
-      "affectedPathsSha256": "94ba672b6cc5a9947754e5b18f7e92edbf3b4fdada8797fe38966211c972d429"
+      "affectedPathsSha256": "5052c8242c759017c5e9a3b4a514b120341c3256fcf30b450e87a586890ba32e"
     },
     "steps": [
       "FIRST unresolved prerequisite: independently protected versioned escrow and real recovery evidence; only recovery-scoped research, preservation and isolated verification may proceed.",
@@ -255,7 +255,7 @@
     ],
     "status": "active",
     "startedAt": "2026-10-15T19:04:36.000Z",
-    "lastUpdatedAt": "2026-12-31T05:38:34.973Z",
+    "lastUpdatedAt": "2026-12-31T05:48:40.452Z",
     "currentStep": "Scoped #49-03/#49-07 code verified locally; exact native publication and hosted source CI pending. Default workflow remains disabled and main/canonical branch unchanged.",
     "priority": "Preserve candidate-only research boundaries while making human and machine credential risks explicit.",
     "ownership": {
@@ -557,7 +557,7 @@
         "detail": "No distinct security principal has restored the live corpus and signed its exact state. No independent gate is set passed."
       }
     ],
-    "nextAction": "Current scoped test backlog: measure exact owner-approved 100 test-only files in bounded batches; automate read-only proof and prioritization using existing test cadence, never weaken full matrix or independently approve release.",
+    "nextAction": "Run actual full exact repeats and read-only automated queue; continue remaining oldest eligible fixed test-only backlog; no source scope extension, other owner handoff or governance change.",
     "evidenceReferences": {
       "plan": "Owner-supplied ChatGPT share 6aa654ab-27f4-83ea-857d-a81324160ea6, title 'Work Refresh Probe 6:04', 726 messages spanning 2026-09-07 to 2026-09-13.",
       "mergedPromotion": "Pull request 19 merged 2026-09-15T09:29Z; main is 8162707."
@@ -8772,7 +8772,22 @@
         "verification": "Two exact prior original run receipts, 1140 case IDs and source hashes independently joined against current native claims, identical buckets. Previous 42 paths complete; all nine hosted jobs and 90 original receipts verified.",
         "next": "Use native measurement receipts and matched repeat comparators to automatically rank and audit eligible backlog; fix test quality in attended, exact-scoped development batches; prioritize P0 prerequisites and oldest work, no unattended writes or other owner mutation.",
         "status": "open",
-        "evidenceRef": "https://drive.google.com/file/d/1-Ai7BqoTfXibV12DMSCRbgIwJYzx-v3r/view"
+        "evidenceRef": "https://drive.google.com/file/d/1-Ai7BqoTfXibV12DMSCRbgIwJYzx-v3r/view",
+        "currentBatch": {
+          "at": "2026-12-31T05:48:40.452Z",
+          "base": "28daf77722cb12946fb1aec97bda42238bfafa27",
+          "paths": [
+            "src/repairLearningGateway.js",
+            "src/testLifecycle.js",
+            "test/testLifecycle.test.js",
+            "test/realCorpusLearning.test.js",
+            "AI-HANDOFF.json",
+            "DEVLOG.md"
+          ],
+          "status": "awaiting-verification",
+          "details": "Real-corpus suite 17→16 (four measured cases, five controls), retained real extraction/corroboration, domain custody, vetting and content-count boundaries. Two actual independent membership-witness omission mutations old 0/2 vs refined 2/2, source restored. Three matched alternating Node24 pairs median CPU 8.252849→6.817228 s (-17.40%), wall 3.991663→3.535124 s (-11.44%), focused only. Existing test lifecycle and repair-learning circulation gateway automate exact repeat/checkout hash/ownership/contested-path audit and read-only ranked candidate queue; current native scope 142 paths, no new source paths outside existing 42 authorization. Three actual guard omission mutants (other owner, contested scope, source hash) detected 3/3; refined test suite twice 13/13, corpus twice 16/16. Corrected first direct brain linkage via existing circulation gateway, ratchet unchanged 57. Full exact double verification and actual CLI queue pending before publication. No production/custody/rights/hold/independent authority. Actual entry-point readback found the legacy audit printed another JSON object before the queue. Corrected exclusive subcommand dispatch, preserved legacy audit and added measured CLI output rejection/positive control; two earlier exact local runs passed 1236/1236 but the CLI output was not a valid single JSON object and are not final proof. Re-run corrected exact tree twice. Next two exact repeats 1236/1236, 101 measured, 1135 execution-only, valid single JSON actual queue 741 eligible/394 other-owner/zero other categories. Strengthened actual CLI to bind AI-HANDOFF and AI-CONFLICTS bytes to exact Git HEAD; real subprocess fixture proves valid JSON routing and refuses uncommitted claim replacement, corrected guard omission detected. Final exact repeats pending; prior run evidence retained.",
+          "next": "Run two complete exact source-bound receipts, verify native CLI queue and source/test raw bytes, compare repeats, validate custody/ownership/CI. Continue bounded batches with existing tasks."
+        }
       }
     },
     "perplexityHoldScope20261230": {
