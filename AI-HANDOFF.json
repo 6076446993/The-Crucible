@@ -231,55 +231,15 @@
       "distinction": "Execution mode is separate from agent identity and workflow."
     },
     "taskRouting": {
-      "status": "ready",
       "category": "crucible-core",
       "repositoryId": 1344890806,
       "repository": "6076446993/The-Crucible",
       "branch": "development",
-      "nextBranch": null,
-      "access": "write",
       "reason": "Explicit repository and branch instruction selected 6076446993/The-Crucible:development.",
-      "evidence": {
-        "paths": [
-          {
-            "file": "AI-HANDOFF.json",
-            "categories": []
-          },
-          {
-            "file": "DEVLOG.md",
-            "categories": []
-          },
-          {
-            "file": ".github/workflows/hosted-learning-proof.yml",
-            "categories": [
-              "crucible-core"
-            ]
-          }
-        ],
-        "promptTerms": [],
-        "projectTerms": [],
-        "explicit": {
-          "branch": "development",
-          "repository": "6076446993/The-Crucible"
-        }
-      },
-      "requiresQuestion": false,
-      "current": {
-        "repository": "6076446993/The-Crucible",
-        "branch": "development",
-        "detachedAtExactTip": false
-      },
-      "record": {
-        "category": "crucible-core",
-        "repositoryId": 1344890806,
-        "repository": "6076446993/The-Crucible",
-        "branch": "development",
-        "reason": "Explicit repository and branch instruction selected 6076446993/The-Crucible:development.",
-        "explicitOverride": true,
-        "selectedAt": "2026-12-31T11:05:00.071Z",
-        "promptSha256": "54ceda5bd36f0d46b70ce1228aa7c687b40a7ca6729c4ff486d34a80f1feff5b",
-        "affectedPathsSha256": "23e6ca9759d9edbf96d0b2e01aa8a3b5dda1f94dbbbd510478a976ba8e9f9246"
-      }
+      "explicitOverride": true,
+      "selectedAt": "2026-12-31T11:05:00.071Z",
+      "promptSha256": "54ceda5bd36f0d46b70ce1228aa7c687b40a7ca6729c4ff486d34a80f1feff5b",
+      "affectedPathsSha256": "23e6ca9759d9edbf96d0b2e01aa8a3b5dda1f94dbbbd510478a976ba8e9f9246"
     },
     "steps": [
       "FIRST unresolved prerequisite: independently protected versioned escrow and real recovery evidence; only recovery-scoped research, preservation and isolated verification may proceed.",
@@ -295,7 +255,7 @@
     ],
     "status": "active",
     "startedAt": "2026-10-15T19:04:36.000Z",
-    "lastUpdatedAt": "2026-12-31T11:05:00.329Z",
+    "lastUpdatedAt": "2026-12-31T11:06:02.844Z",
     "currentStep": "Scoped #49-03/#49-07 code verified locally; exact native publication and hosted source CI pending. Default workflow remains disabled and main/canonical branch unchanged.",
     "priority": "Preserve candidate-only research boundaries while making human and machine credential risks explicit.",
     "ownership": {
@@ -9220,8 +9180,10 @@
         "sessionId": "01a15f5f-9f1a-71eb-bf6d-31d0462920e7"
       },
       "existingCharClaim": "char-test-refinement-proof-20261228",
-      "status": "scope-approved; source candidate verified twice; no production or custody release",
-      "sourceCandidateSha256": "9935ff4f10da78a7704b2f65d082f97d48417e1dd8df2d3fa0bb478831fc035f"
+      "status": "source candidate implemented locally; hosted and independent verification pending",
+      "sourceCandidateSha256": "9935ff4f10da78a7704b2f65d082f97d48417e1dd8df2d3fa0bb478831fc035f",
+      "scopeRevision": "fe09452f041632abdf2ebde230d2a185a7198ec1",
+      "sourceChange": "Recovery-policy-preflight checks canonical exact development policy before R4-R8 or R2 secret-bearing proof jobs can start; blocked receipt is separate from proof data; no release."
     }
   },
   "handoffNotes": {
