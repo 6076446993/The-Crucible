@@ -222,7 +222,7 @@
   "activePlan": {
     "agent": "char-8ba442d2aafb54ada5f52f8b",
     "objective": "P0 recovery system only: preserve all committed knowledge and source custody across interruption, with independently verified restoration before restart authorization.",
-    "currentPrompt": "The recovery hold cant be indefinitely we need to clear it eventually that also needs to be part of this work so we can actually have our systems learn",
+    "currentPrompt": "Approve two-file receipt repair",
     "executionMode": {
       "mode": "regular/default",
       "agent": "char-8ba442d2aafb54ada5f52f8b",
@@ -237,9 +237,9 @@
       "branch": "development",
       "reason": "Explicit repository and branch instruction selected 6076446993/The-Crucible:development.",
       "explicitOverride": true,
-      "selectedAt": "2026-12-31T06:27:25.968Z",
-      "promptSha256": "9c31fa264c4f766559e801398fedc19d34ec3ff627faa43c97ee07f787b16f2d",
-      "affectedPathsSha256": "0dccd508066e3b9ecd5b0d78c2f6f51989d4af6938bf048818027510d6e92101"
+      "selectedAt": "2026-12-31T06:35:19.482Z",
+      "promptSha256": "3a522b24da786d3abc3544dcdaa185732cdfd5a1e7f118de5f1ca03e7adfc48c",
+      "affectedPathsSha256": "94ba672b6cc5a9947754e5b18f7e92edbf3b4fdada8797fe38966211c972d429"
     },
     "steps": [
       "FIRST unresolved prerequisite: independently protected versioned escrow and real recovery evidence; only recovery-scoped research, preservation and isolated verification may proceed.",
@@ -255,7 +255,7 @@
     ],
     "status": "active",
     "startedAt": "2026-10-15T19:04:36.000Z",
-    "lastUpdatedAt": "2026-12-31T06:27:26.170Z",
+    "lastUpdatedAt": "2026-12-31T06:35:40.177Z",
     "currentStep": "Scoped #49-03/#49-07 code verified locally; exact native publication and hosted source CI pending. Default workflow remains disabled and main/canonical branch unchanged.",
     "priority": "Preserve candidate-only research boundaries while making human and machine credential risks explicit.",
     "ownership": {
@@ -408,12 +408,14 @@
         "test/externalAiFirewall.test.js",
         "test/languageHypothesisVariables.test.js",
         "test/offlineGpuGate.test.js",
-        "src/learningPipelineMonitor.js"
+        "src/learningPipelineMonitor.js",
+        "tools/testing/signed-recovery-receipt.js",
+        "test/signed-recovery-receipt.test.js"
       ],
-      "rule": "Owner requested required learning pipeline repair. Extend existing claim only to previously unclaimed monitor source; original-owner orchestrator, Worker and Oversight remain unchanged.",
+      "rule": "Owner approved exact two-file receipt verifier repair; existing original owner retains 27 paths and recovery/custody authority; no new worker, key operations or promotion.",
       "currentAuthorizedExecution": "char-8ba442d2aafb54ada5f52f8b",
       "previousAuthorizedExecution": "char-8ba442d2aafb54ada5f52f8b",
-      "ownerOrderAt": "2026-12-31T06:20:48.787Z"
+      "ownerOrderAt": "2026-12-31T06:35:40.177Z"
     },
     "trustedBoundary": {
       "commit": "259cf60ce2fc9127a2a8277df172dff39d3b59a0",
@@ -8963,10 +8965,21 @@
       "scope": "report-only monitor; do not dispatch proof during hold or infer healthy from timestamps. Orchestrator process receipt and distinct authenticated Oversight receipt must bind exact run/attempt/SHA/export digest, then proof exact vetted lineage. No native independent trust adapter or signer created. Current live monitor main workflow checks out development, so fail-closed source correction is intentional under owner request; no workflow/main/keys/custody/promotion/other-claim change.",
       "status": "scope-only",
       "next": "Publish this exact scope record; isolated test and repair source monitor only; verify actual scheduled monitor readback and keep original independent verification blocked until native owner provides exact authenticated anchor.",
-      "state": "isolated-fixed-awaiting-native-verification",
+      "state": "live-monitor-diagnostic-verified",
       "correctedAt": "2026-12-31T06:27:26.170Z",
       "scopeCommit": "ce53cadc58cddbb2e47bb47d0ff41239c01a16d9",
-      "proof": "Existing monitor now GET only, reports all three stages independently including access errors, policy first; exact run/attempt/head and worker export/output lineage, separate authenticator identities and key fingerprints, actual signed synthetic fixtures; no live receipt verifier adapter and no dispatch authority. Old chronological false-green and dispatch reproduced. Actual six source guard mutations detected (hold, exact run identity, distinct signer, signed parent link, vetted proof input, independent reads); three focused tests passed twice. No real credentials, no independent acceptance, no workflow or main edits. Full exact repeats pending."
+      "proof": "Existing monitor now GET only, reports all three stages independently including access errors, policy first; exact run/attempt/head and worker export/output lineage, separate authenticator identities and key fingerprints, actual signed synthetic fixtures; no live receipt verifier adapter and no dispatch authority. Old chronological false-green and dispatch reproduced. Actual six source guard mutations detected (hold, exact run identity, distinct signer, signed parent link, vetted proof input, independent reads); three focused tests passed twice. No real credentials, no independent acceptance, no workflow or main edits. Full exact repeats pending.",
+      "liveRun": {
+        "runId": 52916430550,
+        "jobId": 163825951324,
+        "development": "b14836186ffe14afd9c6d34c78a55276821b2743",
+        "conclusion": "success",
+        "state": "recovery-held",
+        "code": "OPS-0049",
+        "pipelineHealthy": false,
+        "authorizesDispatch": false,
+        "independentOversightNeedsReview": true
+      }
     },
     "recoveryClearanceContinuation20261231": {
       "at": "2026-12-31T06:27:26.170Z",
@@ -9015,6 +9028,25 @@
       "renderLead": "Current existing My Workspace ai-collaboration service name-only readback confirms CRUCIBLE_SOURCE_BUNDLE_KEY, Crucible-raw-custody, The-Crucible-source-bundle present; not key possession or match, no values read.",
       "automated": "Existing orchestration/Failure Auto-Repair/independent Oversight: observe exact prerequisites and new candidate disposition, not retry unchanged held failures; only verified existing secure controller executes registered recovery operation.",
       "next": "Owner/original custodian secure executor and independent protected versioned escrow proof first; continue other scope-safe evidence and repair work; no fabricated independent acceptance."
+    },
+    "receiptRepair20261231": {
+      "ownerMessage": "Sentinel_3b445e9f70d88191a3373cc4746f6541",
+      "ownerWords": "Approve two-file receipt repair",
+      "approvedAt": "2026-12-31T06:28:22Z",
+      "recordedAt": "2026-12-31T06:35:40.177Z",
+      "priorPrompt": "The recovery hold cant be indefinitely we need to clear it eventually that also needs to be part of this work so we can actually have our systems learn",
+      "priorOwnerClaim": "owner-transfer-20261022-2d32551ea5e1",
+      "originalAcquiredAt": "2026-10-22T00:18:07.409Z",
+      "retainedClaim": "owner-transfer-20261022-2d32551ea5e1-retained-20261231",
+      "retainedPathCount": 27,
+      "charClaim": "char-test-refinement-proof-20261228",
+      "paths": [
+        "tools/testing/signed-recovery-receipt.js",
+        "test/signed-recovery-receipt.test.js"
+      ],
+      "status": "scope-only",
+      "base": "b14836186ffe14afd9c6d34c78a55276821b2743",
+      "defect": "Existing receipt code erroneously requires 64 hex for native GitHub SHA-1 HEAD; valid 40-character exact revision rejected before signature verification. Manifest remains SHA-256. No independent recovery acceptance."
     }
   },
   "handoffNotes": {
@@ -12952,10 +12984,10 @@
         "regions": []
       },
       "purpose": "Continue existing owner-requested P0 workshop/Testing Organ adapter; no new runner or activation authority.",
-      "status": "active",
+      "status": "released",
       "acquiredAt": "2026-10-22T00:18:07.409Z",
-      "handedOffTo": null,
-      "releasedAt": null
+      "handedOffTo": "char-test-refinement-proof-20261228",
+      "releasedAt": "2026-12-31T06:35:40.177Z"
     },
     {
       "taskId": "owner-transfer-20261022-1b70d767d3ea",
@@ -13569,7 +13601,9 @@
           "test/externalAiFirewall.test.js",
           "test/languageHypothesisVariables.test.js",
           "test/offlineGpuGate.test.js",
-          "src/learningPipelineMonitor.js"
+          "src/learningPipelineMonitor.js",
+          "tools/testing/signed-recovery-receipt.js",
+          "test/signed-recovery-receipt.test.js"
         ],
         "regions": []
       },
@@ -13578,6 +13612,51 @@
       "acquiredAt": "2026-12-28T15:52:23.826Z",
       "releasedAt": null,
       "handedOffTo": null
+    },
+    {
+      "taskId": "owner-transfer-20261022-2d32551ea5e1-retained-20261231",
+      "owner": {
+        "provider": "openai",
+        "agent": "01a15f5f-9f1a-71eb-bf6d-31d0462920e7",
+        "sessionId": "01a15f5f-9f1a-71eb-bf6d-31d0462920e7"
+      },
+      "scope": {
+        "paths": [
+          "src/repairWorkshop.js",
+          "src/orchestratorToolBuilder.js",
+          "src/testingToolSuite.js",
+          "src/recoveryTestIntegration.js",
+          "tools/testing/registry.json",
+          "fixtures/key-lineage-fix.patch",
+          "fixtures/historical-key-registry-history.json",
+          "test/repairWorkshop.test.js",
+          "test/recoveryTestIntegration.test.js",
+          "test/testing-tool-suite.test.js",
+          "tools/testing/historical-key-readiness.js",
+          "test/historical-key-readiness.test.js",
+          "tools/testing/key-workflow-order.js",
+          "test/key-workflow-order.test.js",
+          "tools/testing/recovery-proof-readiness.js",
+          "test/recovery-proof-readiness.test.js",
+          "tools/testing/key-lineage-patch-audit.js",
+          "test/key-lineage-patch-audit.test.js",
+          "tools/testing/repair-regression-evidence.js",
+          "test/repair-regression-evidence.test.js",
+          "src/testingOrgan.js",
+          "test/testingOrgan.test.js",
+          "fixtures/key-lineage-fix.json",
+          "test/fixtures/key-lineage-fix.json",
+          "test/fixtures/historical-key-registry-history.json",
+          "test/.gitattributes",
+          "tools/testing/.gitattributes"
+        ],
+        "regions": []
+      },
+      "purpose": "Continue existing owner-requested P0 workshop/Testing Organ adapter; no new runner or activation authority.",
+      "status": "active",
+      "acquiredAt": "2026-12-31T06:35:40.177Z",
+      "handedOffTo": null,
+      "releasedAt": null
     }
   ],
   "ownerDecisions": [
@@ -13783,6 +13862,18 @@
       "scope": [
         "src/learningPipelineMonitor.js",
         "test/learningPipelineMonitor.test.js"
+      ],
+      "authorizesPromotion": false
+    },
+    {
+      "recordedAt": "2026-12-31T06:35:40.177Z",
+      "mandate": "Scoped P0 receipt repair",
+      "decision": "Release previous 29-path claim record intact, retain 27 paths under original same owner/session and transfer two exact paths to current Char claim (143→145). Signature context only, no independent acceptance or key custody.",
+      "ownerWords": "Approve two-file receipt repair",
+      "ownerMessage": "Sentinel_3b445e9f70d88191a3373cc4746f6541",
+      "scope": [
+        "tools/testing/signed-recovery-receipt.js",
+        "test/signed-recovery-receipt.test.js"
       ],
       "authorizesPromotion": false
     }

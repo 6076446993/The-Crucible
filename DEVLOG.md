@@ -317,6 +317,8 @@ Plain-language summary: The Crucible PR monitor is now the aggregate PR gate wit
 
 ## Released mutation claim accountability
 
+- owner-transfer-20261022-2d32551ea5e1 — released 2026-12-31T06:35:40.177Z; 27 paths retained in owner-transfer-20261022-2d32551ea5e1-retained-20261231 with same owner; exactly two paths transferred per owner approval.
+
 This section is intentionally outside the bounded Command log archive. Released ownership records remain auditable after their original session is pruned; pruning a session does not retire or delete the mutation-claim record.
 
 - `multi-ai-coordination` — anthropic — released 2026-09-03T18:05:00Z.
@@ -354,6 +356,14 @@ Released mutation claims remain durable facts even after their detailed session 
 - ci-snapshot-reference-repair-20260929 — full original record retained in pre-prune DEVLOG history/Archive; indexed here for shallow hosted checkouts.
 
 ## Command log archive
+
+### Session: char-receipt-repair-scope-20261231 — 2026-12-31T06:35:40.177Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
+
+Plain-language summary: Recorded the owner-approved two-file receipt verifier repair, preserving all remaining original ownership.
+
+- Exact approval, scope and live monitor readback — started 2026-12-31T06:28:22Z, finished 2026-12-31T06:35:40.177Z, exit 0.
+- Original claim owner-transfer-20261022-2d32551ea5e1 released with 29-path record intact; successor owner-transfer-20261022-2d32551ea5e1-retained-20261231 under same original owner retains 27; two paths transferred to existing Char claim 143→145. Existing monitor actually ran 52916430550 and reported recovery-held, false health, no dispatch, and independent Oversight review. No key, policy, custody, source or production changes from scope commit.
+- Explicit repository and branch instruction selected 6076446993/The-Crucible:development. category=crucible-core; repositoryId=1344890806; repository=6076446993/The-Crucible; branch=development.
 
 ### Session: char-learning-monitor-and-recovery-completion-20261231 — 2026-12-31T06:27:26.170Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
 
@@ -429,15 +439,6 @@ Plain-language summary: Recorded the owner's exact two-file permission to repair
 - Owner explicitly approved exact two-file P0 repair scope at 2026-12-30 13:51:36 EST. Existing Char claim extended by exactly src/automatedPerplexityResearchCli.js and test/automatedPerplexityResearch.test.js; original prior scope retained in checkpoint, released historical claim records retained. Other claimant controls, all 75 work ledger records, original ages and owners, P0 recovery-only restrictions, rights, independent Oversight and production authority unchanged. Scope-only publication must precede isolated source repair; no source, provider, key, queue or workflow effects in this commit.
 - Explicit repository and branch instruction selected 6076446993/The-Crucible:development. category=crucible-core; repositoryId=1344890806; repository=6076446993/The-Crucible; branch=development.
 
-### Session: char-followup-controls-20261230 — 2026-12-30T18:40:26.573Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
-
-Plain-language summary: Consolidated isolated documentation, owner intake, advisory and repair-learning verification with actual controlled outcomes and proved that refined tests detect an omitted schema guard.
-
-- Exact checkout, focused tests, deliberately altered source guard comparison and alternating cost trials — started 2026-12-30T18:38:00Z, finished 2026-12-30T18:40:26.573Z, exit 0.
-- Exact native predecessor 24bb8dd5cfa4ce62eb4584b1217d44777ce9fb47. Existing scoped doc synchronization, owner intake, diagnostic council and repair learning tests consolidated from 22 to 12 focused cases; all original behavior assertions retained, 9 newly measured groups/cases, 19 fewer execution-only tests in scope. Controlled actual inputs exercise documentation drift/missing markers, isolated deduplication and refusal/queue lock, advisory authority denial, repair activity hold and prevention mapping schema. Deliberately removed actual preventionCandidateCli schema-version guard in isolated local source: old test suite passes, new test suite detects fault, source restored exactly. Repair workflow textual controls are static policy proof, not hosted runtime. Five paired scope timings median CPU 4013.798 to 4552.485 ms and wall 1669.543 to 1821.897 ms, higher cost; no resource efficiency improvement claimed. Global 99% targets remain open. No live custody mutation or rights, P0 or production permission change.
-- Independent review caught strict directive displacement; restored directive prologue, and reused already observed owner admission/refusal and advisory results rather than repeating those operations, preserving original assertions. Original first candidate full 1238/1238 with 90 measured, 363 controls is historical only; interrupted second run. Corrected five alternating pairs against exact native predecessor median CPU 3859.973 to 4075.338 ms (+5.58%), wall 1651.305 to 1665.633 ms (+0.87%), so no efficiency gain. Corrected exact whole suite must run twice.
-- All 75 owner identities and statuses, recovery holds and independent governance preserved.
-- Explicit repository and branch instruction selected 6076446993/The-Crucible:development. category=crucible-core; repositoryId=1344890806; repository=6076446993/The-Crucible; branch=development.
 
 ## Historical mutation accountability
 
