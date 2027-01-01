@@ -140,7 +140,7 @@
   },
   "sessionPolicy": {
     "recheckGoverningDocuments": "Re-read every file listed in governingDocuments at the start of every session and again any time more than 10 minutes have passed since lastActionAt, even if it is the same agent continuing the same conversation.",
-    "lastActionAt": "2026-12-31T15:35:33.055Z"
+    "lastActionAt": "2027-01-01T18:23:00Z"
   },
   "repairSelectionPolicy": {
     "rule": "Always select the correct fix, never the one that merely makes the symptom go away. 'It works now' is not the standard; 'this is the right change, and here is why the alternatives are wrong' is.",
@@ -9251,6 +9251,24 @@
       "status": "attended exact test-only candidate applied locally under existing claim; full and hosted verification pending",
       "independentAcceptance": false,
       "promotionAuthorized": false
+    },
+    "scopedSchedulerCanonicalRepair20270101": {
+      "ownerApproval": "Sentinel_8523dcf24b4081918c95c6736c913c5c",
+      "at": "2027-01-01T18:17:05Z",
+      "claim": "char-test-refinement-proof-20261228",
+      "schedulerAdditionalPath": ".github/workflows/dispatch-learning-schedules.yml",
+      "mainBase": "d14459aafc428cc490d7e82b6a104d642efe3338",
+      "candidateTree": "d195501235a121813d346273057ae7d6cf115550",
+      "sourcePaths": [
+        ".github/workflows/dispatch-learning-schedules.yml",
+        ".github/workflows/canonical-snapshot.yml",
+        "TASK-ROUTING.json",
+        "src/taskRoutingCli.js",
+        "test/taskRouting.test.js",
+        "test/workflow.test.js"
+      ],
+      "results": "22/22 scheduler controls twice; original 0/3 held cases. Focused 54/54 twice. Independent read-only 7/7 exact canonical controls; scheduler residual model-pointer target preflight required before normal-mode claim. Protected main release not applied.",
+      "ownerDirection": "Monitoring must queue executable Auto-Repair; existing private register REPAIR-QUEUE keys preserve original age and custody. No P0 release."
     }
   },
   "handoffNotes": {
@@ -13809,7 +13827,8 @@
           "tools/testing/signed-recovery-receipt.js",
           "test/signed-recovery-receipt.test.js",
           "tools/testing/registry.json",
-          ".github/workflows/hosted-learning-proof.yml"
+          ".github/workflows/hosted-learning-proof.yml",
+          ".github/workflows/dispatch-learning-schedules.yml"
         ],
         "regions": []
       },
