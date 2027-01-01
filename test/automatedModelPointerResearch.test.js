@@ -240,3 +240,44 @@ test('SI R3 sandbox measures governed admission of the logged academic source se
   assert.ok(held.every((item) => item.classification === 'Insufficient Evidence'));
 });
 
+
+test('canonical held discovery never creates a queue or calls the model, for both stable repository aliases', async t=>{
+  const {measureTestCase}=require('../src/testLifecycle');
+  const base=fs.mkdtempSync(path.join(os.tmpdir(),'pointer-hold-boundary-'));
+  t.after(()=>fs.rmSync(base,{recursive:true,force:true}));
+  const aliases=['github:6076446993/The-Crucible','github:jonathanblunt1214-lgtm/The-Crucible'];
+  for(let i=0;i<aliases.length;i++){
+    for(const command of ['init','run']){
+      const dir=path.join(base,i+'-'+command),queue=path.join(dir,'queue.json');
+      const env={CRUCIBLE_LEARNING_PROJECT_ID:aliases[i],CRUCIBLE_LEARNING_ROOT:dir,CRUCIBLE_SOURCE_QUEUE:queue,NVIDIA_NIM_API_KEY:'test-key',NVIDIA_NIM_MODEL:'test-model'};
+      let calls=0,err=null;
+      const client={search:async()=>{calls++;return {citations:[],searchedAt:'2027-01-01T00:00:00Z',provider:'nvidia-nim',providerKind:MODEL_POINTER_PROVIDER_KIND,model:'test-model',promptSha256:HASH,responseSha256:HASH};}};
+      try{await runCli([command,'JavaScript'],env,()=>{}, {client});}catch(e){err=e;}
+      const denied=Boolean(err&&/OPS-0049/.test(err.message));
+      measureTestCase({t,testFile:'test/automatedModelPointerResearch.test.js',hypothesisId:'POINTER-RECOVERY-HOLD',caseId:i+'-'+command,metric:'early gate refusal before writes and model calls',unit:'count',operator:'eq',expected:1,observe:()=>Number(denied&&!fs.existsSync(dir)&&calls===0),negativeControl:()=>Number(!denied||fs.existsSync(dir)||calls>0)});
+    }
+  }
+});
+
+test('workflow policy gate checks current exact revision before normal provider or queue access', async t=>{
+  const vm=require('node:vm'),{measureTestCase}=require('../src/testLifecycle');
+  const original=fs.readFileSync(path.join(__dirname,'..','.github/workflows/model-pointer-research.yml'),'utf8');
+  const script=original.split("<<'POLICY'\n")[1].split('\n          POLICY')[0].split('\n').map(l=>l.slice(10)).join('\n');
+  const sha='e'.repeat(40),repo='6076446993/The-Crucible',baseEnv={GITHUB_REPOSITORY:repo,GITHUB_REPOSITORY_ID:'1344890806',GITHUB_REF:'refs/heads/development',GITHUB_SHA:sha,GH_TOKEN:'fixture'};
+  const normal={schemaVersion:1,repository:repo,branch:'development',mode:'normal',independentRecoveryAccepted:true,normalWorkResumptionAuthorized:true};
+  const ref={ref:'refs/heads/development',object:{type:'commit',sha}};
+  async function check({env=baseEnv,policy=normal,head=ref,refOK=true,policyOK=true}={}){
+    let result={exitCode:0,gets:0};
+    const ctx={process:{env,exitCode:0},console:{log:()=>{},error:()=>{}},fetch:async url=>{result.gets++;return url.includes('/git/ref/')?{ok:refOK,json:async()=>head}:{ok:policyOK,json:async()=>policy}}};
+    await vm.runInNewContext(script,ctx);result.exitCode=ctx.process.exitCode;return result;
+  }
+  const good=await check();
+  const cases=[['recovery-only',{policy:{...normal,mode:'recovery-only'}}],['no-independent',{policy:{...normal,independentRecoveryAccepted:false}}],['no-owner',{policy:{...normal,normalWorkResumptionAuthorized:false}}],['wrong-schema',{policy:{...normal,schemaVersion:2}}],['wrong-repo',{env:{...baseEnv,GITHUB_REPOSITORY:'else/other'}}],['wrong-id',{env:{...baseEnv,GITHUB_REPOSITORY_ID:'1'}}],['wrong-ref',{env:{...baseEnv,GITHUB_REF:'refs/heads/main'}}],['moving-head',{head:{...ref,object:{type:'commit',sha:'b'.repeat(40)}}}],['ref-unavailable',{refOK:false}],['policy-unavailable',{policyOK:false}]];
+  for(const [caseId,input] of cases){const x=await check(input);measureTestCase({t,testFile:'test/automatedModelPointerResearch.test.js',hypothesisId:'POINTER-WORKFLOW-POLICY-BOUNDARY',caseId,metric:'normal eligibility versus refused control',unit:'count',operator:'eq',expected:1,observe:()=>Number(good.exitCode===0&&good.gets===2),negativeControl:()=>Number(x.exitCode===0)});}
+  const discover=original.slice(original.indexOf('  discover:'),original.indexOf('  nvidia-acceptance:'));
+  assert.match(discover,/needs: recovery-policy-preflight/);
+  assert.match(discover,/ref: \$\{\{ github.sha \}\}/);
+  assert.doesNotMatch(discover.slice(0,discover.indexOf('    steps:')),/NVIDIA_NIM_API_KEY/);
+  assert.match(discover,/Revalidate exact current source before restoring queue state[\s\S]*?Restore project-bound discovery state/);
+  assert.match(discover,/Run up to 50 due topics[\s\S]*?Current model-pointer policy no longer eligible[\s\S]*?npm run learning:pointer-research --/);
+});
