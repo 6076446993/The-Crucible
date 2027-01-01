@@ -129,7 +129,7 @@
   },
   "sessionPolicy": {
     "recheckGoverningDocuments": "Re-read every file listed in governingDocuments at the start of every session and again any time more than 10 minutes have passed since lastActionAt, even if it is the same agent continuing the same conversation.",
-    "lastActionAt": "2026-10-14T20:08:01.329Z"
+    "lastActionAt": "2027-01-01T18:26:00Z"
   },
   "repairSelectionPolicy": {
     "rule": "Always select the correct fix, never the one that merely makes the symptom go away. 'It works now' is not the standard; 'this is the right change, and here is why the alternatives are wrong' is.",
@@ -238,7 +238,7 @@
     ],
     "status": "handoff-ready",
     "startedAt": "2026-10-14T19:37:18.314Z",
-    "lastUpdatedAt": "2026-10-14T20:08:01.329Z",
+    "lastUpdatedAt": "2027-01-01T18:26:00Z",
     "currentStep": "Reader repair and51focused tests passed locally; publication and hosted verification pending.",
     "priority": "Preserve candidate-only research boundaries while making human and machine credential risks explicit.",
     "ownership": {
@@ -1587,6 +1587,16 @@
         "affectedPathsSha256": "da5e6669b36349fe33c3b0ef52fd06ce28da6095c75b30dbe3639763be19f8df"
       },
       "verificationStatus": "48documentation-focused and126reconciliation-focused local tests passed. The published f433e79 handoff/conflict/Archive checks passed; seven Self-Test matrix jobs passed, two macOS jobs failed historical-accountability visibility. Final merge-head hosted evidence pending."
+    },
+    "scopedSchedulerCanonicalRelease20270101": {
+      "ownerApproval": "Sentinel_8523dcf24b4081918c95c6736c913c5c",
+      "activeDevelopmentClaim": "229c2f6aa9a190f31220f725c75c98d6a5adf1e5",
+      "releaseBase": "d14459aafc428cc490d7e82b6a104d642efe3338",
+      "sourceCandidate": "6b9d2aac16608d70f876a55e11c9b255b6ef67cd",
+      "sourceTree": "d195501235a121813d346273057ae7d6cf115550",
+      "status": "draft-protected-review",
+      "completion": "Scheduler 22 of 22 controls twice, canonical 54 of 54 twice, seven independent real-Git controls; exact hosted and formal independent approval pending. Existing model-pointer target-side preflight is still required before normal operation can be claimed.",
+      "holds": "No custody, learning, protected main or promotion authority released."
     }
   },
   "handoffNotes": {
@@ -1625,7 +1635,8 @@
       "Oldest tracked owner-file live intake from 2026-10-07 remains blocked on full authenticated custody backup and raw-key compatibility; default workflow registration is no longer assumed missing.",
       "NVIDIA exact-tip hosted CI, account-approved bounded live selection/retirement recovery and independent acceptance; automatic mode stays manual.",
       "NVIDIA automatic mode remains held for independent Oversight/account entitlement; two earlier live negatives and listed-unprobed Muse retained. Original custody/R3/R8/R9 continuation unchanged.",
-      "Downstream review publication/exact-head checks, PR34 eleven-path merge reconciliation and independent R8/security gates remain separate; PR36 rebased77d9555 CI fails security-read/monitor credential boundaries and collision with PR34."
+      "Downstream review publication/exact-head checks, PR34 eleven-path merge reconciliation and independent R8/security gates remain separate; PR36 rebased77d9555 CI fails security-read/monitor credential boundaries and collision with PR34.",
+      "PR50 protected repair release must pass exact hosted and independent acceptance including residual target-side model-pointer preflight; original custody hold and work IDs retained."
     ],
     "verification": [
       "node src/testCadence.js all: 2026-10-07T04:25:08.6826779Z through 04:25:49.0915264Z; exit 0; 1008/1008; zero skipped.",
@@ -1644,7 +1655,8 @@
       "31 handoff/lifecycle tests passed locally; test inventory reports 130 files with no lifecycle registry, no test retirement authorized.",
       "70 handoff/lifecycle/workflow tests passed; exact-range handoff passed. Native Git publication lacks authentication; use authorized connector after equivalent pre-push verification.",
       "50 workflow/source-bundle tests passed for read-only raw authentication probe; no key generation or live publication command added; temp plaintext always cleaned and excluded from uploads.",
-      "NVIDIA exact eca6fe4: 1104 native tests, 277 hosted component tests, live acceptance 38198020896 passed five real calls/three probes with controlled retirement and real alternate; no scientific-learning or activation authority."
+      "NVIDIA exact eca6fe4: 1104 native tests, 277 hosted component tests, live acceptance 38198020896 passed five real calls/three probes with controlled retirement and real alternate; no scientific-learning or activation authority.",
+      "Jan 1: draft PR50 exact scoped scheduler/canonical repair, local effect tests and independent technical partial review; formal independent acceptance and hosted proof pending."
     ]
   },
   "mutationOwnershipPolicy": {

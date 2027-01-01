@@ -151,6 +151,8 @@ Plain-language summary: The Crucible PR monitor is now the aggregate PR gate wit
 
 ## Shared AI handoff
 
+- 2027-01-01T18:26:00Z, Char: owner-approved narrow #49 scheduler/canonical draft release; dev plan AI-HANDOFF.json.activePlan.scopedSchedulerCanonicalRelease20270101. Native development claim recorded separately; main candidate pending hosted and independent verification, custody unchanged.
+
 - 2026-10-13T04:12:49.754Z, Codex: resumed returned custody claim; see activePlan.r8Repair for exact d92890c hosted R8 failure, owner-approved default-off receiver transfer, protected dirty preimages and separate D-drive encrypted backup progress. No live custody, key or independent review changed.
 
 - 2026-10-12T03:25:43.005Z, Codex: reconciled activePlan.ownership.currentClaim to the sole active returned claim owner-file-transport-20261008-resumed-after-nvidia-20261011. Original task owner-file-transport-20261008 and original acquisition time 2026-10-08T04:06:58.715Z remain unchanged. See activePlan.nvidiaPriorPlan for the preserved custody/R8 continuation; this correction does not dispatch or complete R8/Oversight work.
@@ -255,6 +257,13 @@ Released mutation claims remain durable facts even after their detailed session 
 - ci-snapshot-reference-repair-20260929 — full original record retained in pre-prune DEVLOG history/Archive; indexed here for shallow hosted checkouts.
 
 ## Command log archive
+
+### Session: char-scoped-main-repair-candidate-20270101 — 2027-01-01T18:26:00.000Z — Char — mode:regular/default
+
+Plain-language summary: Preserved the prior main history and recorded the six-file owner-approved P0 candidate on the release branch. It has not been merged or independently accepted; the original custody hold remains.
+
+- `exact native scoped candidate and focused verification` — started 2027-01-01T18:17:05Z, finished 2027-01-01T18:26:00Z, exit 0.
+
 
 ### Session: coordination-archive-reader-20261014 — 2026-10-14T20:01:58.091Z — Codex — mode:work
 
@@ -396,15 +405,6 @@ Plain-language summary: The protected R8 registration path was exercised from th
 
 
 - `owner authorization` — 2026-10-11T18:01:00-04:00: owner approved one-time inbound raw-key sync and existing independent Oversight dispatch; implementation prepares only fixed-recipient GitHub sealed ciphertext, default off, with one-day retention and no verifier/vetted-key mutation.
-
-### Session: password-manager-api-key-research-20261009 — 2026-10-09T23:45:00Z — Codex — mode:regular/default
-
-Plain-language summary: Registered password-manager-safe human access and API-key lifecycle management as candidate-only research and documented a non-secret vault-item specification without writing or exposing credentials.
-
-- `npm run route:prewrite -- --prompt ... --path governingDocuments/security-learning-techniques.json --path governingDocuments/cybersecurity-research-program.json --path governingDocuments/security-learning-pipeline.md --path governingDocuments/password-manager-entry.json --path AI-HANDOFF.json --path DEVLOG.md` — started 2026-10-09T19:39:16.982Z, finished 2026-10-09T19:39:17.695Z, exit 0.
-- Manifest, research-program, pipeline-document, non-secret password-manager specification, handoff and DEVLOG updates — started 2026-10-09T19:40:00.000Z, finished 2026-10-09T19:45:00.000Z, exit 0.
-- `node src/securityLearningCli.js queue` — started 2026-10-09T19:46:00.000Z, finished 2026-10-09T19:46:04.000Z, exit 1; existing durable-learning lock refused pending mutation with EPERM; no candidate records persisted.
-
 
 ## Historical mutation accountability
 
