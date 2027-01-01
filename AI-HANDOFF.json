@@ -140,7 +140,7 @@
   },
   "sessionPolicy": {
     "recheckGoverningDocuments": "Re-read every file listed in governingDocuments at the start of every session and again any time more than 10 minutes have passed since lastActionAt, even if it is the same agent continuing the same conversation.",
-    "lastActionAt": "2027-01-01T18:53:01.673Z"
+    "lastActionAt": "2027-01-01T23:28:57.895Z"
   },
   "repairSelectionPolicy": {
     "rule": "Always select the correct fix, never the one that merely makes the symptom go away. 'It works now' is not the standard; 'this is the right change, and here is why the alternatives are wrong' is.",
@@ -237,9 +237,9 @@
       "branch": "development",
       "reason": "Explicit repository and branch instruction selected 6076446993/The-Crucible:development.",
       "explicitOverride": true,
-      "selectedAt": "2026-12-31T15:35:32.893Z",
+      "selectedAt": "2027-01-01T23:28:36.986Z",
       "promptSha256": "a6dd2ce57e128198af7697fe4ecf750d1e3edd63aaa33821d08168c624e28352",
-      "affectedPathsSha256": "59b4690a045853a9b609931e710dd9d6a3f431df08f708b056e61391115ede37"
+      "affectedPathsSha256": "94ba672b6cc5a9947754e5b18f7e92edbf3b4fdada8797fe38966211c972d429"
     },
     "steps": [
       "FIRST unresolved prerequisite: independently protected versioned escrow and real recovery evidence; only recovery-scoped research, preservation and isolated verification may proceed.",
@@ -9332,6 +9332,42 @@
       "testBlob": "bddef19866f143e2ffa74836814e80b8d333241f",
       "effect": "Held pilot previously created a disposable queue before CLI refusal plus missing metadata report. Exact-source policy check now writes explicit HELD or UNVERIFIED metadata before dependencies and queue; all six normal steps guarded. R3/R8 isolated sandboxes unchanged. 12/12 workflow tests twice, 10 effect controls, R3/R8 locally 1/1 and 2/2. No provider, retrieval or live custody calls. Independent technical and hosted proof pending.",
       "remaining": "Verify native held receipt artifact, all normal steps skipped, R3/R8 separate successful runs, 24h independent acceptance; not normal proof or clearance."
+    },
+    "hostedRouteReceiptCorrection20270101": {
+      "source": "3e332f4c461ffd84b03f597c3ac85216eca2bc07",
+      "scope": [
+        "AI-HANDOFF.json",
+        "DEVLOG.md"
+      ],
+      "oldRoute": {
+        "category": "crucible-core",
+        "repositoryId": 1344890806,
+        "repository": "6076446993/The-Crucible",
+        "branch": "development",
+        "reason": "Explicit repository and branch instruction selected 6076446993/The-Crucible:development.",
+        "explicitOverride": true,
+        "selectedAt": "2026-12-31T15:35:32.893Z",
+        "promptSha256": "a6dd2ce57e128198af7697fe4ecf750d1e3edd63aaa33821d08168c624e28352",
+        "affectedPathsSha256": "59b4690a045853a9b609931e710dd9d6a3f431df08f708b056e61391115ede37"
+      },
+      "actualFailure": {
+        "code": "OPS-0045",
+        "runIds": [
+          53181638586,
+          53182217899,
+          53183148145,
+          53183683703
+        ],
+        "exampleJobs": [
+          164686475210,
+          164688316588,
+          164691250580,
+          164692942828
+        ],
+        "cause": "Stale immutable path digest from Dec31, rejected before actual tests; route gate correct."
+      },
+      "proof": "Existing exact native taskRoutingCli record on final two paths. Existing verifier twice old digest refused; corrected accepted; unexpected extra path refused. No gate changes. Corrected scope verifies current cumulative source through normal hosted job, not retroactive green claim.",
+      "next": "Observe exact hosted Self-Test and independent acceptance within original 24h; all future native writes regenerate route receipt after final changed-path set before publication. Retain same original repair clocks."
     }
   },
   "handoffNotes": {

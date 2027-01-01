@@ -151,6 +151,8 @@ Plain-language summary: The Crucible PR monitor is now the aggregate PR gate wit
 
 ## Shared AI handoff
 
+- 2027-01-01T23:28:57.895Z Char: corrected exact route metadata for current two-path repair; hosted test matrix pending. Prior failed matrices remain immutable evidence, do not claim green before actual execution. Regenerate after final path set.
+
 - 2027-01-01T18:53:01.673Z Char: SI pilot hold correction; original incident 49-01 queue child, exact source/test and owner directive in activePlan.siPilotHoldRepair20270101. No authority to lift HOLD or assert real retrieval proof.
 
 - 2027-01-01T18:48:31.074Z Char: owner-approved target preflight additions, exact source/test identities in AI-HANDOFF activePlan.modelPointerTargetPreflight20270101. Preserve existing scheduler/canonical draft PR50 and HOLD; independent and hosted acceptance pending.
@@ -373,6 +375,13 @@ Released mutation claims remain durable facts even after their detailed session 
 
 ## Command log archive
 
+### Session: char-hosted-route-receipt-repair-20270101 — 2027-01-01T23:28:57.895Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
+
+Plain-language summary: Direct hosted readback showed four development matrices stopped at the valid OPS-0045 routing gate because metadata retained an obsolete path digest; no test execution claimed. Correct solely the native receipt to the final two metadata paths, preserving all original source, claims and 75 ledger rows. No gate bypass or policy/hold change.
+
+- native taskRoutingCli record on AI-HANDOFF.json and DEVLOG.md; verifyRecordedDecision twice — started 2027-01-01T23:28:57.895Z, finished 2027-01-01T23:28:57.895Z, exit 0. Old rejected; corrected accepted; extra path rejected. [task-routing] category=crucible-core; repositoryId=1344890806; repository=6076446993/The-Crucible; branch=development; reason=Explicit repository and branch instruction selected 6076446993/The-Crucible:development..
+
+
 ### Session: char-si-pilot-hold-repair-20270101 — 2027-01-01T18:53:01.673Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
 
 Plain-language summary: User requested correction of directly detected SI pilot issue. Authorize only SI sandbox workflow in existing Char claim, retain already-owned workflow test. Exact current policy yields HELD receipt before any normal queue/retrieval; unknown evidence is UNVERIFIED failure, not silently healthy; isolated R3/R8 jobs unchanged. No custody or release change.
@@ -433,12 +442,6 @@ Plain-language summary: Exact generated mathematical boundary candidate reviewed
 Plain-language summary: Move the recovery hold check ahead of both credential-bearing hosted learning proof jobs; no custody read or decrypt on blocked normal execution.
 
 - Exact source candidate isolated checks twice (3/3 each including negative policy boundaries), workflow permissions lint, native exact owner scope — started 2026-12-31T11:06:02.844Z, finished 2026-12-31T11:06:02.844Z, exit 0. Initial full run diagnosed missing explicit released claim identity and wrapper rather than route record; corrected both evidence fields (without weakening tests). Full suite and hosted evidence must be verified separately; recovery release remains prohibited. category=crucible-core; repositoryId=1344890806; repository=6076446993/The-Crucible; branch=development.
-
-### Session: char-one-file-recovery-preflight-scope-20261231 — 2026-12-31T11:05:00.329Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
-
-Plain-language summary: Owner explicitly approved transfer of exactly one hosted learning proof workflow to the existing Char claim; original owner retains 28 other paths.
-
-- Native mutation claim audit, exact owner approval, isolated two repeat preflight checks — started 2026-12-31T11:05:00.329Z, finished 2026-12-31T11:05:00.329Z, exit 0. Original scope record original-retained-20261228-a5779931d29f preserved, all work obligations unchanged, P0 recovery hold and independent Oversight unchanged. category=crucible-core; repositoryId=1344890806; repository=6076446993/The-Crucible; branch=development.
 
 
 ## Historical mutation accountability
