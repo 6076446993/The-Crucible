@@ -5,6 +5,13 @@ on:
     workflows:
       - The Crucible Self-Test
       - Third-branch main-reference integrity
+      - Refresh Crucible canonical snapshot
+      - Dispatch learning schedules
+      - GitHub-hosted durable learning proof
+      - Daily governed model-pointer discovery
+      - Daily governed Perplexity discovery
+      - Crucible native learning pipeline monitor
+      - Scheduled diagnostics (cadence tiers)
     types:
       - completed
 
@@ -13,8 +20,134 @@ permissions:
   actions: read
 
 jobs:
+  queue:
+    name: Capture executed workflow failures in the existing repair lane
+    if: github.event.workflow_run.repository.id == 1344890806 && github.event.workflow_run.head_repository.id == 1344890806 && (github.event.workflow_run.conclusion != 'success' || github.event.workflow_run.name == 'Dispatch learning schedules')
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      existing_recipe_eligible: ${{ steps.queue_capture.outputs.existing_recipe_eligible }}
+    steps:
+      - name: Independently re-read the exact run and executed job/step inventory
+        id: queue_capture
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/native-repair-queue-collector.cjs" <<'NATIVE_QUEUE'
+          'use strict';
+          const fs=require('node:fs'),crypto=require('node:crypto');
+          const REPO='6076446993/The-Crucible', REPO_ID=1344890806;
+          const ALLOWED=new Set(['The Crucible Self-Test','Third-branch main-reference integrity','Refresh Crucible canonical snapshot','Dispatch learning schedules','GitHub-hosted durable learning proof','Daily governed model-pointer discovery','Daily governed Perplexity discovery','Crucible native learning pipeline monitor','Scheduled diagnostics (cadence tiers)']);
+          const OLD_RECIPES=new Set(['The Crucible Self-Test','Third-branch main-reference integrity']);
+          const BAD=new Set(['failure','cancelled','timed_out','action_required','startup_failure','stale']);
+          const JOB_KNOWN_NONFAIL=new Set(['success','skipped','neutral']);
+          const digest=(x)=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
+          const name=(x)=>{if(typeof x!=='string'||!x.trim()||x.length>300)throw Error('unbounded or missing job/step name');return x;};
+          function assertRun(run) {
+            if(run?.repository?.id!==REPO_ID||run.repository.full_name!==REPO||run.head_repository?.id!==REPO_ID||
+               !Number.isSafeInteger(run.id)||run.id<=0||!Number.isSafeInteger(run.run_attempt)||run.run_attempt<1||
+               !Number.isSafeInteger(run.workflow_id)||run.workflow_id<1||!(/^[a-f0-9]{40}$/).test(run.head_sha||'')||
+               !ALLOWED.has(run.name)||typeof run.head_branch!=='string'||!run.head_branch||run.head_branch.length>250||run.status!=='completed'||
+               !['push','schedule','workflow_dispatch','pull_request'].includes(run.event))throw Error('exact trusted project/workflow/run required');
+          }
+          function queueRecords(run,jobs,observed){
+            assertRun(run);
+            if(!Array.isArray(jobs)||jobs.length>1000||!Number.isFinite(Date.parse(observed)))throw Error('bounded jobs and observed time required');
+            const records=[],seen=new Set();
+            const originalCaseHint=run.name==='Refresh Crucible canonical snapshot'?'49-03':/Dispatch learning schedules|GitHub-hosted durable learning proof/.test(run.name)?'49-01':null;
+            function add(job,step,condition){
+              const family=[REPO,run.workflow_id,job?name(job.name):'(unmapped job)',step?name(step.name):'(unmapped step)',condition];
+              const identity=[...family,run.head_sha];
+              const id='native-failure:'+digest(identity);
+              const occurrence=digest([REPO,run.id,run.run_attempt,job?.id??null,step?.number??null,run.head_sha]);
+              if(seen.has(occurrence))throw Error('duplicate exact occurrence');seen.add(occurrence);
+              const finished=Date.parse(job?.completed_at||run.updated_at),latency=Number.isFinite(finished)?(Date.parse(observed)-finished)/1000:null;
+              records.push({schemaVersion:1,id,originalCaseHint,familyFingerprint:digest(family),occurrence,repository:REPO,workflow:run.name,workflowId:run.workflow_id,sourceCommit:run.head_sha,branch:run.head_branch,runId:String(run.id),attempt:run.run_attempt,jobId:job?String(job.id):null,stepNumber:step?.number??null,failedStep:step?name(step.name):null,conclusion:condition,state:condition==='cancelled'?'EXECUTION_MISSING':condition.startsWith('unclassified:')?'UNCERTAIN_OUTCOME':'QUEUED',originalOwner:'existing workflow owner',observedAt:observed,detectionSeconds:latency,finishedAt:Number.isFinite(finished)?new Date(finished).toISOString():null,detectedWithin15m:latency!==null&&latency>=0&&latency<=900,receiptStage:'DETECTED_AWAITING_DURABLE_UPLOAD',evidenceRef:'https://github.com/'+REPO+'/actions/runs/'+run.id+(job?'/job/'+job.id:''),nextAction:'Inspect actual failed-step log and exact source, route to registered repair or candidate; preserve original incident/age/deadline; verify effect twice and independent acceptance.',promotionAuthorized:false,mutationAuthorized:false});
+            }
+            const jobIds=new Set();
+            for(const j of jobs){
+              if(j.run_id!==run.id||j.run_attempt!==run.run_attempt||j.head_sha!==run.head_sha||j.status!=='completed'||!Number.isSafeInteger(j.id)||j.id<1||jobIds.has(j.id))throw Error('job identity mismatch');jobIds.add(j.id);
+              if(!Array.isArray(j.steps)&&!BAD.has(j.conclusion))throw Error('job step inventory missing');
+              const failed=(j.steps||[]).filter(s=>BAD.has(s.conclusion)||!JOB_KNOWN_NONFAIL.has(s.conclusion));
+              for(const s of failed){if(!Number.isSafeInteger(s.number)||s.number<1)throw Error('invalid step identity');add(j,s,BAD.has(s.conclusion)?s.conclusion:'unclassified:'+String(s.conclusion??'missing'));}
+              if(!failed.length&&(BAD.has(j.conclusion)||!JOB_KNOWN_NONFAIL.has(j.conclusion)))add(j,null,BAD.has(j.conclusion)?j.conclusion:'unclassified:'+String(j.conclusion??'missing'));
+            }
+            if(run.conclusion!=='success'&&!records.length)add(null,null,BAD.has(run.conclusion)?run.conclusion:'unclassified:'+String(run.conclusion??'missing'));
+            return {schemaVersion:1,runId:String(run.id),attempt:run.run_attempt,sourceCommit:run.head_sha,observedAt:observed,existingRecipeEligible:records.length>0&&records.every(r=>r.jobId&&r.failedStep&&r.conclusion==='failure'&&r.state==='QUEUED')&&run.conclusion==='failure'&&OLD_RECIPES.has(run.name)&&['main','development'].includes(run.head_branch)&&['push','schedule','workflow_dispatch'].includes(run.event),records,childEvidenceRequired:run.name==='Dispatch learning schedules'&&run.conclusion==='success',healthy:run.name!=='Dispatch learning schedules'&&run.conclusion==='success'&&records.length===0};
+          }
+          async function ingest(event,fetchImpl=fetch,now=()=>new Date().toISOString()) {
+            const signal=event?.workflow_run;assertRun(signal);
+            async function get(path){const res=await fetchImpl('https://api.github.com/repos/'+REPO+path,{headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+process.env.GH_TOKEN,'X-GitHub-Api-Version':'2022-11-28'},redirect:'error'});if(!res.ok)throw Error('GitHub read failed: '+res.status);return res.json();}
+            const run=await get('/actions/runs/'+signal.id+'/attempts/'+signal.run_attempt);assertRun(run);
+            if(run.id!==signal.id||run.run_attempt!==signal.run_attempt||run.head_sha!==signal.head_sha||run.name!==signal.name||run.workflow_id!==signal.workflow_id||run.conclusion!==signal.conclusion||run.event!==signal.event||run.head_branch!==signal.head_branch)throw Error('event/run state mismatch; reconcile without guessing');
+            const jobs=[];let expected=null;
+            for(let page=1;page<=10;page++){const p=await get('/actions/runs/'+run.id+'/attempts/'+run.run_attempt+'/jobs?per_page=100&page='+page);
+              if(!Number.isSafeInteger(p.total_count)||p.total_count<0||p.total_count>1000||!Array.isArray(p.jobs)||p.jobs.length>100)throw Error('incomplete jobs page');
+              if(expected!==null&&p.total_count!==expected)throw Error('job count changed');expected=p.total_count;jobs.push(...p.jobs);
+              if(jobs.length===expected)break;
+              if(!p.jobs.length||jobs.length>expected)throw Error('incorrect job count');
+            }
+            if(jobs.length!==expected)throw Error('incomplete jobs inventory');
+            return queueRecords(run,jobs,now());
+          }
+          async function ingestOrBlock(event,fetchImpl=fetch,now=()=>new Date().toISOString()){
+            const signal=event?.workflow_run;assertRun(signal);
+            try{return await ingest(event,fetchImpl,now);}catch(error){
+              const observedAt=now(), identity=[REPO,signal.workflow_id,signal.head_sha,'evidence-unavailable'];
+              return {schemaVersion:1,runId:String(signal.id),attempt:signal.run_attempt,sourceCommit:signal.head_sha,observedAt,existingRecipeEligible:false,healthy:false,evidenceUnavailable:true,records:[{schemaVersion:1,id:'native-failure:'+digest(identity),occurrence:digest([REPO,signal.id,signal.run_attempt,signal.head_sha,'evidence-unavailable']),repository:REPO,workflow:signal.name,workflowId:signal.workflow_id,sourceCommit:signal.head_sha,branch:signal.head_branch,runId:String(signal.id),attempt:signal.run_attempt,observedAt,state:'BLOCKED_EVIDENCE',originalOwner:'existing workflow owner',reason:'Exact GitHub run/job evidence unavailable or inconsistent; do not infer or execute repair.',evidenceRef:'https://github.com/'+REPO+'/actions/runs/'+signal.id,nextAction:'Retry exact read-only evidence retrieval; queue remains open until verified.',promotionAuthorized:false,mutationAuthorized:false}]};
+            }
+          }
+          if(require.main===module){(async()=>{const q=await ingestOrBlock(JSON.parse(fs.readFileSync(process.env.GITHUB_EVENT_PATH,'utf8')));fs.mkdirSync(process.env.RUNNER_TEMP+'/native-repair-queue',{recursive:true});fs.writeFileSync(process.env.RUNNER_TEMP+'/native-repair-queue/receipt.json',JSON.stringify(q,null,2)+'\n',{mode:0o600});fs.appendFileSync(process.env.GITHUB_OUTPUT,'existing_recipe_eligible='+String(q.existingRecipeEligible)+'\n');console.log(JSON.stringify({runId:q.runId,queued:q.records.length,existingRecipeEligible:q.existingRecipeEligible}));})().catch(e=>{console.error('Native repair queue refused: '+e.message);process.exitCode=1;});}
+          async function verifyPublication({receipt,downloaded,artifactId,artifactDigest,queueRunId,artifactName,fetchImpl=fetch}) {
+            if(!Buffer.isBuffer(receipt)||!Buffer.isBuffer(downloaded)||!receipt.equals(downloaded))throw Error('exact queue artifact byte readback mismatch');
+            if(!/^[0-9]+$/.test(String(artifactId))||!(/^[a-f0-9]{64}$/).test(String(artifactDigest).replace(/^sha256:/,''))||!(/^[0-9]+$/).test(String(queueRunId)))throw Error('exact artifact identity required');
+            const q=JSON.parse(receipt.toString('utf8'));
+            if(artifactName!=='native-repair-queue-'+q.runId+'-'+q.attempt)throw Error('unexpected artifact name');
+            const r=await fetchImpl('https://api.github.com/repos/'+REPO+'/actions/artifacts/'+artifactId,{headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+process.env.GH_TOKEN,'X-GitHub-Api-Version':'2022-11-28'},redirect:'error'});
+            if(!r.ok)throw Error('queue artifact metadata unavailable');
+            const a=await r.json(),created=Date.parse(a.created_at);
+            if(String(a.id)!==String(artifactId)||a.name!==artifactName||a.expired!==false||String(a.workflow_run?.id)!==String(queueRunId)||a.digest!=='sha256:'+String(artifactDigest).replace(/^sha256:/,'')||!Number.isFinite(created))throw Error('queue artifact metadata mismatched');
+            const timings=q.records.map(row=>{const f=Date.parse(row.finishedAt);return Number.isFinite(f)&&created>=f?(created-f)/1000:null;});
+            return {verified:true,artifactId,artifactName,publishedAt:a.created_at,publishedWithin15m:timings.length>0&&timings.every(x=>x!==null&&x<=900),publicationSeconds:timings,receiptSha256:crypto.createHash('sha256').update(receipt).digest('hex')};
+          }
+          module.exports={assertRun,queueRecords,ingest,ingestOrBlock,verifyPublication};
+          NATIVE_QUEUE
+          node "$RUNNER_TEMP/native-repair-queue-collector.cjs"
+      - name: Retain the native repair queue receipt before any repair
+        id: queue_upload
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: native-repair-queue-${{ github.event.workflow_run.id }}-${{ github.event.workflow_run.run_attempt }}
+          path: ${{ runner.temp }}/native-repair-queue/receipt.json
+          if-no-files-found: error
+          retention-days: 90
+      - name: Read back the exact queue artifact before accepting its receipt
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: native-repair-queue-${{ github.event.workflow_run.id }}-${{ github.event.workflow_run.run_attempt }}
+          path: ${{ runner.temp }}/native-repair-queue-readback
+      - name: Verify publication and measure durable queue latency
+        env:
+          GH_TOKEN: ${{ github.token }}
+          QUEUE_ARTIFACT_ID: ${{ steps.queue_upload.outputs.artifact-id }}
+          QUEUE_ARTIFACT_DIGEST: ${{ steps.queue_upload.outputs.artifact-digest }}
+          QUEUE_ARTIFACT_NAME: native-repair-queue-${{ github.event.workflow_run.id }}-${{ github.event.workflow_run.run_attempt }}
+        run: |
+          set -euo pipefail
+          node - <<'VERIFY_QUEUE'
+          const fs=require('node:fs'), path=require('node:path');
+          const {verifyPublication}=require(path.join(process.env.RUNNER_TEMP,'native-repair-queue-collector.cjs'));
+          (async()=>console.log(JSON.stringify(await verifyPublication({receipt:fs.readFileSync(path.join(process.env.RUNNER_TEMP,'native-repair-queue/receipt.json')),downloaded:fs.readFileSync(path.join(process.env.RUNNER_TEMP,'native-repair-queue-readback/receipt.json')),artifactId:process.env.QUEUE_ARTIFACT_ID,artifactDigest:process.env.QUEUE_ARTIFACT_DIGEST,artifactName:process.env.QUEUE_ARTIFACT_NAME,queueRunId:process.env.GITHUB_RUN_ID}))))().catch(e=>{console.error('Queue publication unverified: '+e.message);process.exitCode=1;});
+          VERIFY_QUEUE
+
   repair:
-    if: github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.repository.full_name == '6076446993/The-Crucible' && github.event.workflow_run.repository.id == 1344890806 && github.event.workflow_run.head_repository.id == 1344890806 && (github.event.workflow_run.head_branch == 'development' || github.event.workflow_run.head_branch == 'main') && (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'schedule' || github.event.workflow_run.event == 'workflow_dispatch')
+    needs: queue
+    if: needs.queue.outputs.existing_recipe_eligible == 'true' && github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.repository.full_name == '6076446993/The-Crucible' && github.event.workflow_run.repository.id == 1344890806 && github.event.workflow_run.head_repository.id == 1344890806 && (github.event.workflow_run.head_branch == 'development' || github.event.workflow_run.head_branch == 'main') && (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'schedule' || github.event.workflow_run.event == 'workflow_dispatch')
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:

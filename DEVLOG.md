@@ -151,6 +151,8 @@ Plain-language summary: The Crucible PR monitor is now the aggregate PR gate wit
 
 ## Shared AI handoff
 
+- 2027-01-01T18:36:00Z, char-8ba442d2aafb54ada5f52f8b: native monitor-to-queue development candidate under existing claim; see AI-HANDOFF.json.activePlan.nativeRepairQueue20270101. Exact internal failure receipt before existing recipe, corrected independent controls and parent-child boundary. No main release or new schedule, custody held.
+
 - 2027-01-01T18:23:00Z, char-8ba442d2aafb54ada5f52f8b: owner-approved scoped scheduler/canonical release preparation; see AI-HANDOFF.json.activePlan.scopedSchedulerCanonicalRepair20270101. Existing Char claim adds dispatch-learning-schedules.yml only; six exact main candidate paths, two focused repetitions, independent review partial; no protected main or recovery change. Monitoring queues in existing repair register.
 
 - Owner-approved one-file preflight scope: AI-HANDOFF.json activePlan.recoveryPreflightScope20261231.
@@ -365,6 +367,13 @@ Released mutation claims remain durable facts even after their detailed session 
 
 ## Command log archive
 
+### Session: char-native-monitor-repair-queue-20270101 — 2027-01-01T18:36:00.000Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
+
+Plain-language summary: Converted verified internal workflow failures into durable, read-only repair queue receipts before existing bounded repair steps. Corrected independent review findings and retained all original holds; protected main rollout remains unverified.
+
+- `isolated collector controls, native workflow tests, lint and independent bounded review` — started 2027-01-01T18:24:22Z, finished 2027-01-01T18:36:00Z, exit 0.
+
+
 ### Session: char-scheduler-canonical-repair-scope-20270101 — 2027-01-01T18:23:00.000Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
 
 Plain-language summary: The owner approved adding the scheduler repair path to the existing Char claim. The exact protected main candidate is tested but remains unmerged; recovery holds and all prior ownership remain unchanged.
@@ -427,14 +436,6 @@ Plain-language summary: Recorded the owner-approved two-file receipt verifier re
 - Original claim owner-transfer-20261022-2d32551ea5e1 released with 29-path record intact; successor owner-transfer-20261022-2d32551ea5e1-retained-20261231 under same original owner retains 27; two paths transferred to existing Char claim 143→145. Existing monitor actually ran 52916430550 and reported recovery-held, false health, no dispatch, and independent Oversight review. No key, policy, custody, source or production changes from scope commit.
 - Full candidate run detected 9 real pinned digest refusals; isolated correct pin restored 23/23 relevant tests. Owner explicitly approved sole registry pin scope; all non-receipt registry fields/authorities and untouched owners remain unchanged — started 2026-12-31T06:36:00Z, finished 2026-12-31T06:39:32.773Z, exit 0.
 - Applied exact 40-hex GitHub receipt repair and 64-hex manifest distinction, three consolidated measured tests with eight controls and five actual source faults caught, corrected only two approved registry digests; preserve independent restoration hold. Whole exact runs pending — started 2026-12-31T06:39:05Z, finished 2026-12-31T06:40:01.706Z, exit 0.
-- Explicit repository and branch instruction selected 6076446993/The-Crucible:development. category=crucible-core; repositoryId=1344890806; repository=6076446993/The-Crucible; branch=development.
-
-### Session: char-learning-monitor-and-recovery-completion-20261231 — 2026-12-31T06:27:26.170Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
-
-Plain-language summary: Prevented unrelated workflow successes from falsely verifying learning, contained direct proof dispatch during recovery, and carried the actual escrow-to-restoration completion path forward.
-
-- Exact two-path scope, synthetic false-green, independent signed receipt controls, six actual guard omissions and isolated original-owner 40-character receipt-verifier defect candidate — started 2026-12-31T06:17:46Z, finished 2026-12-31T06:27:26.170Z, exit 0.
-- Monitor now GET only, separate three-stage observations, recovery-only hold reported explicitly, no direct dispatch; normal healthy only if exact run/attempt/source and source-output lineage authenticated by distinct orchestrator and independent Oversight adapters. Live adapters absent; no independent verification claimed. Synthetic focused 3/3 twice, six fault variants detected. Historical receipt verifier isolated candidate 6/6 twice; original-owner path NOT edited. Current owner-only capsule verified preserved, recovery first versioned escrow held pending secure existing custodian and independent signed restore; no key/credential or policy release. Exact full suite pending.
 - Explicit repository and branch instruction selected 6076446993/The-Crucible:development. category=crucible-core; repositoryId=1344890806; repository=6076446993/The-Crucible; branch=development.
 
 ## Historical mutation accountability

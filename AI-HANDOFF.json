@@ -140,7 +140,7 @@
   },
   "sessionPolicy": {
     "recheckGoverningDocuments": "Re-read every file listed in governingDocuments at the start of every session and again any time more than 10 minutes have passed since lastActionAt, even if it is the same agent continuing the same conversation.",
-    "lastActionAt": "2027-01-01T18:23:00Z"
+    "lastActionAt": "2027-01-01T18:36:00Z"
   },
   "repairSelectionPolicy": {
     "rule": "Always select the correct fix, never the one that merely makes the symptom go away. 'It works now' is not the standard; 'this is the right change, and here is why the alternatives are wrong' is.",
@@ -9269,6 +9269,25 @@
       ],
       "results": "22/22 scheduler controls twice; original 0/3 held cases. Focused 54/54 twice. Independent read-only 7/7 exact canonical controls; scheduler residual model-pointer target preflight required before normal-mode claim. Protected main release not applied.",
       "ownerDirection": "Monitoring must queue executable Auto-Repair; existing private register REPAIR-QUEUE keys preserve original age and custody. No P0 release."
+    },
+    "nativeRepairQueue20270101": {
+      "ownerRequest": [
+        "Sentinel_97c80ae692508191b44ef74973bb5908",
+        "Sentinel_0ad861a92094819196b2005204d54250",
+        "Sentinel_1a87f64746348191a60d9e6fc3132653",
+        "Sentinel_583b7cbe041c81918cde02a4b6c65471"
+      ],
+      "intent": "Internal monitoring must queue verified failure evidence before email; 15-minute report target, quiet verified repairs, urgent human-only alerts, no new SMS or schedule.",
+      "existingClaim": "char-test-refinement-proof-20261228",
+      "paths": [
+        ".github/workflows/auto-repair-learning.yml",
+        "test/workflow.test.js"
+      ],
+      "sourceBlob": "1f47d654a42da4bdc3c2e2ef044b4084687687e2",
+      "testBlob": "88fb41fde940296b465163e1a1b16126546daa92",
+      "local": "18/18 exact embedded collector controls twice, 11/11 native grouped workflow tests twice, lint36 pass. Independent re-review 17/17 prior corrected detector; final parent success-not-child-proof safeguard added and twice verified.",
+      "verifiedScope": "Exact same-repository workflow_run attempt/job status, no email dependency, read-only artifact queue with exact byte/metadata readback prior to any existing authorized recipe. Only known two recipe workflows remain eligible. Parent successful dispatch needs child evidence; unsupported/unknown/evidence unavailable fail closed.",
+      "remaining": "Protected main integration and separate independent Oversight review, actual source event durable upload plus consumer receipt within 15 minutes; direct multi-repo native adapter/reconciliation, recurrence root identity/blocked evidence retries and resource measurement. Original custody holds remain. PR50 separate draft; model-pointer target-side preflight still open."
     }
   },
   "handoffNotes": {
