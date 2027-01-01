@@ -151,6 +151,8 @@ Plain-language summary: The Crucible PR monitor is now the aggregate PR gate wit
 
 ## Shared AI handoff
 
+- 2027-01-01T18:53:01.673Z Char: SI pilot hold correction; original incident 49-01 queue child, exact source/test and owner directive in activePlan.siPilotHoldRepair20270101. No authority to lift HOLD or assert real retrieval proof.
+
 - 2027-01-01T18:48:31.074Z Char: owner-approved target preflight additions, exact source/test identities in AI-HANDOFF activePlan.modelPointerTargetPreflight20270101. Preserve existing scheduler/canonical draft PR50 and HOLD; independent and hosted acceptance pending.
 
 - 2027-01-01T18:40:30Z, char-8ba442d2aafb54ada5f52f8b: existing native queue candidate handoff gate identified four stale evidence labels; exact timestamps/evidence and status/owners retained, labels corrected to historical before publishing. Refer to AI-HANDOFF.json.activePlan.nativeRepairQueue20270101.freshnessGateCorrection. No source or recovery gate weakened.
@@ -371,6 +373,14 @@ Released mutation claims remain durable facts even after their detailed session 
 
 ## Command log archive
 
+### Session: char-si-pilot-hold-repair-20270101 — 2027-01-01T18:53:01.673Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
+
+Plain-language summary: User requested correction of directly detected SI pilot issue. Authorize only SI sandbox workflow in existing Char claim, retain already-owned workflow test. Exact current policy yields HELD receipt before any normal queue/retrieval; unknown evidence is UNVERIFIED failure, not silently healthy; isolated R3/R8 jobs unchanged. No custody or release change.
+
+- exact native source, claim, governance and previous CI readback — started 2027-01-01T18:53:01.673Z, finished 2027-01-01T18:53:01.673Z, exit 0.
+- node --test test/workflow.test.js twice — 12/12 both, 10 isolated effect controls, R3 1/1 and R8 2/2; YAML parse valid. Hosted and independent acceptance pending.
+
+
 ### Session: char-model-pointer-target-preflight-20270101 — 2027-01-01T18:48:31.074Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
 
 Plain-language summary: Owner approved exactly two additions to the existing claim for fail-closed model-pointer target admission. The CLI and scheduled workflow independently refuse normal activity before queue or provider access during recovery-only HOLD; the separate manual NVIDIA acceptance boundary is unchanged. No provider usage, custody change, schedule addition or release.
@@ -429,15 +439,6 @@ Plain-language summary: Move the recovery hold check ahead of both credential-be
 Plain-language summary: Owner explicitly approved transfer of exactly one hosted learning proof workflow to the existing Char claim; original owner retains 28 other paths.
 
 - Native mutation claim audit, exact owner approval, isolated two repeat preflight checks — started 2026-12-31T11:05:00.329Z, finished 2026-12-31T11:05:00.329Z, exit 0. Original scope record original-retained-20261228-a5779931d29f preserved, all work obligations unchanged, P0 recovery hold and independent Oversight unchanged. category=crucible-core; repositoryId=1344890806; repository=6076446993/The-Crucible; branch=development.
-
-### Session: char-recent-dialogue-mathematical-continuation-20261231 — 2026-12-31T10:51:49.630Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
-
-Plain-language summary: Reconciled recent requests with all original work identities, integrated the previously generated lexical test candidate, and added a mathematical-first candidate for two exact threshold faults without changing production.
-
-- Exact source, 11 active saved conversations within seven-day cutoff (partial bodies retained), 75 original IDs and 150 source links, current hosted CI 9/9 and 90 receipts, lexical patch and controlled fault validation — started 2026-12-31T10:34:46Z, finished 2026-12-31T10:51:49.630Z, exit 0.
-- Initial local shallow checkout lacked the real remote Archive tracking ref; two actual governance tests failed. Verified current Archive and restored remote tracking ref without source weakening, 2/2 focused recheck and two full exact lexical-only runs 1236/1236 pass, 112 measured. No known-bug ledger mutation published.
-- New exact mathematical recipe measures set intersection/union at inclusive Jaccard threshold and minimum-term-count boundary. Old0/2 vs refined2/2 deliberately isolated changes. Two generator runs same patch 4b09b1e706d4382ea0f7322841aa925c40411c3e6b5d3708d63036a3992712eb, 30/30 focused twice including prior claim refusal. Whole final exact candidate verification and hosted receipt pending.
-- Existing P0 recovery escrow hold, all 75 original items/statuses/owners/ages/150 links, all mutation claims, independent and legal gates unchanged. Explicit repository and branch selected 6076446993/The-Crucible:development. category=crucible-core; repositoryId=1344890806; repository=6076446993/The-Crucible; branch=development.
 
 
 ## Historical mutation accountability

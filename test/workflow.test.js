@@ -784,3 +784,45 @@ test('native internal failure evidence queues original incident candidate before
   for(const conclusion of ['neutral','skipped',null])assert.equal(queueRecords({...run,conclusion},[],at).records[0].state,'UNCERTAIN_OUTCOME');
   assert.match(workflow,/Read back the exact queue artifact[\s\S]*?Verify publication and measure durable queue latency[\s\S]*?  repair:\n    needs: queue/);
 });
+
+test('SI pilot preflight emits held or unverified evidence without normal queue initialization', async t=>{
+  const vm=require('node:vm');
+  const workflow=fs.readFileSync(path.join(root,'.github/workflows/si-gate-sandbox.yml'),'utf8');
+  const pilot=workflow.slice(workflow.indexOf('  si-real-retrieval-pilot:'));
+  const embedded=pilot.split("<<'POLICY'\n")[1].split('\n          POLICY')[0].split('\n').map(l=>l.slice(10)).join('\n');
+  const repo='6076446993/The-Crucible',sha='a'.repeat(40),env={GITHUB_REPOSITORY:repo,GITHUB_REPOSITORY_ID:'1344890806',GITHUB_REF:'refs/heads/development',GITHUB_SHA:sha,GITHUB_RUN_ID:'53183148149',GITHUB_OUTPUT:'/fixture/output',GH_TOKEN:'fixture'};
+  const normal={schemaVersion:1,repository:repo,branch:'development',mode:'normal',independentRecoveryAccepted:true,normalWorkResumptionAuthorized:true};
+  const ref={ref:'refs/heads/development',object:{type:'commit',sha}};
+  const normalSteps=pilot.split(/^      - /m).filter(s=>/^uses: actions\/setup-node|^if: steps\.pilot-policy[\s\S]*?run: npm ci|^name: (?:Initialize disposable SI queue|Retrieve the real SI source|Extract bounded SI candidate|Summarize candidate-only pilot)/.test(s));
+  assert.equal(normalSteps.length,6);
+  assert.ok(normalSteps.every(s=>s.includes("if: steps.pilot-policy.outputs.eligible == 'true'")));
+  assert.match(pilot,/Retain metadata-only SI pilot evidence\n        if: always\(\)/);
+  const execute=async({policy=normal,head=ref,environment=env,checkout=sha,ok=true,readError=false}={})=>{
+    const writes=[],outputs=[];let requests=0,report;
+    const mockFs={mkdirSync:p=>writes.push(p),writeFileSync:(p,v)=>{writes.push(p);report=JSON.parse(v);},appendFileSync:(p,v)=>outputs.push(v),readFileSync:()=>{if(readError)throw Error('missing policy');return JSON.stringify(policy);}};
+    const context={require:n=>n==='node:fs'?mockFs:{execFileSync:()=>checkout},process:{env:environment,exitCode:0},fetch:async()=>{requests++;return {ok,json:async()=>head};},console:{log:()=>{},error:()=>{}}};
+    await vm.runInNewContext(embedded,context);
+    return {report,writes,outputs,requests,exit:context.process.exitCode,normalActions:outputs.includes('eligible=true\n')?normalSteps.length:0};
+  };
+  const good=await execute();
+  assert.equal(good.report.status,'ELIGIBLE');assert.equal(good.normalActions,6);assert.equal(good.exit,0);
+  for(const [caseId,input,status] of [
+    ['exact-hold',{policy:{...normal,mode:'recovery-only',independentRecoveryAccepted:false,normalWorkResumptionAuthorized:false}},'HELD'],
+    ['no-independent',{policy:{...normal,independentRecoveryAccepted:false}},'HELD'],
+    ['no-owner',{policy:{...normal,normalWorkResumptionAuthorized:false}},'HELD'],
+    ['unknown-mode',{policy:{...normal,mode:'unknown'}},'UNVERIFIED'],
+    ['bad-schema',{policy:{...normal,schemaVersion:2}},'UNVERIFIED'],
+    ['bad-repo',{environment:{...env,GITHUB_REPOSITORY_ID:'1'}},'UNVERIFIED'],
+    ['stale-checkout',{checkout:'b'.repeat(40)},'UNVERIFIED'],
+    ['moving-head',{head:{...ref,object:{type:'commit',sha:'b'.repeat(40)}}},'UNVERIFIED'],
+    ['ref-unavailable',{ok:false},'UNVERIFIED'],
+    ['policy-unavailable',{readError:true},'UNVERIFIED'],
+  ]){
+    const denied=await execute(input);
+    assert.equal(denied.report.status,status);
+    assert.equal(denied.exit,status==='HELD'?0:1);
+    assert.equal(denied.report.proofStageSatisfied,false);assert.equal(denied.report.promotionAuthorized,false);
+    assert.equal(denied.report.eligible,false);assert.deepEqual(denied.writes,['.si-pilot-report','.si-pilot-report/preflight.json']);
+    measureTestCase({t,testFile:'test/workflow.test.js',hypothesisId:'SI-PILOT-RECOVERY-BOUNDARY',caseId,metric:'normal action eligibility before initialization',unit:'count',operator:'eq',expected:1,observe:()=>Number(denied.normalActions===0&&denied.outputs[0]==='eligible=false\n'),negativeControl:()=>Number(good.normalActions===0)});
+  }
+});
