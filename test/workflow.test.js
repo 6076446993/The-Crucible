@@ -261,7 +261,10 @@ test('canonical source is refreshed every 15 minutes only after verification', (
   const workflow = fs.readFileSync(path.join(root, '.github', 'workflows', 'canonical-snapshot.yml'), 'utf8');
   assert.match(workflow, /cron: '\*\/15 \* \* \* \*'/);
   assert.match(workflow, /npm test[\s\S]*npm run validate[\s\S]*npm run audit:security/);
-  assert.match(workflow, /HEAD:refs\/heads\/crucible-canonical/);
+  assert.match(workflow, /git merge-base --is-ancestor/);
+  assert.match(workflow, /git push origin "\$verified:refs\/heads\/crucible-canonical"/);
+  assert.match(workflow, /git ls-remote --exit-code --refs origin refs\/heads\/crucible-canonical/);
+  assert.doesNotMatch(workflow, /git push[^\n]*(?:--force|--force-with-lease)/);
 });
 
 test('recovery from the canonical snapshot requires a human to manually dispatch it with the exact failing SHA', () => {

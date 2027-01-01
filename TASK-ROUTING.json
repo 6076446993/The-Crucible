@@ -39,6 +39,10 @@
         "main": {
           "role": "production",
           "access": "promotion-workflow-only"
+        },
+        "crucible-canonical": {
+          "role": "verified-main-backup",
+          "access": "automation-only"
         }
       }
     }
@@ -109,6 +113,22 @@
         "ci-monitor snapshot",
         "sync ci monitor",
         "monitoring snapshot"
+      ],
+      "pathPrefixes": [],
+      "pathExact": []
+    },
+    {
+      "id": "crucible-canonical-snapshot",
+      "label": "Existing verified main recovery snapshot",
+      "destination": {
+        "repositoryId": 1344890806,
+        "branch": "crucible-canonical"
+      },
+      "access": "automation-only",
+      "requiredOperation": "canonical-snapshot",
+      "promptTerms": [
+        "canonical snapshot",
+        "verified main recovery snapshot"
       ],
       "pathPrefixes": [],
       "pathExact": []

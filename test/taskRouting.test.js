@@ -220,3 +220,28 @@ test('the checked-in active handoff records the same canonical route', () => {
   // The binding is only worth anything if it binds to this file's own prompt.
   assert.equal(record.promptSha256, createHash('sha256').update(String(handoff.activePlan.currentPrompt || '')).digest('hex'));
 });
+
+test('canonical snapshot is an existing automation-only route, never generic development or promotion',()=>{
+  const prompt='canonical snapshot';
+  assert.equal(classifyTask({prompt,operation:'canonical-snapshot'},registry).status,'blocked');
+  const allowed=classifyTask({prompt,operation:'canonical-snapshot',automation:true},registry);
+  assert.equal(allowed.status,'ready');assert.equal(allowed.branch,'crucible-canonical');
+  assert.equal(classifyTask({prompt,operation:'write',automation:true},registry).status,'blocked');
+});
+
+test('canonical snapshot pre-push checks exact main source, existing previous ref, and ancestry',()=>{
+  const {verifyCanonicalSnapshotPush}=require('../src/taskRoutingCli');
+  const old='1'.repeat(40),main='2'.repeat(40);
+  const env={GITHUB_ACTIONS:'true',GITHUB_REPOSITORY:repository,GITHUB_REPOSITORY_ID:String(repositoryId),GITHUB_REF:'refs/heads/main',GITHUB_WORKFLOW_REF:repository+'/.github/workflows/canonical-snapshot.yml@refs/heads/main',GITHUB_EVENT_NAME:'schedule',GITHUB_SHA:main,GITHUB_WORKFLOW_SHA:main};
+  const calls=[];
+  const runGit=args=>{calls.push(args);if(args[0]==='merge-base')return '';return args[2].includes('crucible-canonical')?old:main};
+  const input={repository,remoteUrl:'https://github.com/6076446993/The-Crucible.git',branch:'crucible-canonical',localSha:main,remoteSha:old,registry,environment:env,runGit};
+  assert.equal(verifyCanonicalSnapshotPush(input).ok,true);assert.deepEqual(calls.at(-1),['merge-base','--is-ancestor',old,main]);
+  for(const patch of [{GITHUB_ACTIONS:'false'},{GITHUB_REPOSITORY_ID:'999'},{GITHUB_EVENT_NAME:'pull_request'},{GITHUB_REF:'refs/heads/development'},{GITHUB_WORKFLOW_REF:repository+'/other@refs/heads/main'},{GITHUB_WORKFLOW_SHA:'3'.repeat(40)}])assert.throws(()=>verifyCanonicalSnapshotPush({...input,environment:{...env,...patch}}),/exact original main workflow/);
+  assert.throws(()=>verifyCanonicalSnapshotPush({...input,remoteSha:'0'.repeat(40)}),/existing branch/);
+  assert.throws(()=>verifyCanonicalSnapshotPush({...input,repository:'other/repo'}),/exact existing automation-only route/);
+  assert.throws(()=>verifyCanonicalSnapshotPush({...input,runGit:args=>args[0]==='merge-base'?(()=>{throw Error('diverged')})():runGit(args)}),/diverged/);
+  assert.throws(()=>verifyCanonicalSnapshotPush({...input,runGit:args=>args[2]?.includes('origin/main')?'3'.repeat(40):runGit(args)}),/source or previous ref differs/);
+  for(const remoteUrl of ['https://evilgithub.com/6076446993/The-Crucible.git','https://example.com/github.com/6076446993/The-Crucible.git','http://github.com/6076446993/The-Crucible.git'])assert.throws(()=>verifyCanonicalSnapshotPush({...input,remoteUrl}),/exact GitHub remote endpoint/);
+  assert.equal(verifyCanonicalSnapshotPush({...input,branch:'development'}),null);
+});

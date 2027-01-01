@@ -136,9 +136,37 @@ function verifyArchiveLedgerPush({ repository, branch, paths, registry }) {
   };
 }
 
+// Existing canonical snapshot branch is a recovery-preservation route, never a
+// development or release mutation. Endpoint identity from workflow environment is
+// corroborative only; protected repository-side authorization is still required.
+// The workflow and pre-push hook both enforce exact existing refs and fast-forward.
+function verifyCanonicalSnapshotPush({ repository, branch, localSha, remoteSha, registry, remoteUrl, environment = process.env, runGit = git }) {
+  if (branch !== 'crucible-canonical') return null;
+  const endpoint = String(remoteUrl || '').trim();
+  if (!(/^(?:https:\/\/github\.com\/|ssh:\/\/git@github\.com\/|git@github\.com:)6076446993\/The-Crucible(?:\.git)?\/?$/i).test(endpoint)) fail('Canonical snapshot requires the exact GitHub remote endpoint.');
+  const route = registry.categories.find(c => c.id === 'crucible-canonical-snapshot');
+  const registered = registry.repositories.find(r => r.id === registry.canonical.repositoryId);
+  if (!route || route.destination.branch !== branch || route.destination.repositoryId !== registry.canonical.repositoryId ||
+      route.access !== 'automation-only' || route.requiredOperation !== 'canonical-snapshot' ||
+      registered?.branches[branch]?.access !== 'automation-only' || repository !== registry.canonical.repository) fail('Canonical snapshot requires its exact existing automation-only route.');
+  if (environment.GITHUB_ACTIONS !== 'true' || environment.GITHUB_REPOSITORY !== repository ||
+      environment.GITHUB_REPOSITORY_ID !== String(registry.canonical.repositoryId) ||
+      environment.GITHUB_REF !== 'refs/heads/main' ||
+      environment.GITHUB_WORKFLOW_REF !== repository + '/.github/workflows/canonical-snapshot.yml@refs/heads/main' ||
+      !['schedule','workflow_dispatch'].includes(environment.GITHUB_EVENT_NAME) ||
+      environment.GITHUB_SHA !== localSha || environment.GITHUB_WORKFLOW_SHA !== localSha) fail('Canonical snapshot requires the exact original main workflow and revision context.');
+  if (!/^[a-f0-9]{40}$/.test(localSha || '') || !/^[a-f0-9]{40}$/.test(remoteSha || '') || ZERO_SHA.test(remoteSha)) fail('Canonical snapshot must preserve an existing branch; no creation or deletion.');
+  if (runGit(['rev-parse','--verify','HEAD^{commit}']) !== localSha ||
+      runGit(['rev-parse','--verify','refs/remotes/origin/main^{commit}']) !== localSha ||
+      runGit(['rev-parse','--verify','refs/remotes/origin/crucible-canonical^{commit}']) !== remoteSha) fail('Canonical snapshot source or previous ref differs from the verified current main or the exact existing backup.');
+  runGit(['merge-base','--is-ancestor',remoteSha,localSha]);
+  return {ok:true,status:'existing-verified-main-canonical-fast-forward-only',repository,branch,sourceSha:localSha,previousSha:remoteSha};
+}
+
 function verifyPush({ input, remote = 'origin', remoteUrl } = {}) {
   const registry = loadTaskRouting();
-  const repository = repositoryFromRemote(remoteUrl || git(['remote', 'get-url', remote]));
+  const endpoint = remoteUrl || git(['remote', 'get-url', remote]);
+  const repository = repositoryFromRemote(endpoint);
   const lines = String(input || '').split(/\r?\n/).filter(Boolean);
   if (!lines.length) fail('The pre-push hook received no ref update to verify.');
   const results = [];
@@ -146,11 +174,14 @@ function verifyPush({ input, remote = 'origin', remoteUrl } = {}) {
     const [localRef, localSha, remoteRef, remoteSha] = line.trim().split(/\s+/);
     if (!localRef || !localSha || !remoteRef || !remoteSha) fail(`Malformed pre-push ref line: ${line}.`);
     if (ZERO_SHA.test(localSha)) {
+      if (remoteRef === 'refs/heads/crucible-canonical') fail('Canonical snapshot deletion is never authorized.');
       results.push({ status: 'deletion-not-authorized-by-routing', remoteRef });
       continue;
     }
     if (!remoteRef.startsWith('refs/heads/')) fail(`Only branch refs are supported, received ${remoteRef}.`);
     const branch = remoteRef.slice('refs/heads/'.length);
+    const canonicalSnapshot = verifyCanonicalSnapshotPush({ repository, branch, localSha, remoteSha, registry, remoteUrl: endpoint });
+    if (canonicalSnapshot) { results.push(canonicalSnapshot); continue; }
     const paths = changedPaths(remoteSha, localSha);
     const archiveLedger = verifyArchiveLedgerPush({ repository, branch, paths, registry });
     if (archiveLedger) {
@@ -256,6 +287,7 @@ module.exports = {
   contextFrom,
   changedPaths,
   verifyArchiveLedgerPush,
+  verifyCanonicalSnapshotPush,
   handoffAt,
   verifyPush,
   verifyCi,

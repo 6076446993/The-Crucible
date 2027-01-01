@@ -14,13 +14,13 @@ concurrency:
 
 jobs:
   snapshot:
-    if: github.repository == '6076446993/The-Crucible'
+    if: github.repository == '6076446993/The-Crucible' && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
-          ref: main
+          ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: true
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
@@ -43,4 +43,27 @@ jobs:
           npm run audit:security
       - name: Store the verified main commit as the canonical snapshot
         shell: bash
-        run: git push --force origin HEAD:refs/heads/crucible-canonical
+        # Existing native routing hook and server-side existing-branch protections
+        # must authorize this exact snapshot operation before this can go live.
+        run: |
+          set -euo pipefail
+          verified="$(git rev-parse --verify HEAD^{commit})"
+          test "$verified" = "${GITHUB_SHA:?verified workflow source required}"
+          git fetch --no-tags origin \
+            refs/heads/main:refs/remotes/origin/main \
+            refs/heads/crucible-canonical:refs/remotes/origin/crucible-canonical
+          main="$(git rev-parse --verify refs/remotes/origin/main^{commit})"
+          previous="$(git rev-parse --verify refs/remotes/origin/crucible-canonical^{commit})"
+          if [ "$main" != "$verified" ]; then
+            echo "Verified main is no longer current; refusing stale snapshot." >&2
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$previous" "$verified"; then
+            echo "Canonical snapshot has diverged; preserving existing history." >&2
+            exit 1
+          fi
+          if [ "$previous" != "$verified" ]; then
+            git push origin "$verified:refs/heads/crucible-canonical"
+          fi
+          actual="$(git ls-remote --exit-code --refs origin refs/heads/crucible-canonical | cut -f1)"
+          test "$actual" = "$verified"
