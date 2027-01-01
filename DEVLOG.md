@@ -151,6 +151,8 @@ Plain-language summary: The Crucible PR monitor is now the aggregate PR gate wit
 
 ## Shared AI handoff
 
+- 2027-01-01T18:23:00Z, char-8ba442d2aafb54ada5f52f8b: owner-approved scoped scheduler/canonical release preparation; see AI-HANDOFF.json.activePlan.scopedSchedulerCanonicalRepair20270101. Existing Char claim adds dispatch-learning-schedules.yml only; six exact main candidate paths, two focused repetitions, independent review partial; no protected main or recovery change. Monitoring queues in existing repair register.
+
 - Owner-approved one-file preflight scope: AI-HANDOFF.json activePlan.recoveryPreflightScope20261231.
 
 - 2026-12-31T10:51:49.630Z, char-8ba442d2aafb54ada5f52f8b: See dev plan AI-HANDOFF.json.activePlan.recentConversationReconciliation20261231 and autonomousDevelopmentContinuation20261231.lexicalAndMathematicalContinuation. All original work and claims preserved; verified exact lexical candidate, new mathematical threshold candidate 0/2 to 2/2, scope-only final repeat and hosted evidence pending. Independent recovery and rights holds remain.
@@ -363,6 +365,13 @@ Released mutation claims remain durable facts even after their detailed session 
 
 ## Command log archive
 
+### Session: char-scheduler-canonical-repair-scope-20270101 — 2027-01-01T18:23:00.000Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
+
+Plain-language summary: The owner approved adding the scheduler repair path to the existing Char claim. The exact protected main candidate is tested but remains unmerged; recovery holds and all prior ownership remain unchanged.
+
+- `owner approval and exact local candidate readback` — started 2027-01-01T18:17:05Z, finished 2027-01-01T18:23:00Z, exit 0
+
+
 ### Session: char-indexed-mathematical-candidate-application-20261231 — 2026-12-31T15:35:33.055Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
 
 Plain-language summary: Attended application of the exact hosted fourth mathematical boundary candidate under the existing test-refinement claim.
@@ -426,14 +435,6 @@ Plain-language summary: Prevented unrelated workflow successes from falsely veri
 
 - Exact two-path scope, synthetic false-green, independent signed receipt controls, six actual guard omissions and isolated original-owner 40-character receipt-verifier defect candidate — started 2026-12-31T06:17:46Z, finished 2026-12-31T06:27:26.170Z, exit 0.
 - Monitor now GET only, separate three-stage observations, recovery-only hold reported explicitly, no direct dispatch; normal healthy only if exact run/attempt/source and source-output lineage authenticated by distinct orchestrator and independent Oversight adapters. Live adapters absent; no independent verification claimed. Synthetic focused 3/3 twice, six fault variants detected. Historical receipt verifier isolated candidate 6/6 twice; original-owner path NOT edited. Current owner-only capsule verified preserved, recovery first versioned escrow held pending secure existing custodian and independent signed restore; no key/credential or policy release. Exact full suite pending.
-- Explicit repository and branch instruction selected 6076446993/The-Crucible:development. category=crucible-core; repositoryId=1344890806; repository=6076446993/The-Crucible; branch=development.
-
-### Session: char-learning-monitor-required-repair-scope-20261231 — 2026-12-31T06:20:48.787Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
-
-Plain-language summary: Recorded the owner’s narrowly scoped learning-pipeline monitor repair after reproducing false healthy and unsafe dispatch behavior.
-
-- Exact current source/claims, actual pipeline run and synthetic false-green reproduction, scope audit and route — started 2026-12-31T06:17:46Z, finished 2026-12-31T06:20:48.787Z, exit 0.
-- Scope only adds previously unclaimed src/learningPipelineMonitor.js to existing Char claim (142→143). Existing test path and all 75 work records/150 source origins unchanged. Independent Oversight, Worker, original orchestrator source, live keys, workflows and main unchanged. Monitor code changes only after scope publication.
 - Explicit repository and branch instruction selected 6076446993/The-Crucible:development. category=crucible-core; repositoryId=1344890806; repository=6076446993/The-Crucible; branch=development.
 
 ## Historical mutation accountability
