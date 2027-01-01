@@ -151,6 +151,8 @@ Plain-language summary: The Crucible PR monitor is now the aggregate PR gate wit
 
 ## Shared AI handoff
 
+- 2027-01-01T18:40:30Z, char-8ba442d2aafb54ada5f52f8b: existing native queue candidate handoff gate identified four stale evidence labels; exact timestamps/evidence and status/owners retained, labels corrected to historical before publishing. Refer to AI-HANDOFF.json.activePlan.nativeRepairQueue20270101.freshnessGateCorrection. No source or recovery gate weakened.
+
 - 2027-01-01T18:36:00Z, char-8ba442d2aafb54ada5f52f8b: native monitor-to-queue development candidate under existing claim; see AI-HANDOFF.json.activePlan.nativeRepairQueue20270101. Exact internal failure receipt before existing recipe, corrected independent controls and parent-child boundary. No main release or new schedule, custody held.
 
 - 2027-01-01T18:23:00Z, char-8ba442d2aafb54ada5f52f8b: owner-approved scoped scheduler/canonical release preparation; see AI-HANDOFF.json.activePlan.scopedSchedulerCanonicalRepair20270101. Existing Char claim adds dispatch-learning-schedules.yml only; six exact main candidate paths, two focused repetitions, independent review partial; no protected main or recovery change. Monitoring queues in existing repair register.
@@ -367,6 +369,13 @@ Released mutation claims remain durable facts even after their detailed session 
 
 ## Command log archive
 
+### Session: char-queue-handoff-freshness-repair-20270101 — 2027-01-01T18:40:30.000Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
+
+Plain-language summary: The hosted handoff gate caught four stale evidence labels. Their actual old observations and original work remained exactly preserved, marked historical rather than falsely renewed.
+
+- `exact handoff failed job and freshness classification` — started 2027-01-01T18:36:32Z, finished 2027-01-01T18:40:30Z, exit 0.
+
+
 ### Session: char-native-monitor-repair-queue-20270101 — 2027-01-01T18:36:00.000Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
 
 Plain-language summary: Converted verified internal workflow failures into durable, read-only repair queue receipts before existing bounded repair steps. Corrected independent review findings and retained all original holds; protected main rollout remains unverified.
@@ -426,16 +435,6 @@ Plain-language summary: Integrated the exact previously hosted test-only candida
 
 - Verified original GitHub hosted artifact and current exact native tree; actual patch SHA and resulting test blob match, focused tests passed. Existing generator chooses second exact reviewed recipe, retains preceding measured controls, catches two candidate-only lexical faults; actual automation repeat and full exact runs pending — started 2026-12-31T06:47:18Z, finished 2026-12-31T06:51:33.983Z, exit 0.
 - Nov13/14 original OpenBao KMS/WIF evidence and current existing GitLab pipeline 3107153621 establish no genuine persistent escrow acceptance. No new authority, keys, infrastructure or hold release.
-- Explicit repository and branch instruction selected 6076446993/The-Crucible:development. category=crucible-core; repositoryId=1344890806; repository=6076446993/The-Crucible; branch=development.
-
-### Session: char-receipt-repair-scope-20261231 — 2026-12-31T06:35:40.177Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
-
-Plain-language summary: Recorded the owner-approved two-file receipt verifier repair, preserving all remaining original ownership.
-
-- Exact approval, scope and live monitor readback — started 2026-12-31T06:28:22Z, finished 2026-12-31T06:35:40.177Z, exit 0.
-- Original claim owner-transfer-20261022-2d32551ea5e1 released with 29-path record intact; successor owner-transfer-20261022-2d32551ea5e1-retained-20261231 under same original owner retains 27; two paths transferred to existing Char claim 143→145. Existing monitor actually ran 52916430550 and reported recovery-held, false health, no dispatch, and independent Oversight review. No key, policy, custody, source or production changes from scope commit.
-- Full candidate run detected 9 real pinned digest refusals; isolated correct pin restored 23/23 relevant tests. Owner explicitly approved sole registry pin scope; all non-receipt registry fields/authorities and untouched owners remain unchanged — started 2026-12-31T06:36:00Z, finished 2026-12-31T06:39:32.773Z, exit 0.
-- Applied exact 40-hex GitHub receipt repair and 64-hex manifest distinction, three consolidated measured tests with eight controls and five actual source faults caught, corrected only two approved registry digests; preserve independent restoration hold. Whole exact runs pending — started 2026-12-31T06:39:05Z, finished 2026-12-31T06:40:01.706Z, exit 0.
 - Explicit repository and branch instruction selected 6076446993/The-Crucible:development. category=crucible-core; repositoryId=1344890806; repository=6076446993/The-Crucible; branch=development.
 
 ## Historical mutation accountability
