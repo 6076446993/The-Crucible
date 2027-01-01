@@ -750,3 +750,37 @@ for(const group of [...new Set(contracts.map(c=>c.group))])test('controlled work
     observe:()=>checkContract(entry,false),negativeControl:()=>checkContract(entry,true),
   });
 });
+
+test('native internal failure evidence queues original incident candidate before any bounded repair', async t=>{
+  const {measureTestCase}=require('../src/testLifecycle');
+  const vm=require('node:vm');
+  const workflow=fs.readFileSync(path.join(root,'.github','workflows','auto-repair-learning.yml'),'utf8');
+  assert.match(workflow,/  queue:[\s\S]*?permissions:\n      contents: read\n      actions: read/);
+  assert.match(workflow,/Retain the native repair queue receipt before any repair[\s\S]*?  repair:\n    needs: queue/);
+  assert.match(workflow,/needs\.queue\.outputs\.existing_recipe_eligible == 'true'/);
+  const embedded=workflow.split("<<'NATIVE_QUEUE'\n")[1].split('\n          NATIVE_QUEUE')[0].split('\n').map(l=>l.slice(10)).join('\n');
+  const mod={exports:{}};vm.runInNewContext(embedded,{module:mod,require,process,console,Date,Set,Number,String,JSON,Error,Array,Buffer});
+  const {queueRecords,ingestOrBlock}=mod.exports;
+  const repo={id:1344890806,full_name:'6076446993/The-Crucible'};
+  const run={id:53173197790,run_attempt:1,workflow_id:347003382,name:'GitHub-hosted durable learning proof',repository:repo,head_repository:repo,head_branch:'development',head_sha:'e8b5238bf5b86037ff2ea151a44e49afd1cca292',event:'workflow_dispatch',status:'completed',conclusion:'failure',updated_at:'2027-01-01T17:27:36Z'};
+  const job={id:164659819275,run_id:run.id,run_attempt:1,head_sha:run.head_sha,status:'completed',name:'Verify recovery eligibility before accessing proof custody',conclusion:'failure',completed_at:run.updated_at,steps:[{number:3,name:'Fail closed before restoring state or accessing credentials',conclusion:'failure'}]};
+  const at='2027-01-01T17:32:36Z',q=queueRecords(run,[job],at);
+  measureTestCase({t,testFile:'test/workflow.test.js',hypothesisId:'NATIVE-QUEUE-BEFORE-REPAIR',caseId:'executed-failure',metric:'verified queue record count',unit:'count',operator:'eq',expected:1,
+    observe:()=>q.records.length,negativeControl:()=>queueRecords({...run,conclusion:'success'},[{...job,conclusion:'success',steps:[]}],at).records.length});
+  const rec=q.records[0];assert.equal(rec.jobId,String(job.id));assert.equal(rec.stepNumber,3);assert.equal(rec.detectionSeconds,300);assert.equal(rec.detectedWithin15m,true);assert.equal(rec.mutationAuthorized,false);assert.equal(q.existingRecipeEligible,false);
+  assert.equal(queueRecords(run,[job],at).records[0].occurrence,rec.occurrence);
+  assert.notEqual(queueRecords({...run,run_attempt:2},[{...job,run_attempt:2}],at).records[0].occurrence,rec.occurrence);
+  assert.notEqual(queueRecords({...run,head_sha:'b'.repeat(40)},[{...job,head_sha:'b'.repeat(40)}],at).records[0].id,rec.id);
+  assert.equal(queueRecords({...run,conclusion:'success'},[job],at).healthy,false);
+  const parent=queueRecords({...run,name:'Dispatch learning schedules',conclusion:'success'},[],at);assert.equal(parent.healthy,false);assert.equal(parent.childEvidenceRequired,true);
+  assert.throws(()=>queueRecords({...run,head_repository:{id:1}},[job],at));
+  assert.throws(()=>queueRecords(run,[{...job,run_id:1}],at));
+  assert.equal(queueRecords({...run,name:'The Crucible Self-Test',event:'push'},[job],at).existingRecipeEligible,true);
+  assert.equal(queueRecords({...run,name:'The Crucible Self-Test',event:'pull_request',head_branch:'repair/example'},[job],at).existingRecipeEligible,false);
+  const blocked=await ingestOrBlock({workflow_run:run},async()=>({ok:false,status:403}),()=>at);
+  assert.equal(blocked.records[0].state,'BLOCKED_EVIDENCE');assert.equal(blocked.existingRecipeEligible,false);
+  assert.equal(queueRecords(run,[job],'2027-01-01T18:20:00Z').records[0].detectedWithin15m,false);
+  for(const patch of [{run_attempt:2},{head_sha:'1'.repeat(40)},{status:'in_progress'}])assert.throws(()=>queueRecords(run,[{...job,...patch}],at));
+  for(const conclusion of ['neutral','skipped',null])assert.equal(queueRecords({...run,conclusion},[],at).records[0].state,'UNCERTAIN_OUTCOME');
+  assert.match(workflow,/Read back the exact queue artifact[\s\S]*?Verify publication and measure durable queue latency[\s\S]*?  repair:\n    needs: queue/);
+});
