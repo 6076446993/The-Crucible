@@ -140,7 +140,7 @@
   },
   "sessionPolicy": {
     "recheckGoverningDocuments": "Re-read every file listed in governingDocuments at the start of every session and again any time more than 10 minutes have passed since lastActionAt, even if it is the same agent continuing the same conversation.",
-    "lastActionAt": "2027-01-01T18:48:31.074Z"
+    "lastActionAt": "2027-01-01T18:53:01.673Z"
   },
   "repairSelectionPolicy": {
     "rule": "Always select the correct fix, never the one that merely makes the symptom go away. 'It works now' is not the standard; 'this is the right change, and here is why the alternatives are wrong' is.",
@@ -9318,6 +9318,20 @@
       ],
       "proof": "Prior implementation admitted 4/4 prohibited queue writes; corrected target gates 4/4 refuse before queue writes and provider choice. Native tests 14/14 twice, workflow lint 36, no real provider inference; preserve manual NVIDIA acceptance path. Independent technical review pending, formal Oversight not claimed.",
       "next": "Verify hosted exact target HOLD before normal provider or queue access, then protected scheduler/canonical PR50 and queue release only after independent acceptance."
+    },
+    "siPilotHoldRepair20270101": {
+      "ownerDirective": "Sentinel_22b0ffca6ecc8191b2b3b9e6bdc241b5",
+      "originalQueue": "49-01:scheduler-admission:si-pilot",
+      "existingClaim": "char-test-refinement-proof-20261228",
+      "scopeAddition": ".github/workflows/si-gate-sandbox.yml",
+      "alreadyOwnedTest": "test/workflow.test.js",
+      "source": "a4c6c4ea6fa79c436a988c44061594da5c2667bb",
+      "originalRun": 53183148149,
+      "originalJob": 164691251012,
+      "workflowBlob": "4e96f5fd91fd4bf743af6be9a8b94ca44189ea2b",
+      "testBlob": "bddef19866f143e2ffa74836814e80b8d333241f",
+      "effect": "Held pilot previously created a disposable queue before CLI refusal plus missing metadata report. Exact-source policy check now writes explicit HELD or UNVERIFIED metadata before dependencies and queue; all six normal steps guarded. R3/R8 isolated sandboxes unchanged. 12/12 workflow tests twice, 10 effect controls, R3/R8 locally 1/1 and 2/2. No provider, retrieval or live custody calls. Independent technical and hosted proof pending.",
+      "remaining": "Verify native held receipt artifact, all normal steps skipped, R3/R8 separate successful runs, 24h independent acceptance; not normal proof or clearance."
     }
   },
   "handoffNotes": {
@@ -13879,7 +13893,8 @@
           ".github/workflows/hosted-learning-proof.yml",
           ".github/workflows/dispatch-learning-schedules.yml",
           ".github/workflows/model-pointer-research.yml",
-          "src/automatedModelPointerResearchCli.js"
+          "src/automatedModelPointerResearchCli.js",
+          ".github/workflows/si-gate-sandbox.yml"
         ],
         "regions": []
       },
