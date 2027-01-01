@@ -45,8 +45,42 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  recovery-policy-preflight:
+    if: github.repository == '6076446993/The-Crucible' && github.ref == 'refs/heads/development' && (github.event_name != 'workflow_dispatch' || !inputs.acceptance_only)
+    name: Verify current development recovery eligibility before provider credentials or queue access
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      contents: read
+    steps:
+      - name: Check canonical exact current policy without provider secrets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          node - <<'POLICY'
+          const repo='6076446993/The-Crucible',sha=process.env.GITHUB_SHA;
+          async function main(){
+            if(process.env.GITHUB_REPOSITORY!==repo||process.env.GITHUB_REPOSITORY_ID!=='1344890806'||process.env.GITHUB_REF!=='refs/heads/development'||!(/^[a-f0-9]{40}$/).test(sha||''))throw Error('exact source required');
+            const headers={Accept:'application/vnd.github+json',Authorization:'Bearer '+process.env.GH_TOKEN,'X-GitHub-Api-Version':'2022-11-28'};
+            const base='https://api.github.com/repos/'+repo;
+            const ref=await fetch(base+'/git/ref/heads/development',{headers,redirect:'error'});
+            if(!ref.ok)throw Error('current ref unavailable');
+            const head=await ref.json();
+            if(head.ref!=='refs/heads/development'||head.object?.type!=='commit'||head.object.sha!==sha)throw Error('current development differs from the pinned workflow revision');
+            const response=await fetch(base+'/contents/governingDocuments/recovery-operation-policy.json?ref='+sha,{headers:{...headers,Accept:'application/vnd.github.raw+json'},redirect:'error'});
+            if(!response.ok)throw Error('recovery policy unavailable');
+            const p=await response.json();
+            if(p.schemaVersion!==1||p.repository!==repo||p.branch!=='development'||p.mode!=='normal'||p.independentRecoveryAccepted!==true||p.normalWorkResumptionAuthorized!==true)throw Error('normal discovery remains held');
+            console.log(JSON.stringify({status:'ELIGIBLE',sourceCommit:sha,authorizesPromotion:false}));
+          }
+          main().catch(()=>{console.error('[OPS-0049] Normal model-pointer discovery held: exact current recovery eligibility not established.');process.exitCode=1;});
+          POLICY
+
   discover:
-    if: github.event_name != 'workflow_dispatch' || !inputs.acceptance_only
+    needs: recovery-policy-preflight
+    if: needs.recovery-policy-preflight.result == 'success' && github.ref == 'refs/heads/development' && (github.event_name != 'workflow_dispatch' || !inputs.acceptance_only)
     name: Fill the candidate URL holding queue
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -57,7 +91,6 @@ jobs:
       CRUCIBLE_DISCOVERY_MAX_QUERIES: '50'
       CRUCIBLE_DISCOVERY_PROVIDER: nvidia-nim
       NVIDIA_NIM_MODEL_POLICY: 'manual' # Hold automatic selection until independent live acceptance.
-      NVIDIA_NIM_API_KEY: ${{ secrets.NVIDIA_NIM_API_KEY }}
       # The model id is pinned here, in version control, on purpose. Reading it from Secrets was
       # a mistake that cost a run: a model id is configuration rather than a credential, so
       # masking it bought nothing, and when NVIDIA withdrew the configured model the log could
@@ -68,11 +101,31 @@ jobs:
       NVIDIA_NIM_MODEL: ${{ vars.NVIDIA_NIM_MODEL || 'z-ai/glm-5.3-flash' }}
       # The base URL stays readable from either tab: it is configuration too, but unlike the
       # model there is a working default in the registry, so a missing value is not a failure.
-      NVIDIA_NIM_BASE_URL: ${{ vars.NVIDIA_NIM_BASE_URL || secrets.NVIDIA_NIM_BASE_URL }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
-          ref: development
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Revalidate exact current source before restoring queue state
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          node - <<'FRESH'
+          const fs=require('node:fs'),{execFileSync}=require('node:child_process');
+          const repo='6076446993/The-Crucible',sha=process.env.GITHUB_SHA;
+          async function main(){
+            if(process.env.GITHUB_REPOSITORY!==repo||process.env.GITHUB_REPOSITORY_ID!=='1344890806'||process.env.GITHUB_REF!=='refs/heads/development'||!(/^[a-f0-9]{40}$/).test(sha||'')||execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim()!==sha)throw Error('exact checkout invalid');
+            const r=await fetch('https://api.github.com/repos/'+repo+'/git/ref/heads/development',{headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+process.env.GH_TOKEN,'X-GitHub-Api-Version':'2022-11-28'},redirect:'error'});
+            if(!r.ok)throw Error('current ref unavailable');
+            const v=await r.json();
+            if(v.ref!=='refs/heads/development'||v.object?.type!=='commit'||v.object.sha!==sha)throw Error('current policy source changed');
+            const p=JSON.parse(fs.readFileSync('governingDocuments/recovery-operation-policy.json','utf8'));
+            if(p.schemaVersion!==1||p.repository!==repo||p.branch!=='development'||p.mode!=='normal'||p.independentRecoveryAccepted!==true||p.normalWorkResumptionAuthorized!==true)throw Error('normal discovery held');
+          }
+          main().catch(()=>{console.error('[OPS-0049] Current model-pointer policy no longer eligible; zero provider action authorized.');process.exitCode=1;});
+          FRESH
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: 22
@@ -94,11 +147,32 @@ jobs:
       # reported as configuration rather than discovered as zero admitted URLs - which would be
       # indistinguishable from having looked and found nothing.
       - name: Refuse to run unconfigured
+        env:
+          NVIDIA_NIM_API_KEY: ${{ secrets.NVIDIA_NIM_API_KEY }}
+          NVIDIA_NIM_BASE_URL: ${{ vars.NVIDIA_NIM_BASE_URL || secrets.NVIDIA_NIM_BASE_URL }}
         run: npm run learning:pointer-research-readiness
       - name: Run up to 50 due topics, each due once daily
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NVIDIA_NIM_API_KEY: ${{ secrets.NVIDIA_NIM_API_KEY }}
+          NVIDIA_NIM_BASE_URL: ${{ vars.NVIDIA_NIM_BASE_URL || secrets.NVIDIA_NIM_BASE_URL }}
         run: |
           set -euo pipefail
+          node - <<'FRESH'
+          const fs=require('node:fs'),{execFileSync}=require('node:child_process');
+          const repo='6076446993/The-Crucible',sha=process.env.GITHUB_SHA;
+          async function main(){
+            if(process.env.GITHUB_REPOSITORY!==repo||process.env.GITHUB_REPOSITORY_ID!=='1344890806'||process.env.GITHUB_REF!=='refs/heads/development'||!(/^[a-f0-9]{40}$/).test(sha||'')||execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim()!==sha)throw Error('exact checkout invalid');
+            const r=await fetch('https://api.github.com/repos/'+repo+'/git/ref/heads/development',{headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+process.env.GH_TOKEN,'X-GitHub-Api-Version':'2022-11-28'},redirect:'error'});
+            if(!r.ok)throw Error('current ref unavailable');
+            const v=await r.json();
+            if(v.ref!=='refs/heads/development'||v.object?.type!=='commit'||v.object.sha!==sha)throw Error('current policy source changed');
+            const p=JSON.parse(fs.readFileSync('governingDocuments/recovery-operation-policy.json','utf8'));
+            if(p.schemaVersion!==1||p.repository!==repo||p.branch!=='development'||p.mode!=='normal'||p.independentRecoveryAccepted!==true||p.normalWorkResumptionAuthorized!==true)throw Error('normal discovery held');
+          }
+          main().catch(()=>{console.error('[OPS-0049] Current model-pointer policy no longer eligible; zero provider action authorized.');process.exitCode=1;});
+          FRESH
           npm run learning:pointer-research -- \
             'Android' 'JavaScript' 'HTML' 'CSS' 'Batchfile' 'PowerShell' 'Python' 'TypeScript' \
             'Shell and Bash' 'C' 'C#' 'C++' 'Django' 'Java' 'React' 'React Native' 'Cybersecurity' \

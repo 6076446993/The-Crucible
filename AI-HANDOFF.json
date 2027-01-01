@@ -140,7 +140,7 @@
   },
   "sessionPolicy": {
     "recheckGoverningDocuments": "Re-read every file listed in governingDocuments at the start of every session and again any time more than 10 minutes have passed since lastActionAt, even if it is the same agent continuing the same conversation.",
-    "lastActionAt": "2027-01-01T18:40:30Z"
+    "lastActionAt": "2027-01-01T18:48:31.074Z"
   },
   "repairSelectionPolicy": {
     "rule": "Always select the correct fix, never the one that merely makes the symptom go away. 'It works now' is not the standard; 'this is the right change, and here is why the alternatives are wrong' is.",
@@ -9301,6 +9301,23 @@
         "repair": "Relabel stale historical evidence only, original observation times/status/owner/evidence preserved. Do not claim new observation or completion.",
         "prevention": "Each exact native candidate preflight checks workLedger evidence freshness and flags stale rows without date resets; queue actual re-observation or historical-only label."
       }
+    },
+    "modelPointerTargetPreflight20270101": {
+      "ownerApproval": "Sentinel_be0cb6a24cb88191af932cf9d41dd621",
+      "originalClaim": "char-test-refinement-proof-20261228",
+      "scopeAdditions": [
+        ".github/workflows/model-pointer-research.yml",
+        "src/automatedModelPointerResearchCli.js"
+      ],
+      "alreadyOwnedTest": "test/automatedModelPointerResearch.test.js",
+      "base": "ef16c2733d8ca119d023924cd132bd0287996a16",
+      "candidateBlobs": [
+        "1c6b9d8d4087b8568a00da8f7a2b3c615c12f998",
+        "38e41a930fa8bd03c64b95877f1789e6dfee92b0",
+        "b382d0e5e87f50d53ad8b859bfaef93db3cb2ef4"
+      ],
+      "proof": "Prior implementation admitted 4/4 prohibited queue writes; corrected target gates 4/4 refuse before queue writes and provider choice. Native tests 14/14 twice, workflow lint 36, no real provider inference; preserve manual NVIDIA acceptance path. Independent technical review pending, formal Oversight not claimed.",
+      "next": "Verify hosted exact target HOLD before normal provider or queue access, then protected scheduler/canonical PR50 and queue release only after independent acceptance."
     }
   },
   "handoffNotes": {
@@ -13860,7 +13877,9 @@
           "test/signed-recovery-receipt.test.js",
           "tools/testing/registry.json",
           ".github/workflows/hosted-learning-proof.yml",
-          ".github/workflows/dispatch-learning-schedules.yml"
+          ".github/workflows/dispatch-learning-schedules.yml",
+          ".github/workflows/model-pointer-research.yml",
+          "src/automatedModelPointerResearchCli.js"
         ],
         "regions": []
       },

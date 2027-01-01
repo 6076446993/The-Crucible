@@ -15,6 +15,7 @@ const { MAXIMUM_QUERIES_PER_RUN, DEFAULT_DISCOVERY_PROVIDER, ModelPointerResearc
 // digestive module cabled straight to the brain is exactly the linkage fly-by-wire forbids.
 const { ModelPointerTransport, describeDiscoveryProvider } = require('./providerCirculation');
 const { crucibleError , operationalError} = require('./failureCodes');
+const { assertNormalActivityAllowed } = require('./recoverySystem');
 
 function ensureHoldingQueue(file, projectId) {
   const resolved = path.resolve(file);
@@ -42,6 +43,7 @@ async function run(argv = process.argv.slice(2), env = process.env, output = con
   const root = env.CRUCIBLE_LEARNING_ROOT;
   const queue = env.CRUCIBLE_SOURCE_QUEUE;
   if (!projectId || !root || !queue) throw operationalError('OPS-0042', 'CRUCIBLE_LEARNING_PROJECT_ID, CRUCIBLE_LEARNING_ROOT, and CRUCIBLE_SOURCE_QUEUE are required.');
+  if (command === 'init' || command === 'run') assertNormalActivityAllowed(projectId);
   const provider = selectedProvider(env);
   const model = provider.model;
   const autoModel = provider.id === 'nvidia-nim' && env.NVIDIA_NIM_MODEL_POLICY === 'auto';

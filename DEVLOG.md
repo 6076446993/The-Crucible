@@ -151,6 +151,8 @@ Plain-language summary: The Crucible PR monitor is now the aggregate PR gate wit
 
 ## Shared AI handoff
 
+- 2027-01-01T18:48:31.074Z Char: owner-approved target preflight additions, exact source/test identities in AI-HANDOFF activePlan.modelPointerTargetPreflight20270101. Preserve existing scheduler/canonical draft PR50 and HOLD; independent and hosted acceptance pending.
+
 - 2027-01-01T18:40:30Z, char-8ba442d2aafb54ada5f52f8b: existing native queue candidate handoff gate identified four stale evidence labels; exact timestamps/evidence and status/owners retained, labels corrected to historical before publishing. Refer to AI-HANDOFF.json.activePlan.nativeRepairQueue20270101.freshnessGateCorrection. No source or recovery gate weakened.
 
 - 2027-01-01T18:36:00Z, char-8ba442d2aafb54ada5f52f8b: native monitor-to-queue development candidate under existing claim; see AI-HANDOFF.json.activePlan.nativeRepairQueue20270101. Exact internal failure receipt before existing recipe, corrected independent controls and parent-child boundary. No main release or new schedule, custody held.
@@ -369,6 +371,14 @@ Released mutation claims remain durable facts even after their detailed session 
 
 ## Command log archive
 
+### Session: char-model-pointer-target-preflight-20270101 — 2027-01-01T18:48:31.074Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
+
+Plain-language summary: Owner approved exactly two additions to the existing claim for fail-closed model-pointer target admission. The CLI and scheduled workflow independently refuse normal activity before queue or provider access during recovery-only HOLD; the separate manual NVIDIA acceptance boundary is unchanged. No provider usage, custody change, schedule addition or release.
+
+- exact GitHub development/governance/claim readback and local candidate hash verification — started 2027-01-01T18:48:31.074Z, finished 2027-01-01T18:48:31.074Z, exit 0.
+- isolated node --test test/automatedModelPointerResearch.test.js twice — 14/14 each; prior four denied controls wrote queues, corrected four produce zero writes and zero provider calls; independent and hosted acceptance remain pending.
+
+
 ### Session: char-queue-handoff-freshness-repair-20270101 — 2027-01-01T18:40:30.000Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
 
 Plain-language summary: The hosted handoff gate caught four stale evidence labels. Their actual old observations and original work remained exactly preserved, marked historical rather than falsely renewed.
@@ -429,13 +439,6 @@ Plain-language summary: Reconciled recent requests with all original work identi
 - New exact mathematical recipe measures set intersection/union at inclusive Jaccard threshold and minimum-term-count boundary. Old0/2 vs refined2/2 deliberately isolated changes. Two generator runs same patch 4b09b1e706d4382ea0f7322841aa925c40411c3e6b5d3708d63036a3992712eb, 30/30 focused twice including prior claim refusal. Whole final exact candidate verification and hosted receipt pending.
 - Existing P0 recovery escrow hold, all 75 original items/statuses/owners/ages/150 links, all mutation claims, independent and legal gates unchanged. Explicit repository and branch selected 6076446993/The-Crucible:development. category=crucible-core; repositoryId=1344890806; repository=6076446993/The-Crucible; branch=development.
 
-### Session: char-autonomous-development-continuation-20261231 — 2026-12-31T06:51:33.983Z — char-8ba442d2aafb54ada5f52f8b — mode:regular/default
-
-Plain-language summary: Integrated the exact previously hosted test-only candidate and removed the automation dead end after its predecessor is integrated.
-
-- Verified original GitHub hosted artifact and current exact native tree; actual patch SHA and resulting test blob match, focused tests passed. Existing generator chooses second exact reviewed recipe, retains preceding measured controls, catches two candidate-only lexical faults; actual automation repeat and full exact runs pending — started 2026-12-31T06:47:18Z, finished 2026-12-31T06:51:33.983Z, exit 0.
-- Nov13/14 original OpenBao KMS/WIF evidence and current existing GitLab pipeline 3107153621 establish no genuine persistent escrow acceptance. No new authority, keys, infrastructure or hold release.
-- Explicit repository and branch instruction selected 6076446993/The-Crucible:development. category=crucible-core; repositoryId=1344890806; repository=6076446993/The-Crucible; branch=development.
 
 ## Historical mutation accountability
 
